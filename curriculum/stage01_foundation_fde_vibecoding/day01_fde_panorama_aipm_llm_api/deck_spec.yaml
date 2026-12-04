@@ -1,0 +1,505 @@
+day_number: 1
+day_id: day01
+slug: day01_fde_panorama_aipm_llm_api
+stage: Stage 01 · FDE 工程底座与 VibeCoding
+title: FDE 与大模型应用开发全景导论 + AI PRD 与流式网关实战
+subtitle: 为什么“会调 ChatGPT ≠ 企业级交付”？建立 FDE 复合思维、ROI 经济账与高可用 SSE 网关
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AI 产品经理（AI PM）
+tech_stack:
+  - LLM API & SSE
+  - Python 3.12 + httpx
+  - Dual-Mode (Demo/Live)
+  - AI PRD & ROI 模型
+industry_project: Stage 1 PoC 网关底座 · 铺垫项目 #1 FinSight-FDE
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "大模型物理直觉与 SSE 流式原理"
+    focus: "总厨 vs 餐厅系统类比、Token 计费、TTFT/TPOT 与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "2026 大模型技术全景与 FDE 工作法"
+    focus: "8大技术栈生态位决策树、FDE 72小时驻场闭环图解"
+  - time: "13:30–15:00"
+    phase: "岗位实战"
+    topic: "AI 产品经理（AI PM）PRD 与 ROI 测算"
+    focus: "概率指标契约、HITL 人工兜底与 roi_calculator.py"
+  - time: "15:10–16:30"
+    phase: "正课精讲"
+    topic: "企业级双模流式 LLM 网关工程"
+    focus: "SSE 解析、指数退避重试、熔断降级与 Token 记账"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练法 + 故障注入 + Pytest 验收"
+    focus: "实操 llm_gateway.py & roi_calculator.py 并录制 GIF"
+
+animation:
+  id: day01_fde_sse_sim
+  title: "FDE 流式网关与 TTFT / TPOT 实时波形模拟器"
+  description: "自由调节模型档位、Prompt 长度与网络抖动，交互式观察 Prefill（TTFT）与 Decode SSE 分块（TPOT）延迟及实时成本变化。"
+
+lab_record:
+  cwd: code
+  title: "Day 01 企业级流式网关与 AI PM ROI 实操"
+  commands:
+    - cmd: "python3 llm_gateway.py"
+      title: "运行双模 SSE 流式网关并演示 429 自动重试恢复"
+      pause_frames: 6
+    - cmd: "python3 roi_calculator.py"
+      title: "运行 AI PM 商业价值与 Token ROI 测算 CLI"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day01.py -v"
+      title: "运行全套 Day 01 自动化单元测试验收"
+      pause_frames: 8
+
+diagrams:
+  - id: fde_2026_landscape
+    title: "2026 大模型应用开发与 FDE 八大技术栈分层全景图"
+    caption: "从低代码快速验证到自研 RAG/Agent/Harness/微调与 AIOps 闭环"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <rect width="1120" height="580" fill="#F8FAFC" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">2026 企业级 AI + FDE 技术栈分层全景架构</text>
+        <rect x="40" y="72" width="1040" height="82" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="68" y="102" font-size="16" font-weight="700" fill="#1D4ED8">业务交付与交互层（React + TS + AntD / OpenClaw IM 通道）</text>
+        <text x="68" y="132" font-size="14" fill="#334155">7大行业前后端分离工作台 · SSE 流式阅读 · 引文高亮抽屉 · HITL 人工审批 · 飞书/企微 OpenClaw 交互</text>
+
+        <rect x="40" y="172" width="330" height="150" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="205" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">敏捷原型与编排层</text>
+        <text x="62" y="236" font-size="13.5" fill="#0F172A">• VibeCoding (Cursor + Spec)</text>
+        <text x="62" y="264" font-size="13.5" fill="#0F172A">• Coze（扣子）+ Dify 双编排</text>
+        <text x="62" y="292" font-size="13.5" fill="#0F172A">• Headless FastAPI BFF 接入</text>
+
+        <rect x="395" y="172" width="330" height="150" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <text x="560" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#3730A3">核心智能与推理层</text>
+        <text x="417" y="236" font-size="13.5" fill="#0F172A">• Hybrid RAG / Rerank / GraphRAG</text>
+        <text x="417" y="264" font-size="13.5" fill="#0F172A">• ReAct / LangGraph / MCP / A2A</text>
+        <text x="417" y="292" font-size="13.5" fill="#0F172A">• OpenClaw Gateway &amp; SKILL.md</text>
+
+        <rect x="750" y="172" width="330" height="150" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="915" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">生产护套 Harness 层</text>
+        <text x="772" y="236" font-size="13.5" fill="#0F172A">• 上下文自动压缩 &amp; 文件卸载</text>
+        <text x="772" y="264" font-size="13.5" fill="#0F172A">• 执行沙箱 / 审批 / 回滚机制</text>
+        <text x="772" y="292" font-size="13.5" fill="#0F172A">• Guardrails 红线 &amp; Agent DLC</text>
+
+        <rect x="40" y="342" width="505" height="106" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+        <text x="68" y="374" font-size="16" font-weight="700" fill="#0F172A">模型微调与私有算力层（Stage 6）</text>
+        <text x="68" y="402" font-size="13.5" fill="#334155">• 数据清洗合成 + SFT / LoRA / QLoRA / DPO / GRPO 对齐</text>
+        <text x="68" y="428" font-size="13.5" fill="#334155">• Unsloth / LLaMA-Factory 训练 + vLLM / SGLang 私有化推理</text>
+
+        <rect x="575" y="342" width="505" height="106" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
+        <text x="603" y="374" font-size="16" font-weight="700" fill="#0369A1">AIOps / AI QA 工程治理底座（全周期贯穿）</text>
+        <text x="603" y="402" font-size="13.5" fill="#334155">• 黄金集评测 + RAGAS + 红队渗透 + CI 回归门禁</text>
+        <text x="603" y="428" font-size="13.5" fill="#334155">• OpenTelemetry Trace + Prometheus + 智能路由砍半成本</text>
+
+        <rect x="40" y="468" width="1040" height="82" rx="10" fill="#0F172A"/>
+        <text x="560" y="502" text-anchor="middle" font-size="17" font-weight="700" fill="#F8FAFC">FDE 复合岗位闭环：AI PM (PRD/ROI) → AI PMO (WBS/门禁) → FDE (交付) → AI QA (评测) → AIOps (运维)</text>
+        <text x="560" y="530" text-anchor="middle" font-size="13.5" fill="#93C5FD">70天实战目标：交付 7 大主流行业企业级前后端分离平台，具备独立扛起百万级驻场项目的硬核实力</text>
+      </svg>
+
+  - id: sse_gateway_flow
+    title: "企业级双模流式 LLM 网关时序与熔断架构图"
+    caption: "从前端发起请求到 SSE 解析、429 指数退避重试与熔断降级兜底全流程"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">EnterpriseLLMGateway 流式调用与高可用熔断链路</text>
+
+        <rect x="45" y="88" width="190" height="72" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="140" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">业务调用方 / React</text>
+        <text x="140" y="144" text-anchor="middle" font-size="12.5" fill="#475569">传入 Prompt + TraceID</text>
+
+        <rect x="295" y="88" width="225" height="72" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="407" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">双模分发路由</text>
+        <text x="407" y="144" text-anchor="middle" font-size="12.5" fill="#475569">LLM_MODE=demo | live</text>
+
+        <rect x="580" y="88" width="230" height="72" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="695" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#B45309">退避重试引擎</text>
+        <text x="695" y="144" text-anchor="middle" font-size="12.5" fill="#475569">429/Timeout 指数等待</text>
+
+        <rect x="865" y="88" width="210" height="72" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <text x="970" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#3730A3">SSE 帧解析与计费</text>
+        <text x="970" y="144" text-anchor="middle" font-size="12.5" fill="#475569">TTFT / TPOT / Cost(¥)</text>
+
+        <line x1="235" y1="124" x2="292" y2="124" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="520" y1="124" x2="577" y2="124" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="810" y1="124" x2="862" y2="124" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr)"/>
+
+        <rect x="45" y="218" width="490" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="68" y="248" font-size="15" font-weight="700" fill="#0F172A">正常分支：SSE 逐块流式响应（data: {"choices":[...]}）</text>
+        <text x="68" y="278" font-size="13.5" fill="#334155">1. 首块到达瞬间记录 first_token_at → 精准计算 TTFT(ms)</text>
+        <text x="68" y="306" font-size="13.5" fill="#334155">2. 容错跳过空行与损坏 JSON 行，遇 [DONE] 优雅关闭连接</text>
+        <text x="68" y="334" font-size="13.5" fill="#334155">3. 结束时汇总输入/输出 Token 与人民币费用写入 StreamMetrics</text>
+
+        <rect x="575" y="218" width="500" height="150" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+        <text x="598" y="248" font-size="15" font-weight="700" fill="#B91C1C">异常分支：熔断降级兜底（Circuit Breaker Fallback）</text>
+        <text x="598" y="278" font-size="13.5" fill="#334155">1. 遇 429 限流或超时先按 2^k 指数退避重试（如 20ms → 40ms）</text>
+        <text x="598" y="306" font-size="13.5" fill="#334155">2. 若超出 max_retries 仍不可用，严禁向前端抛出裸 500 报错</text>
+        <text x="598" y="334" font-size="13.5" fill="#334155">3. 触发 fallback_triggered=True 并返回本地确定性规则摘要</text>
+
+        <path d="M 695 160 L 695 214" stroke="#DC2626" stroke-width="2" marker-end="url(#arrRed)"/>
+
+        <rect x="45" y="405" width="1030" height="132" rx="10" fill="#0F172A"/>
+        <text x="72" y="440" font-size="16" font-weight="700" fill="#38BDF8">FDE 实战为什么强调「Demo / Live 双模无缝切换」？</text>
+        <text x="72" y="472" font-size="14" fill="#E2E8F0">• 在客户内网断网演示或 CI 自动化测试中，demo 模式走完全相同的 SSE 解析、重试与计费代码路径，确保 100% 可测可控。</text>
+        <text x="72" y="502" font-size="14" fill="#E2E8F0">• 客户机房签单交付时，只需在 .env 配置 LLM_MODE=live 与私有 vLLM/云端密钥，零代码修改即刻上线生产！</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 01：FDE 与大模型应用开发全景 + AI PRD 与流式网关"
+    subtitle: "告别“只会调 API 的玩具思维”，建立企业级 AI 系统工程架构、商业 ROI 测算与高可用网关底座"
+    speaker_notes: "开场破冰（5分钟）：欢迎来到70天FDE精品营第一天！强调本课程与普通调包课的本质区别：我们培养的是能独立扛起客户现场交付的复合型FDE工程师。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "今日 8 小时授课时间盒与能力交付目标"
+    subtitle: "1.5h 导引筑基 + 4.5h 正课精讲 + 1.5h 讲师带练 + 0.5h 复盘验收"
+    speaker_notes: "向学员交代全天节奏，特别说明早上09:00-10:30的导引课专门帮大家扫清所有底层概念障碍，10:40无缝接入企业工程实战。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：为什么“会调 ChatGPT ≠ 企业级交付”？"
+    subtitle: "用「米其林特级总厨 vs 现代化餐厅运营系统」打通认知边界"
+    left_title: "米其林总厨（裸模型 LLM）的局限"
+    left_bullets:
+      - "不知道你家今天冰箱库存（缺私有知识库 RAG）"
+      - "不会操作收银机和后厨打印机（缺工具调用 Agent/MCP）"
+      - "可能自己编造不存在的菜名（大模型幻觉风险）"
+      - "同时来 500 桌客人直接忙崩（缺少并发网关限流）"
+    right_title: "FDE 交付的完整餐厅运营系统"
+    right_bullets:
+      - "点餐前台：React + TS 企业级交互界面"
+      - "后厨调度：FastAPI SSE 流式网关与熔断重试"
+      - "菜谱档案库：Hybrid RAG 与权威引文溯源"
+      - "食安检查与账本：Guardrails 护栏 + AIOps 监控"
+    speaker_notes: "用餐厅故事讲15分钟，让非算法背景同学瞬间理解为什么大模型只占企业AI系统工程量的20%，剩下80%才是FDE的高薪护城河。"
+
+  - id: s04_primer_token
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引核心：Token 经济学、Temperature 与流式指标"
+    subtitle: "把模糊的大模型黑盒拆解为可计算、可观测的工程数字"
+    left_title: "Token 计费与概率采样机制"
+    left_bullets:
+      - "Token 不是字也不是词：1汉字 ≈ 1.3~1.8 Token"
+      - "输出 Token 单价通常是输入 Token 的 3~4 倍"
+      - "Temperature=0~0.2：严谨确定，用于金融/抽取"
+      - "Temperature=0.7~1.0：发散创意，用于营销文案"
+    right_title: "SSE 流式体验的两大黄金指标"
+    right_bullets:
+      - "白屏超过 3 秒用户就会重复刷新引发重试雪崩"
+      - "TTFT（首字延迟）：由输入长度与 Prefill 计算决定"
+      - "TPOT（逐字间隔）：决定用户阅读流式文本的顺滑度"
+      - "SSE 协议：text/event-stream 按 data: {...} 推送"
+    speaker_notes: "在白板手算一个1000字输入的费用，带学员算清楚为什么提示词太长或输出啰嗦会直接吞噬企业利润。"
+
+  - id: s05_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "新手必踩的 3 大认知误区排雷"
+    subtitle: "先排掉错误观念，才能进入工业级 FDE 工程思路"
+    left_title: "常见错误做法"
+    left_bullets:
+      - "误区 1：不管任务简单复杂，全上最贵旗舰模型"
+      - "误区 2：调通一次 SDK 就算开发完成，不做异常保护"
+      - "误区 3：沿用增删改查思维写 PRD，不做容错与人工兜底"
+    right_title: "FDE 正确工程原则"
+    right_bullets:
+      - "按场景分层选型：简单分类走小模型或规则引擎，省本提速"
+      - "默认网络会断、上游会限流 429：必须有退避重试与熔断"
+      - "承认概率不确定性：PRD 必须写清量化门禁与 HITL 审批"
+    speaker_notes: "互动提问：如果上游接口突然返回429限流，你们现在的程序是直接给用户弹500报错还是怎么处理？"
+
+  - id: s06_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：导引基础直通今日正课四大硬核交付"
+    subtitle: "从感性理解平滑跨越到下午的企业级架构设计与真实源码"
+    left_title: "09:00–10:30 导引课建立的直觉"
+    left_bullets:
+      - "餐厅系统类比 → 模型仅是核心引擎，外围需要工程体系"
+      - "Token 3:1 价差 → 必须提前算清企业使用成本与收益"
+      - "SSE 与 TTFT/TPOT → 流式推送决定体验与并发稳定性"
+      - "概率采样不确定性 → 上游与输出随时可能出意外"
+    right_title: "10:40–18:00 正课直接交付的武器"
+    right_bullets:
+      - "2026 八大 AI 技术栈全景与 FDE 一线选型决策树"
+      - "AI PM 规范 PRD 模板 + roi_calculator.py 自动算账"
+      - "EnterpriseLLMGateway 双模流式解析与 TTFT 埋点"
+      - "指数退避重试 + 熔断降级 + 5 条 pytest 自动化锁死"
+    speaker_notes: "讲透衔接桥，让学员明确上午的每一个概念都会在下午写进真实的 Python 代码和表格里。"
+
+  - id: s07_landscape_diagram
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "2026 大模型应用开发与 FDE 全景技术版图"
+    subtitle: "微调 / RAG / Agent / OpenClaw / Harness / Coze / Dify / VibeCoding 全局定位"
+    diagram_id: fde_2026_landscape
+    bullets:
+      - "敏捷编排层：VibeCoding + Coze/Dify 负责 7 天极速 PoC 验证"
+      - "智能核心层：Hybrid RAG + LangGraph/MCP/A2A + OpenClaw"
+      - "Harness 护套层：决定 Agent 能否从 5% Demo 跨向生产交付"
+      - "微调推理层：SFT/DPO/GRPO + vLLM 解决领域黑话与私有部署"
+      - "AIOps/QA 底座：全周期观测、红队评测与智能路由贯穿始终"
+    speaker_notes: "对照这张大图给学员建立全局坐标：接下来70天我们将把图上的每一块全部拆透并做成7大行业级平台。"
+
+  - id: s08_decision_tree
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "FDE 技术选型第一定律：不要拿着锤子找钉子"
+    subtitle: "客户现场如何决定用 Prompt、RAG、Agent、OpenClaw 还是微调？"
+    left_title: "何时选 Prompt / RAG / 低代码"
+    left_bullets:
+      - "风格约束/固定 JSON 抽取 → Prompt + Pydantic 自愈环"
+      - "知识每天变/必须有出处 → 企业 Hybrid RAG（禁微调！）"
+      - "7天内向老板交差/轻量流程 → Coze（扣子）或 Dify"
+      - "快速生成标准前后端脚手架 → Cursor Spec-Driven"
+    right_title: "何时上 Agent / OpenClaw / 微调"
+    right_bullets:
+      - "需查多库+算指标+人工审批 → LangGraph + MCP + Harness"
+      - "员工想在飞书/企微直接派活 → 加固版 OpenClaw Gateway"
+      - "垂直领域黑话多/私有卡降本 → Unsloth QLoRA + vLLM"
+      - "铁律：任何生产系统必配 AI QA 黄金集 + AIOps 监控"
+    speaker_notes: "重点强调常见反模式：很多学员一听到客户要建企业知识库就说“我们要微调大模型”，这是大错特错的，现场直接纠偏。"
+
+  - id: s09_fde_role
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "FDE（前置部署工程师）vs 传统研发 vs 传统售前"
+    subtitle: "为什么 FDE 成为 2026 企业争抢的稀缺复合岗位？"
+    role_deliverables:
+      - role: "传统后端/算法开发"
+        artifact: "单模块代码 / 模型文件"
+        detail: "只接内部工单，较少面对真实业务 ROI、脏数据清洗与高管验收答辩。"
+      - role: "FDE 前置部署工程师"
+        artifact: "端到端可验收企业级平台"
+        detail: "直插客户现场：1天听懂业务定界，3天搭出可交互 PoC，集成 RAG/Agent/护栏并扛住生产验收。"
+      - role: "AI 产品经理（AI PM）"
+        artifact: "AI PRD + Token ROI 测算"
+        detail: "定义概率指标基线、设计引文溯源与 HITL 审批流、把控单客算力成本与年度净收益。"
+    highlight_box: "本课程 70 天将手把手带你同步练成 FDE + AI PM + AI PMO + AI QA + AIOps 五大核心复合能力！"
+    speaker_notes: "对比三种岗位的职责边界，告诉学员如何把这70天的复合训练写进简历，在面试时展现降维打击的工程全局观。"
+
+  - id: s10_ai_pm_prd
+    layout: two_col
+    stage_tag: "岗位实战"
+    title: "AI 产品经理（AI PM）实操：写一份能落地的 AI PRD"
+    subtitle: "把模糊的“做个智能助手”转化为可工程验收的硬契约"
+    left_title: "传统软件 PRD vs AI PRD 差异"
+    left_bullets:
+      - "传统 PRD 追求 100% 确定分支；AI PRD 必须定义概率基线"
+      - "必须明确目标指标：如准确率>=92%、幻觉率<=1%"
+      - "必须设计拒答与降级：知识库无依据时严禁瞎编"
+      - "高危决策必须设计 HITL 人工复核签批按钮"
+    right_title: "AI PM 需求定界四步清单"
+    right_bullets:
+      - "1. 场景高频痛点核验：人工每次耗时几分钟？日调用几次？"
+      - "2. 数据就绪度评估：PDF 还是扫描图？有无权限隔离？"
+      - "3. 成本模型测算：输入/输出 Token 预估与回本周期"
+      - "4. 验收红线签署：与业务方事先书面确认黄金测试集标准"
+    speaker_notes: "展示项目#1金融平台的真实AI PRD思路，让学员明白为什么先算账、定边界再写代码。"
+
+  - id: s11_roi_code
+    layout: code
+    stage_tag: "岗位实战"
+    title: "AI PM 商业账本源码实现（roi_calculator.py）"
+    subtitle: "用工程代码精确测算日 Token 成本、年度人工节省与回本周期"
+    code_lang: python
+    code: |
+      def evaluate_ai_roi(cfg: RoiInput) -> RoiReport:
+          pricing = DEFAULT_PRICING[cfg.model_name]
+          single_call = (cfg.avg_prompt_tokens / 1000.0) * pricing.input_per_1k_cny + \
+                        (cfg.avg_completion_tokens / 1000.0) * pricing.output_per_1k_cny
+          daily_cost = single_call * cfg.daily_requests
+          annual_token_cost = daily_cost * cfg.working_days_per_year
+
+          daily_hours = (cfg.daily_requests * cfg.minutes_saved_per_request) / 60.0
+          annual_savings = daily_hours * cfg.labor_cost_per_hour_cny * cfg.working_days_per_year
+          net_annual = annual_savings - annual_token_cost
+          payback_months = round(cfg.implementation_cost_cny / (net_annual / 12.0), 1)
+          roi_pct = round(((net_annual - cfg.implementation_cost_cny) / cfg.implementation_cost_cny) * 100, 1)
+          return RoiReport(...)
+    code_notes:
+      - "区分输入/输出单价（输出常为输入的3~4倍），防止低估长输出成本"
+      - "纳入实施交付成本（如 18 万），算出真实投资回收期（Payback Months）"
+      - "自动给出 P0 强烈推荐 / P1 PoC 验证 / P2 驳回改小模型建议"
+      - "可直接在客户售前沟通或立项评审会上实时调参演示"
+    speaker_notes: "带学员逐行看懂ROI算账代码，强调这是AI PM与FDE去客户现场说服CTO与财务VP签单的核武器。"
+
+  - id: s12_gateway_diagram
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "企业级双模流式 LLM 网关架构与容灾设计"
+    subtitle: "为什么生产级客户端必须具备 Dual-Mode + SSE 解析 + 退避重试 + 熔断降级？"
+    diagram_id: sse_gateway_flow
+    bullets:
+      - "Demo/Live 双模同路径：离线也可真实演练 SSE 帧解析逻辑"
+      - "SSE 容错解析器：过滤空行/心跳/残缺包，精准捕获 [DONE]"
+      - "指数退避重试：遇 429/Timeout 按 2^k 间隔优雅恢复"
+      - "熔断降级开关：重试耗尽时返回确定性兜底响应，保住前端 0 崩溃"
+      - "全维度埋点：单次自动产出 TTFT、总延迟、Token 数与估算费用"
+    speaker_notes: "对照图解讲解网关的4道防线，告知学员这套思路会直接复用到后续项目#1 FinSight-FDE的后端核心里。"
+
+  - id: s13_sse_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "手写高容错 SSE 流式协议解析器（llm_gateway.py）"
+    subtitle: "处理 data: 前缀、JSON 残包容错与 [DONE] 终止符"
+    code_lang: python
+    code: |
+      def parse_sse_lines(lines: Iterable[str]) -> Generator[str, None, None]:
+          """Parse OpenAI-compatible SSE lines and yield token deltas."""
+          for raw in lines:
+              line = raw.strip()
+              if not line or not line.startswith("data:"):
+                  continue
+              payload = line[5:].strip()
+              if payload == "[DONE]":
+                  break
+              try:
+                  data = json.loads(payload)
+              except json.JSONDecodeError:
+                  continue
+              choices = data.get("choices") or []
+              if not choices:
+                  continue
+              content = (choices[0].get("delta") or {}).get("content")
+              if content:
+                  yield content
+    code_notes:
+      - "生成器 yield 模式逐帧吐字，内存零堆积、首字立即送达调用方"
+      - "跳过非 data: 行的 SSE 注释或空行（如 : keep-alive 心跳）"
+      - "捕获 json.JSONDecodeError 避免单帧截断整条会话直接崩溃"
+      - "遇到 [DONE] 立即 break，防止尾包垃圾数据污染输出"
+    speaker_notes: "强调这里用 Generator 而不是先把全部行读进 list 再拼接，因为只有生成器才能在拿到第1帧时立刻计算TTFT并推向前端。"
+
+  - id: s14_retry_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "指数退避重试与熔断降级兜底实现"
+    subtitle: "让上游 API 抖动和限流在业务层“无感自愈”"
+    code_lang: python
+    code: |
+      except (httpx.HTTPError, httpx.TimeoutException) as exc:
+          if attempt >= self.max_retries:
+              metrics.fallback_triggered = True
+              fallback_chunks = [
+                  "[熔断降级响应] ",
+                  f"主模型连续 {attempt + 1} 次失败 ({type(exc).__name__})，",
+                  "已切换至本地确定性规则摘要以保障 SLA。",
+              ]
+              metrics.chunks = fallback_chunks
+              metrics.total_ms = round((time.perf_counter() - t0) * 1000, 2)
+              return fallback_chunks, metrics
+          attempt += 1
+          metrics.retries = attempt
+          time.sleep(0.02 * (2 ** (attempt - 1)))
+    code_notes:
+      - "捕获 httpx.HTTPError 与 TimeoutException 两类网络瞬时异常"
+      - "按 2^(attempt-1) 指数拉长退避间隔，避免雪崩重试打死上游"
+      - "记录 metrics.retries 与 fallback_triggered，方便 AIOps 告警统计"
+      - "降级后依然返回合法结构化指标与文本，绝不抛未处理异常给前端"
+    speaker_notes: "带学员看懂 simulate_transient_failures 参数的设计技巧：工程老手在写客户端时一定会内置故障注入参数方便单元测试。"
+
+  - id: s15_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00 实操路线）"
+    subtitle: "跑通基线 → 拆解源码 → 故意造错 → 排障恢复 → 变式挑战"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "进入 day01/code 目录运行 python3 llm_gateway.py 与 roi_calculator.py"
+        verify: "终端完整输出流式分块、TTFT、成本账单与 P0 推荐结论"
+      - step: "Step 2"
+        action: "逐行拆解 parse_sse_lines 与 Dual-Mode _demo_sse_stream 实现"
+        verify: "全员理解为何 demo 模式也走完整 SSE 协议解析"
+      - step: "Step 3"
+        action: "故意注入 5 次连续 429 报错 + 改低人工节省时长触发 P2 驳回"
+        verify: "亲眼观测熔断降级响应与 ROI 评级实时变更"
+      - step: "Step 4"
+        action: "执行 python3 -m pytest test_day01.py -v 锁死所有边界契约"
+        verify: "5 个自动化测试用例 100% 绿色 PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：新增 qwen-local-14b 私有化模型单价并重算净收益"
+        verify: "补充第 6 条 pytest 断言通过验收"
+    speaker_notes: "严格按照五步顺序带练，Step 3 故意造错是今天课堂气氛最高潮环节，务必要求每位同学亲手触发一遍熔断降级。"
+
+  - id: s16_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Pytest 自动化验收测试用例集（test_day01.py）"
+    subtitle: "用测试代码把 SSE 解析、重试恢复、熔断降级与 ROI 算账全部焊死"
+    code_lang: python
+    code: |
+      def test_gateway_retries_and_recovers():
+          gw = EnterpriseLLMGateway(mode="demo", max_retries=2)
+          chunks, metrics = gw.stream_chat("重试恢复测试", simulate_transient_failures=2)
+          assert metrics.retries == 2
+          assert metrics.fallback_triggered is False
+          assert len(chunks) > 0
+
+      def test_gateway_circuit_breaker_fallback():
+          gw = EnterpriseLLMGateway(mode="demo", max_retries=1)
+          chunks, metrics = gw.stream_chat("熔断降级测试", simulate_transient_failures=5)
+          assert metrics.fallback_triggered is True
+          assert "熔断降级响应" in "".join(chunks)
+    code_notes:
+      - "测试 1：验证 SSE 过滤坏 JSON 行与遇到 [DONE] 立即停止"
+      - "测试 2：验证正常流式调用生成 Token 统计、TTFT 与费用账单"
+      - "测试 3：验证瞬时 429 报错 2 次后自动退避恢复成功"
+      - "测试 4：验证超出重试上限触发熔断降级，不抛出未捕获异常"
+      - "测试 5：验证 AI PM ROI 算账逻辑正确返回 P0 推荐评级"
+    speaker_notes: "告诉学员：从今天第一天起养成“没写 pytest 就不算写完代码”的工程习惯，这是明天 Day 02 学 Spec-Driven VibeCoding 的基石。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关验收红线"
+    subtitle: "确保每位学员本地真机跑通全部交付物（详见 exports/day01_lab_demo.gif）"
+    left_title: "实操终端录制验证命令"
+    left_bullets:
+      - "$ python3 llm_gateway.py（正常 SSE + 429 重试演示）"
+      - "$ python3 roi_calculator.py（输出完整 JSON 商业报告）"
+      - "$ python3 -m pytest test_day01.py -v（5 passed 退出码 0）"
+      - "打开 day01_interactive.html 互动调节 TTFT/TPOT 波形"
+    right_title: "Day 01 毕业过关标准"
+    right_bullets:
+      - "能向非技术客户讲清模型 vs FDE 工程系统的边界"
+      - "能独立测算任意 AI 业务场景的回本周期与 Token 成本"
+      - "亲手写通并理解 SSE 解析器、退避重试与熔断降级代码"
+      - "完成当堂私有化模型单价改造挑战并通过 pytest"
+    speaker_notes: "核对全班同学的终端输出截图与 pytest 结果，确认全部过关后再进入总结与明日预告。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 01 核心复盘、课后作业与明日无缝预告"
+    subtitle: "今日筑牢 FDE 商业思维与高可用网关底座，明日深入模型注意力底层与 Cursor VibeCoding"
+    bullets:
+      - "认知跃迁：LLM 只是引擎，FDE 交付的是带检索、工具、护栏与账本的完整运营系统"
+      - "AI PM 核心：用量化 KPI、HITL 兜底与 ROI 测算公式取代拍脑袋需求文档"
+      - "工程基石：掌握 SSE 流式协议、TTFT/TPOT 指标、指数退避重试与熔断降级"
+      - "课后作业：挑选一个你最熟悉的行业痛点，用 roi_calculator.py 输出一份一页纸 AI 立项测算书"
+    highlight_box: "Day 02 预告：为什么提示词塞太长模型反而变笨（Lost in the Middle）？如何用 Cursor + Spec-Driven 规范实现 5 倍速高质量 VibeCoding 并用 AI PMO 门禁管好项目？"
+    speaker_notes: "用2分钟预告明日课程吊足胃口：明天我们将用纯 NumPy 手写 Self-Attention 注意力矩阵，还会教大家专业级 Cursor VibeCoding 工程流！"

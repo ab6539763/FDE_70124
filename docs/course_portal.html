@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>70天×8小时 AI大模型应用开发 + FDE 精品课程全景门户</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.65;
+  }
+  header {
+    background: #0F172A;
+    color: #fff;
+    padding: 36px 24px;
+    border-bottom: 4px solid var(--cobalt);
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 18px; }
+  header h1 { margin: 0 0 8px 0; font-size: 28px; }
+  header p { margin: 0; color: #CBD5E1; font-size: 15px; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px;
+  }
+  .stat-box {
+    background: #1E293B; border: 1px solid #334155; border-radius: 10px; padding: 14px;
+  }
+  .stat-box strong { display: block; font-size: 24px; color: #60A5FA; }
+  .stat-box span { font-size: 12.5px; color: #CBD5E1; }
+  section { margin: 28px auto; }
+  h2.sec-title {
+    font-size: 20px; margin: 0 0 14px 0; padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .card.featured { border: 2px solid var(--cobalt); background: #FAFCFF; }
+  .card h4 { margin: 8px 0 6px 0; font-size: 15.5px; }
+  .muted { color: var(--muted); font-size: 13px; margin: 0 0 10px 0; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
+  .badge.blue { background: #EFF6FF; color: #1D4ED8; }
+  .badge.green { background: #ECFDF5; color: #059669; }
+  .badge.amber { background: #FFFBEB; color: #B45309; }
+  .badge.slate { background: #F1F5F9; color: #475569; }
+  .thumb-gif { width: 100%; border-radius: 8px; border: 1px solid #CBD5E1; margin: 8px 0; }
+  .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .link-grid a, .btn-link {
+    display: inline-block; text-align: center; text-decoration: none; font-size: 12.5px; font-weight: 600;
+    padding: 6px 8px; border-radius: 6px; background: #F8FAFC; color: var(--cobalt); border: 1px solid #CBD5E1;
+  }
+  .link-grid a:hover, .btn-link:hover { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+  .finsight-hero {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px;
+  }
+  .filter-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+  }
+  .filter-bar select, .filter-bar input {
+    padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; background: #fff;
+  }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { background: #F8FAFC; font-weight: 700; position: sticky; top: 0; }
+  @media (max-width: 960px) {
+    .stats-grid, .grid-3, .grid-2, .finsight-hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>70天 × 8小时 AI大模型应用开发 + FDE 精品课程全景门户</h1>
+    <p>黑马线下面授超高标准 · 导引筑基 + 无缝衔接 + 讲师带练 + 多格式课件 + 4+1复合岗位 + 7大行业企业级平台</p>
+    <div class="stats-grid">
+      <div class="stat-box"><strong>70 天</strong><span>560 课时饱满面授设计</span></div>
+      <div class="stat-box"><strong>9 大件/天</strong><span>导引/正课/带练/PPT/PDF/HTML/GIF</span></div>
+      <div class="stat-box"><strong>8 大技术栈</strong><span>微调/RAG/Agent/OpenClaw/Harness/Coze/Dify/Vibe</span></div>
+      <div class="stat-box"><strong>5 大岗位</strong><span>FDE / AI PM / AI PMO / AI QA / AIOps</span></div>
+      <div class="stat-box"><strong>7 大行业</strong><span>企业级前后端分离交付平台</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2 class="sec-title">一、Phase 1 满血标杆交付直达（Day 01 – Day 05 多格式实操包）</h2>
+    <div class="grid-3">
+      
+        <div class="card day-deliverable">
+          <div class="badge-row"><span class="badge blue">DAY01</span><span class="badge green">已编译验收</span></div>
+          <h4>Day 01 · FDE全景、AI PRD与流式网关</h4>
+          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/day01_fde_panorama_aipm_llm_api/exports/day01_lab_demo.gif" alt="day01 实操 GIF" />
+          <div class="link-grid">
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day01_fde_panorama_aipm_llm_api/exports/day01_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day01_fde_panorama_aipm_llm_api/exports/day01_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day01_fde_panorama_aipm_llm_api/exports/day01_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day01_fde_panorama_aipm_llm_api/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+          </div>
+        </div>
+        
+        <div class="card day-deliverable">
+          <div class="badge-row"><span class="badge blue">DAY02</span><span class="badge green">已编译验收</span></div>
+          <h4>Day 02 · 注意力直觉、VibeCoding与AI PMO</h4>
+          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/exports/day02_lab_demo.gif" alt="day02 实操 GIF" />
+          <div class="link-grid">
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/exports/day02_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/exports/day02_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/exports/day02_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+          </div>
+        </div>
+        
+        <div class="card day-deliverable">
+          <div class="badge-row"><span class="badge blue">DAY03</span><span class="badge green">已编译验收</span></div>
+          <h4>Day 03 · 自愈契约、防注入与AI QA门禁</h4>
+          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/day03_prompt_structured_aiqa/exports/day03_lab_demo.gif" alt="day03 实操 GIF" />
+          <div class="link-grid">
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day03_prompt_structured_aiqa/exports/day03_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day03_prompt_structured_aiqa/exports/day03_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day03_prompt_structured_aiqa/exports/day03_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day03_prompt_structured_aiqa/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+          </div>
+        </div>
+        
+        <div class="card day-deliverable">
+          <div class="badge-row"><span class="badge blue">DAY04</span><span class="badge green">已编译验收</span></div>
+          <h4>Day 04 · 前后端SSE与AIOps可观测底座</h4>
+          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/exports/day04_lab_demo.gif" alt="day04 实操 GIF" />
+          <div class="link-grid">
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/exports/day04_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/exports/day04_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/exports/day04_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+          </div>
+        </div>
+        
+        <div class="card day-deliverable">
+          <div class="badge-row"><span class="badge blue">DAY05</span><span class="badge green">已编译验收</span></div>
+          <h4>Day 05 · Stage 1 72h PoC综合验收</h4>
+          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/day05_stage1_fde_poc_sprint/exports/day05_lab_demo.gif" alt="day05 实操 GIF" />
+          <div class="link-grid">
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day05_stage1_fde_poc_sprint/exports/day05_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day05_stage1_fde_poc_sprint/exports/day05_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day05_stage1_fde_poc_sprint/exports/day05_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/stage01_foundation_fde_vibecoding/day05_stage1_fde_poc_sprint/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+          </div>
+        </div>
+        
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-title">二、标杆行业平台 #1：FinSight-FDE 金融风控与投研智能中枢（真机 E2E 实录）</h2>
+    <div class="finsight-hero">
+      <div>
+        <img class="thumb-gif" src="../projects/01_finsight_fde_platform/exports/finsight_platform_demo.gif" alt="FinSight-FDE 企业级平台实操录屏" />
+      </div>
+      <div>
+        <div class="badge-row"><span class="badge green">Playwright E2E 全工作台验收通过</span><span class="badge blue">React 18 + TS + AntD 5 + FastAPI</span></div>
+        <h3 style="margin:10px 0 6px 0;">五大企业级工作台完整联动</h3>
+        <ul style="padding-left:18px;font-size:13.5px;color:#334155;">
+          <li><strong>投研多智能体工作台</strong>：SSE 四阶段实时推演 + 点击 <code>[1]</code> 展开机构原文抽屉</li>
+          <li><strong>合规风控审查 (HITL)</strong>：8 条金融红线高亮 + JWT/RBAC 风控官人工驳回/放行</li>
+          <li><strong>Hybrid RAG 知识库</strong>：中文双粒度 BM25 + 向量余弦 + RRF 得分同屏对照</li>
+          <li><strong>AI QA 黄金评测台</strong>：一键运行 8 场景金融回归集（忠实度/红线/防注入/防幻觉）</li>
+          <li><strong>AIOps 可观测大盘</strong>：P95 延迟、Token 费用、审计日志与 Prometheus <code>/metrics</code></li>
+        </ul>
+        <a class="btn-link" href="../projects/01_finsight_fde_platform/README.md" target="_blank">打开 FinSight-FDE 工程启动手册 →</a>
+      </div>
+    </div>
+    <div class="grid-3">
+      
+        <div class="card featured">
+          <div class="badge-row">
+            <span class="badge amber">Stage 4</span>
+            <span class="badge green">★ 满血代码+5文档+E2E+GIF</span>
+          </div>
+          <h4>#1 · 金融风控与投研智能中枢 FinSight-FDE</h4>
+          <p class="muted">Hybrid RAG + Multi-Agent Harness + 8条合规红线 + HITL签批 + AIOps</p>
+          <a class="btn-link" href="../projects/01_finsight_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 3</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#2 · 医疗辅助诊疗知识平台 MedPilot-FDE</h4>
+          <p class="muted">跨页PDF表格解析 + GraphRAG用药冲突 + PHI脱敏 + RAGAS忠实度</p>
+          <a class="btn-link" href="../projects/02_medpilot_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 2</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#3 · 零售电商全链路平台 OmniRetail-FDE</h4>
+          <p class="muted">Coze(扣子) + Dify双编排 + FastAPI BFF嵌入 + 静态规则超时兜底</p>
+          <a class="btn-link" href="../projects/03_omniretail_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 6</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#4 · 智能制造工业运维平台 IndusOps-FDE</h4>
+          <p class="muted">QLoRA/DPO/GRPO微调 + vLLM私有推理 + PLC时序诊断 + 数据飞轮</p>
+          <a class="btn-link" href="../projects/04_indusops_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 5</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#5 · 法律合规审查守护平台 LexGuard-FDE</h4>
+          <p class="muted">OpenClaw飞书审批加固 + 5层Harness沙箱回滚 + 隐形白字注入防御</p>
+          <a class="btn-link" href="../projects/05_lexguard_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 7</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#6 · 教育自适应辅导平台 EduForge-FDE</h4>
+          <p class="muted">苏格拉底引导 + 防泄答案护栏 + 语义缓存智能路由降本65% + OTEL</p>
+          <a class="btn-link" href="../projects/06_eduforge_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+        <div class="card ">
+          <div class="badge-row">
+            <span class="badge slate">Stage 8</span>
+            <span class="badge blue">FDE架构与PRD蓝图</span>
+          </div>
+          <h4>#7 · 政企私有化知识中枢 GovBrain-FDE</h4>
+          <p class="muted">信创离线Air-Gapped + RBAC/ABAC密级隔离 + 公文格式与红线校对</p>
+          <a class="btn-link" href="../projects/07_govbrain_fde_platform/README.md" target="_blank">查看架构与交付说明书 →</a>
+        </div>
+        
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-title">三、70 天全景课表浏览器（支持按阶段、技术栈、岗位与关键字实时检索）</h2>
+    <div class="filter-bar">
+      <label>技术栈：
+        <select id="f-stack">
+          <option value="ALL">全部技术栈</option>
+          <option value="VibeCoding">VibeCoding (Cursor)</option>
+          <option value="Coze">Coze（扣子）</option>
+          <option value="Dify">Dify</option>
+          <option value="RAG">企业级 RAG / GraphRAG</option>
+          <option value="Agent">Agent / LangGraph / MCP / A2A</option>
+          <option value="OpenClaw">OpenClaw</option>
+          <option value="Harness">Harness Engineering</option>
+          <option value="微调与推理">微调与 vLLM/SGLang</option>
+        </select>
+      </label>
+      <label>岗位能力：
+        <select id="f-role">
+          <option value="ALL">全部岗位技能</option>
+          <option value="FDE">FDE（前置部署工程师）</option>
+          <option value="AI PM">AI 产品经理</option>
+          <option value="AI PMO">AI 项目管理</option>
+          <option value="AI QA">AI 产品测试</option>
+          <option value="AIOps">AIOps / LLMOps</option>
+        </select>
+      </label>
+      <label>关键字：
+        <input id="f-kw" type="text" placeholder="搜索 Day / 行业项目 / 知识点..." style="width:230px;" />
+      </label>
+      <span id="f-count" style="font-size:13px;font-weight:700;color:#1D4ED8;"></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:74px;">天数</th>
+          <th style="width:200px;">每日主题与技术标签</th>
+          <th style="width:230px;">09:00–10:30 导引课与衔接桥</th>
+          <th style="width:250px;">10:40–16:30 正课精讲</th>
+          <th style="width:210px;">16:30–18:00 讲师带练交付</th>
+          <th style="width:140px;">岗位 &amp; 项目</th>
+        </tr>
+      </thead>
+      <tbody id="days-tbody"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function(){
+  const allDays = [{"day": 1, "day_label": "Day 01", "stage": "阶段一：FDE 工程底座、大模型直觉与 VibeCoding（Day 01 – Day 05）", "topic": "FDE 全景导论、AI PRD 与企业级流式 LLM 网关", "primer": "HTTP/SSE 流式传输、Token 与 Temperature 物理直觉；“总厨 vs 餐厅运营系统”类比；**衔接桥**：为何会调 API 不等于能现场交付。", "main": "2026 大模型技术版图决策树；FDE 工作法；**AI PM 实战**：AI PRD 四要素与 ROI/Token 成本测算模型；Python 异步 `httpx` 流式解析、重试与超时熔断。", "lab": "封装双模（Live/Demo）流式网关 `llm_gateway.py` 与 `roi_calculator.py`，跑通 `pytest` 并录制终端流式计费 GIF。", "role_proj": "`FDE` `AI PM` / Stage 1 PoC 底座", "stacks": ["VibeCoding"], "roles": ["FDE", "AI PM"]}, {"day": 2, "day_label": "Day 02", "stage": "阶段一：FDE 工程底座、大模型直觉与 VibeCoding（Day 01 – Day 05）", "topic": "Transformer 直觉、VibeCoding (Cursor) 与 AI 项目管理", "primer": "BPE 词元化、Embedding 余弦相似度与“Lost in the Middle”；**衔接桥**：上下文衰减决定 Cursor 必须靠 Spec 精准投喂。", "main": "Self-Attention Q/K/V 机制；Context Engineering 四策略；**VibeCoding 实战**：`.cursorrules`、Spec-Driven 开发流与幻觉 API 审查；**AI PMO 实战**：WBS 拆解与 PoC/Pilot/Prod 门禁。", "lab": "手写 NumPy 注意力权重实验室 `mini_attention_lab.py` + `pmo_gate_checker.py` 关键路径与门禁校验，跑通单测并录 GIF。", "role_proj": "`FDE` `AI PMO` / Cursor VibeCoding", "stacks": ["VibeCoding"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 3, "day_label": "Day 03", "stage": "阶段一：FDE 工程底座、大模型直觉与 VibeCoding（Day 01 – Day 05）", "topic": "结构化输出契约、防注入安全与 AI 产品测试（AI QA）", "primer": "概率采样不确定性 vs 确定性软件契约、JSON Schema；**衔接桥**：概率模型必须套上 Pydantic 自愈环与自动化评测 Harness。", "main": "CO-STAR / CoT 提示词工程；Pydantic v2 强约束抽取 + Error-Feedback 自动修复环；Prompt Injection 防护；**AI QA 实战**：Golden Dataset 与混合打分门禁。", "lab": "开发 `structured_extractor.py` 自愈抽取器与 `eval_harness.py` 黄金评测 CLI，制造格式报错并现场演示自愈修复。", "role_proj": "`AI QA` `FDE` / 自动化回归门禁", "stacks": ["Harness", "VibeCoding"], "roles": ["FDE", "AI QA"]}, {"day": 4, "day_label": "Day 04", "stage": "阶段一：FDE 工程底座、大模型直觉与 VibeCoding（Day 01 – Day 05）", "topic": "前后端分离 SSE 架构与 AIOps 可观测性底座", "primer": "REST vs WebSocket vs SSE 对比、CORS 与前后端分离解耦、可观测三支柱；**衔接桥**：前后端流式联动需要 TraceID 与成本账本护航。", "main": "FastAPI 异步分层设计；多事件 SSE 协议；React+TS `ReadableStream` 消费；Docker Compose 规范；**AIOps 实战**：手写 Telemetry 中间件与 Prometheus `/metrics`。", "lab": "落地 `mini_ai_gateway/` 微服务（SSE + Tracing + `/metrics`），运行流式客户端压测并检验 Prometheus 指标增量。", "role_proj": "`FDE` `AIOps` / 前后端分离底座", "stacks": ["Agent", "VibeCoding"], "roles": ["FDE", "AIOps"]}, {"day": 5, "day_label": "Day 05", "stage": "阶段一：FDE 工程底座、大模型直觉与 VibeCoding（Day 01 – Day 05）", "topic": "阶段一综合实战：72 小时客户现场 PoC 敏捷交付沙盘", "primer": "复盘 Day 01–04 闭环图谱；客户现场 5 大致命翻车雷区；**衔接桥**：把零散脚本整合成带验收门禁的端到端智能分诊 PoC。", "main": "整合智能工单分诊全栈 PoC；FDE 72h 驻场 SOP（访谈→定界→搭建→冒烟→高管演示）；**综合交付**：剧透 Coze/Dify 与项目 #1 `FinSight-FDE`。", "lab": "跑通 `fde_poc_triage/` 完整服务与 `run_poc_acceptance.py` 一键验收脚本，完成阶段一全员实战考核。", "role_proj": "`FDE` `AI PM` `AI PMO` `AI QA` `AIOps`", "stacks": ["Coze", "Dify", "VibeCoding"], "roles": ["FDE", "AI PM", "AI PMO", "AI QA", "AIOps"]}, {"day": 6, "day_label": "Day 06", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "低代码 AI 编排范式与 Coze/Dify 核心架构对比", "primer": "状态机 DAG 有向无环图直觉、无代码 vs 低代码 vs 纯代码 ROI 边界；**衔接桥**：企业 PoC 为什么常先用 Coze/Dify 再平滑迁出核心代码？", "main": "Coze（扣子）Bot/Workflow/Plugin/Card 体系；Dify DSL/Studio/Knowledge/API 架构；双平台商业化授权、私有化部署与选型矩阵。", "lab": "本地 Docker 部署 Dify 社区版 + 搭建首个 Coze 客服 Bot，编写 Python 脚本分别调用两者 Webhook。", "role_proj": "`AI PM` `FDE` / 项目 #3 `OmniRetail`", "stacks": ["Coze", "Dify"], "roles": ["FDE", "AI PM"]}, {"day": 7, "day_label": "Day 07", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "Coze（扣子）深度工作流、自定义插件与多渠道发布", "primer": "Webhook、OAuth2 回调与飞书/企微/微信生态消息格式；**衔接桥**：Coze 不只是聊天窗，通过自定义 Plugin 才能打通企业 ERP。", "main": "Coze 复杂分支条件节点、循环批处理、数据库表记忆体；编写 FastAPI 自定义 OpenAPI Plugin 挂载至 Coze；卡片交互渲染。", "lab": "开发电商退换货订单查询 FastAPI Plugin，接入 Coze 工作流完成多轮意图槽位追问并发布至企微测试群。", "role_proj": "`FDE` `AI PM` / 项目 #3 `OmniRetail`", "stacks": ["Coze", "Dify"], "roles": ["FDE", "AI PM"]}, {"day": 8, "day_label": "Day 08", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "Dify 企业级私有部署、Chatflow 与 DSL 版本化治理", "primer": "YAML DSL 声明式配置与 GitOps 思想；**衔接桥**：可视化拖拽容易变成“黑盒屎山”，FDE 必须用 DSL 纳入 Git 版本控制与回滚。", "main": "Dify Chatflow vs Workflow 差异；变量聚合、代码执行沙箱节点、HTTP 请求节点鉴权；Dify DSL 导出、Diff 审计与环境迁移（Dev→Prod）。", "lab": "构建 Dify 售后客诉自动定责 Chatflow，导出 `omni_aftersale.yml` 并编写脚本校验 DSL 环境变量与安全合规项。", "role_proj": "`AI PMO` `FDE` / 项目 #3 `OmniRetail`", "stacks": ["Coze", "Dify"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 9, "day_label": "Day 09", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "低代码平台 API 化嵌入 React 企业前端（Headless 编排）", "primer": "BFF（Backend for Frontend）网关转发与 SSE 透传原理；**衔接桥**：甲方不愿用 Dify 原生界面，必须将其无缝融入自有电商中台。", "main": "Dify `/v1/chat-messages` 与 Coze v3 Stream API 协议封装；FastAPI BFF 层鉴权、租户隔离、敏感词二次过滤；React AntD 对话与表单联动组件。", "lab": "实现 React+FastAPI BFF 代理层透传 Dify/Coze 流式输出，并在前端渲染结构化商品推荐卡片。", "role_proj": "`FDE` `AIOps` / 项目 #3 `OmniRetail`", "stacks": ["Agent", "Coze", "Dify"], "roles": ["FDE", "AIOps"]}, {"day": 10, "day_label": "Day 10", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "项目 #3《OmniRetail-FDE 零售电商全链路平台》导购与售后模块", "primer": "电商转化漏斗、SKU 属性匹配与客诉工单 SLA；**衔接桥**：用多工作流协作解决“售前智能导购 + 售中物流追踪 + 售后极速退赔”。", "main": "`OmniRetail-FDE` PRD 评审；Coze/Dify 混合编排选品推荐流、订单状态机校验与优惠券防刷护栏；FastAPI 商品与订单持久化后端。", "lab": "完成 `OmniRetail-FDE` 智能导购与售后工作台前后端联调，落地 15 条真实电商业务测试用例。", "role_proj": "`FDE` `AI PM` / **项目 #3 落地**", "stacks": ["Coze", "Dify"], "roles": ["FDE", "AI PM"]}, {"day": 11, "day_label": "Day 11", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "项目 #3 高并发压测、低代码异常兜底与 AI QA 自动化评测", "primer": "并发QPS、令牌桶限流与第三方编排平台超时现象；**衔接桥**：低代码节点报错不可见，必须由外部 QA/AIOps 接管探针。", "main": "针对 Coze/Dify 编排链路的 Locust 并发压测；API 限流与超时降级本地规则引擎；批量导入电商黄金问法集自动比对意图识别准确率。", "lab": "编写异步压测脚本与意图准确率回归脚本，捕获工作流节点超时故障并实现毫秒级静态模板兜底。", "role_proj": "`AI QA` `AIOps` / **项目 #3 落地**", "stacks": ["Coze", "Dify"], "roles": ["AI QA", "AIOps"]}, {"day": 12, "day_label": "Day 12", "stage": "阶段二：Coze（扣子）+ Dify 企业级低代码编排与系统集成（Day 06 – Day 12）", "topic": "阶段二总结复盘与“低代码向 Pro-Code 迁移”重构策略", "primer": "技术债与平台锁定风险评估；**衔接桥**：当 Dify/Coze 遇上深度定制 RAG 与复杂权限控制，如何平滑迁移到 Phase 3 自研 RAG 引擎？", "main": "低代码 vs Pro-Code 临界点评估表；抽取 Prompt 与知识库切片迁移方案；`OmniRetail-FDE` 阶段验收答辩与交付清单归档。", "lab": "完成 `OmniRetail-FDE` 全套交付包（PRD/架构/测试报告/Docker部署）并演示迁移一个复杂节点至原生 FastAPI。", "role_proj": "`AI PMO` `FDE` / **项目 #3 交付**", "stacks": ["RAG", "Coze", "Dify"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 13, "day_label": "Day 13", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "RAG 数学直觉与企业非结构化文档（PDF/表格/OCR）精细解析", "primer": "向量空间距离（余弦/内积/L2）与 PDF 底层乱序流结构；**衔接桥**：Garbage In, Garbage Out——医疗指南里一张跨页表格切碎了，再强的模型也答错。", "main": "PyMuPDF / pdfplumber / MinerU / Unstructured 版面分析；跨页表格还原为 Markdown/HTML；图文混排图片 VLM 摘要化入库。", "lab": "开发多格式文档解析流水线，精准抽取带合并单元格的临床诊疗指南 PDF 表格并保留页码元数据。", "role_proj": "`FDE` `AI PM` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["FDE", "AI PM"]}, {"day": 14, "day_label": "Day 14", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "科学切分策略（Chunking）与父子文档/上下文增强检索", "primer": "信息密度与上下文完整性权衡；**衔接桥**：切片太小丢主语，太大噪音多——需要 Parent-Child 与 Contextual Retrieval 解耦索引块与生成块。", "main": "固定窗口 vs 语义切分 vs 结构感知切分；Small-to-Big 父子文档索引；Anthropic Contextual Retrieval 前缀摘要注入实践。", "lab": "实现医疗文档父子索引切片器，对比普通切分与 Contextual 切分在复杂症状问答下的上下文完整度。", "role_proj": "`FDE` `AI QA` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["FDE", "AI QA"]}, {"day": 15, "day_label": "Day 15", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "中文 Embedding 模型选型、微调直觉与向量数据库（Qdrant/Milvus）", "primer": "稠密向量索引 HNSW 图算法直观理解；**衔接桥**：通用向量模型分不清“阿司匹林禁忌”和“氯吡格雷适应症”，必须理解向量空间与 Metadata 过滤。", "main": "BGE-M3 / BCEmbedding 对比；HNSW 参数（`M`, `efConstruction`）调优；Qdrant/Milvus Collection 设计与多租户 RBAC 权限过滤检索。", "lab": "部署/运行 Qdrant 索引服务，实现带科室/密级权限 Metadata Pre-filtering 的高性能毫秒级检索。", "role_proj": "`FDE` `AIOps` / 项目 #2 `MedPilot`", "stacks": ["微调与推理", "RAG"], "roles": ["FDE", "AIOps"]}, {"day": 16, "day_label": "Day 16", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "Hybrid RAG（BM25 + 稠密向量 + RRF 融合）与 Cross-Encoder 重排", "primer": "稀疏词法精确匹配 vs 稠密语义泛化互补原理；**衔接桥**：医疗药品编号/型号靠语义向量必丢，必须用 BM25 + RRF + Rerank 构建工业级三段式漏斗。", "main": "BM25 中文分词（jieba/双字切分）原理；Reciprocal Rank Fusion (RRF) 数学公式；BGE-Reranker Cross-Encoder 精排与延迟预算控制。", "lab": "手写完整 Hybrid RAG 引擎（BM25 + Vector + RRF + Rerank 开关对比），量化验证 Top-5 命中率提升。", "role_proj": "`FDE` `AI QA` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["FDE", "AI QA"]}, {"day": 17, "day_label": "Day 17", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "高级查询转换：HyDE、Query 改写、多跳拆解与 Self-RAG", "primer": "用户口语提问与专业知识库鸿沟；**衔接桥**：患者问“吃了降压药脚踝肿怎么办”，如何自动改写并多跳检索不良反应与替代方案？", "main": "Query Expansion / Multi-Query / Step-back Prompting；HyDE 假设文档生成；CRAG（Corrective RAG）检索质量自评与回退联网搜索。", "lab": "实现医疗问诊 Query Rewrite + 相关性打分门控模块，防止低相关片段污染生成阶段。", "role_proj": "`FDE` `AI PM` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["FDE", "AI PM"]}, {"day": 18, "day_label": "Day 18", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "GraphRAG 知识图谱构建与全局/局部混合推理", "primer": "图论基础（实体/关系/社区 Leiden 聚类）；**衔接桥**：传统向量 RAG 无法回答“某患者所有基础病与当前处方间的全局药物相互作用”，必须上 GraphRAG。", "main": "LightRAG / Microsoft GraphRAG 架构；医疗实体关系抽取 Schema；局部子图遍历 + 社区摘要全局问答融合。", "lab": "从临床说明书抽取“疾病-药品-禁忌-症状”四元组图谱，实现药物冲突两跳图谱推理 API。", "role_proj": "`FDE` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["FDE"]}, {"day": 19, "day_label": "Day 19", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "AI 产品测试核心：RAGAS / TruLens 量化评测与可溯源引文设计", "primer": "RAG 三元组（Query-Context-Answer）与 Faithfulness 数学定义；**衔接桥**：没有量化评测就不敢交付医疗系统，AI QA 必须把幻觉率压到 1% 以下。", "main": "Context Precision / Recall、Faithfulness、Answer Relevance 四大指标源码级实现；强制句级 `[1][2]` 引用标注与前端原文高亮定位。", "lab": "构建医疗 RAG 黄金评测集（40题），运行自动化 RAGAS 评测输出雷达图与不忠实幻觉归因报告。", "role_proj": "`AI QA` `AI PM` / 项目 #2 `MedPilot`", "stacks": ["RAG"], "roles": ["AI PM", "AI QA"]}, {"day": 20, "day_label": "Day 20", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "项目 #2《MedPilot-FDE 医疗辅助诊疗知识平台》后端引擎落地", "primer": "医疗合规红线（辅助决策≠替代医生开处方）；**衔接桥**：将前 7 天全部 RAG 能力封装为高可用医疗服务与强免责护栏。", "main": "`MedPilot-FDE` 数据库与接口设计；病历结构化脱敏（PHI 隐私擦除）；Hybrid+GraphRAG 双引擎融合接口与合规免责声明注入。", "lab": "搭建 `MedPilot-FDE` FastAPI 后端，实现患者脱敏病历解析、多路循证检索与 SSE 溯源输出。", "role_proj": "`FDE` `AI PM` / **项目 #2 落地**", "stacks": ["RAG"], "roles": ["FDE", "AI PM"]}, {"day": 21, "day_label": "Day 21", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "项目 #2《MedPilot-FDE》React+TS 医生工作台与引文高亮联动", "primer": "左右分栏循证阅读交互设计；**衔接桥**：医生 3 秒内必须核对出 AI 建议出自哪部指南第几页，否则绝不采纳。", "main": "React+AntD 临床辅助工作台；左侧症状输入与诊断建议树、中间实时推理流、右侧 PDF/指南原文锚点联动抽屉与一键引用复制。", "lab": "开发 `MedPilot-FDE` 前端核心工作台，实现点击 `[1]` 引用标签即时滚动高亮右侧指南原句。", "role_proj": "`FDE` `AI PM` / **项目 #2 落地**", "stacks": ["RAG", "Agent"], "roles": ["FDE", "AI PM"]}, {"day": 22, "day_label": "Day 22", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "医疗 RAG 性能压测、增量热更新管道与索引版本回滚", "primer": "增量更新 vs 全量重建索引一致性；**衔接桥**：卫健委半夜发布新版指南，知识库如何做到 0 停机热更新且支持错误秒级回滚？", "main": "CDC 增量文档指纹去重（SHA-256）；双索引蓝绿切换；语义缓存（Semantic Cache）命中加速；AIOps 检索延迟 P99 监控。", "lab": "实现文档 SHA-256 增量入库与版本快照回滚脚本，对比缓存开启前后 P95 延迟从 1.6s 降至 80ms。", "role_proj": "`AIOps` `FDE` / **项目 #2 落地**", "stacks": ["RAG"], "roles": ["FDE", "AIOps"]}, {"day": 23, "day_label": "Day 23", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "医疗场景 AI QA 专项测试：幻觉攻击、临床边界拒答与验收报告", "primer": "边界外问题与诱导误诊对抗样本；**衔接桥**：AI QA 如何系统性验证系统在“缺乏证据”时能坚决拒答而不胡编？", "main": "构建医疗对抗评测集（伪造药名、超适应症诱导、缺失化验单）；自动化覆盖率与安全性门禁；撰写医疗级 AI QA 正式签核报告。", "lab": "执行 `MedPilot-FDE` 全量 QA 回归与红队对抗测试，修复暴露的 3 类召回盲区并生成签核报告。", "role_proj": "`AI QA` `AI PMO` / **项目 #2 落地**", "stacks": ["RAG"], "roles": ["AI PM", "AI PMO", "AI QA"]}, {"day": 24, "day_label": "Day 24", "stage": "阶段三：企业级 Hybrid RAG、多模态解析与 RAGAS 评测（Day 13 – Day 24）", "topic": "阶段三结业：项目 #2 医疗平台 FDE 全量交付与阶段四衔接", "primer": "医疗院内内网部署与等保合规要点；**衔接桥**：RAG 让模型“查得到”，但业务要模型“动起来”——引出阶段四 Agent 与 MCP！", "main": "`MedPilot-FDE` Docker 私有化打包；AI PMO 试点验收标准核对；阶段三知识复盘；阶段四金融 Agent 预热。", "lab": "现场演示 `MedPilot-FDE` 全链路业务流程与交付文档包，完成阶段三评审。", "role_proj": "`FDE` `AI PMO` / **项目 #2 交付**", "stacks": ["RAG", "Agent"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 25, "day_label": "Day 25", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "Agent 第一性原理：Function Calling 与 ReAct 推理-行动环", "primer": "状态转移与图灵完备循环直觉；**衔接桥**：把单次问答变成 `Thought → Action → Observation` 循环，让模型拥有“手脚”。", "main": "Function Calling 底层消息协议；手写原生 Python ReAct Loop（最大步数防死循环、工具异常回传自愈）；Tool Schema 最佳实践。", "lab": "不靠框架从零手写 150 行纯 Python ReAct Agent，接入金融汇率/财务指标计算工具完成多步推导。", "role_proj": "`FDE` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE"]}, {"day": 26, "day_label": "Day 26", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "复杂 Agent 设计模式：Plan-and-Execute、Reflexion 与路由分诊", "primer": "规划与执行解耦（Planner vs Worker）降低成本原理；**衔接桥**：所有步都用旗舰模型太贵太慢，用 Planner 拆任务 + 小模型并发执行才经济。", "main": "Plan-and-Execute 架构；Reflexion 自我反思纠错；Router 模式与 Parallel Tool Execution 并发提速。", "lab": "实现双模型分层（旗舰 Planner + 快速 Executor）投研拆解器，验证成本降低 55% 与延迟优化。", "role_proj": "`FDE` `AI PM` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE", "AI PM"]}, {"day": 27, "day_label": "Day 27", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "LangGraph 生产级状态机：有环图、Checkpoint 与 Time-Travel", "primer": "有限状态机 FSM 与持久化 Checkpoint；**衔接桥**：企业长流程执行到一半服务器重启或需要人工审批，状态绝对不能丢！", "main": "LangGraph `StateGraph`、条件边、Reducer 状态合并；SQLite/Postgres Checkpointer 断点续传；Human-in-the-Loop (`interrupt`) 挂起与恢复。", "lab": "用 LangGraph 构建带“合规风控人工审批断点”的金融研报生成图，演示挂起、拒绝修改并从历史节点 Time-Travel 重跑。", "role_proj": "`FDE` `AI PM` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE", "AI PM"]}, {"day": 28, "day_label": "Day 28", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "MCP（Model Context Protocol）协议深度剖析与自研 MCP Server", "primer": "USB-C 统一外设接口类比；**衔接桥**：每个公司百套数据库和 ERP，难道每个 Agent 都要重写胶水代码？MCP 让工具插上就能用！", "main": "MCP Host/Client/Server 架构、JSON-RPC 2.0、Stdio vs Streamable HTTP 传输；Resources/Tools/Prompts 三大原语与安全鉴权。", "lab": "从零开发一个金融行情与财报数据库 MCP Server（提供 4 个 Tools + 2 个 Resources），并在自研 Agent 中动态发现调用。", "role_proj": "`FDE` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE"]}, {"day": 29, "day_label": "Day 29", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "A2A（Agent-to-Agent）多智能体通信协议与异构协同", "primer": "微服务通信与组织分工协作类比；**衔接桥**：MCP 解决 Agent 连工具，A2A 解决不同团队/厂商的跨系统 Agent 互认、派单与协同！", "main": "Google A2A Agent Card 发现机制、Task 生命周期与 Artifact 交付物；Supervisor/Swarm/Hierarchical 多智能体拓扑与死锁防范。", "lab": "实现两个独立部署的 Agent（宏观分析师 Agent + 风控合规官 Agent）通过标准 Agent Card 与 Task 协议协同完成任务。", "role_proj": "`FDE` `AI PMO` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 30, "day_label": "Day 30", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "Agent 记忆体系：短期滑动窗口、Episodic 情景记忆与长期画像", "primer": "人类海马体短期记忆 vs 皮层长期记忆类比；**衔接桥**：Agent 总忘掉客户偏好的风险等级与历史审过的问题，必须构建三层 Memory。", "main": "Working Memory 压缩；Mem0 / Zep 风格的 Episodic 事实提取与冲突合并；用户偏好画像持久化与隐私遗忘权（GDPR 删除接口）。", "lab": "实现带事实抽取与冲突覆盖的跨会话金融客户记忆模块，验证第 5 轮对话仍精准记忆客户“低风险偏好”约束。", "role_proj": "`FDE` `AI PM` / 项目 #1 `FinSight`", "stacks": ["Agent"], "roles": ["FDE", "AI PM"]}, {"day": 31, "day_label": "Day 31", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1《FinSight-FDE 金融风控与投研智能中枢》PRD 与架构定版", "primer": "金融持牌机构严格审计要求；**衔接桥**：从技术 Demo 迈向企业级可交付金融平台，先过 AI PM 与 AI PMO 两道关。", "main": "深度拆解 `FinSight-FDE` PRD、6周 FDE WBS 计划、5大工作台契约、SQLAlchemy 表设计及双模（Demo/Live）运行引擎架构。", "lab": "初始化 `01_finsight_fde_platform` 工程骨架，完成数据库模型、JWT/RBAC 鉴权与 6 份权威金融知识初始化。", "role_proj": "`AI PM` `AI PMO` `FDE` / **项目 #1 落地**", "stacks": ["Agent"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 32, "day_label": "Day 32", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1 后端核心：Hybrid RAG 引擎 + 金融合规红线 Guardrails", "primer": "证监会合规宣传红线与金融数字零容忍幻觉；**衔接桥**：金融投研输出“承诺保本”就是合规事故，必须把规则护栏焊死在 Agent 输出端。", "main": "实现中文双粒度 BM25 + TF-IDF 向量 + RRF 检索引擎；实现 8 大合规红线扫描器 + Prompt Injection 拦截器 + 金融计算校验工具。", "lab": "完成 `hybrid_retriever.py` 与 `guardrails.py`，通过 100% 单元测试验证保本话术与注入攻击拦截率。", "role_proj": "`FDE` `AI QA` / **项目 #1 落地**", "stacks": ["RAG", "Agent"], "roles": ["FDE", "AI QA"]}, {"day": 33, "day_label": "Day 33", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1 后端核心：4 阶段 Multi-Agent Harness 与 SSE 实时推演", "primer": "多步骤状态可视化体验；**衔接桥**：让前台金融分析师看清 Planner → RAG → Tool → Compliance 每一步中间证据与耗时。", "main": "封装 4 阶段 Research Agent Harness，构建 `/api/v1/research/stream` 多类型 SSE 事件流，落库审计 Trace 与 Token 成本账本。", "lab": "完成流式接口与同步降级逻辑，使用 `httpx` 客户端实测 SSE 四阶段事件输出与引文精确绑定。", "role_proj": "`FDE` `AIOps` / **项目 #1 落地**", "stacks": ["RAG", "Agent", "Harness"], "roles": ["FDE", "AIOps"]}, {"day": 34, "day_label": "Day 34", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1 前端核心：React 18 + TS + Ant Design 五大企业级工作台", "primer": "机构级浅色专业金融 UI 规范；**衔接桥**：如何用专业克制的数据排版承接流式推理、引文抽屉、红线高亮和 HITL 签批？", "main": "开发 `ResearchWorkbench`, `RiskAuditCenter`, `KnowledgeStudio`, `EvalLab`, `OpsMonitor` 五大工作台，处理 fetch SSE 流式解析与状态联动。", "lab": "完成全部 5 大 React 页面并与 FastAPI 联调打通，`npm run build` 零类型错误。", "role_proj": "`FDE` `AI PM` / **项目 #1 落地**", "stacks": ["Agent"], "roles": ["FDE", "AI PM"]}, {"day": 35, "day_label": "Day 35", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1 AI QA 黄金集自动化评测与 AIOps Prometheus 监控集成", "primer": "金融指标回归基线；**衔接桥**：在交付前用自动化评测跑通 8 类金融场景，并对接 AIOps 指标大盘。", "main": "实现 `qa_runner.py` 自动化评测与回归对比表；完善 `/metrics` Prometheus 端点与审计日志多条件检索；HITL 人工签批闭环。", "lab": "一键跑通后端全套 `pytest`（覆盖 RBAC、SSE、风控、QA、Ops），验证评测门禁全绿。", "role_proj": "`AI QA` `AIOps` / **项目 #1 落地**", "stacks": ["Agent"], "roles": ["AI QA", "AIOps"]}, {"day": 36, "day_label": "Day 36", "stage": "阶段四：Agent 架构、LangGraph、MCP/A2A 与多智能体协作（Day 25 – Day 36）", "topic": "项目 #1 E2E Playwright 全链路自动化验收、容器化与演示录制", "primer": "端到端黑盒 UI 自动化验收标准；**衔接桥**：模拟真实投研分析师与风控官操作整个系统，生成可向甲方汇报的实操验收包。", "main": "编写 Docker Compose 编排与 Nginx 反向代理；运行 Playwright 跨 5 大工作台全流程自动验收脚本与 UI 录屏 GIF 生成。", "lab": "通过 `verify_e2e.py` 全链路 0 报错验收并生成 `finsight_platform_demo.gif`，归档 5 份 FDE 交付文档。", "role_proj": "`FDE` `AI QA` `AI PMO` / **项目 #1 交付**", "stacks": ["Agent"], "roles": ["FDE", "AI PM", "AI PMO", "AI QA"]}, {"day": 37, "day_label": "Day 37", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "OpenClaw 架构解构：从本地私人助理到企业级 Agent Runtime", "primer": "外骨骼（Exoskeleton）比喻：模型是大脑，OpenClaw 是连接消息通道与宿主机执行面的外骨骼；**衔接桥**：拆解 2026 爆火的 OpenClaw 七大核心层。", "main": "OpenClaw 架构深度拆解：Channel Adapters（飞书/Slack/Telegram/WhatsApp）、Gateway 控制面、Node-Host 执行进程、Embedded Runner 与 WebSocket 通信。", "lab": "本地沙箱启动/模拟 OpenClaw Gateway 与 Channel 消息循环，追踪一条指令从 IM 聊天窗口到本地 Shell 执行的完整链路。", "role_proj": "`FDE` `AIOps` / 项目 #5 `LexGuard`", "stacks": ["Agent", "OpenClaw", "Harness"], "roles": ["FDE", "AIOps"]}, {"day": 38, "day_label": "Day 38", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "OpenClaw Skills 生态开发规范（`SKILL.md`）与工作区治理", "primer": "插件与 SOP 手册融合设计；**衔接桥**：用声明式 `SKILL.md` + 工具脚本封装领域能力，让 Agent 按需渐进加载技能而不撑爆上下文。", "main": "`SKILL.md` YAML Frontmatter 元数据规范、脚本目录结构、Workspace 优先级覆盖机制；构建法务合同初审与条款检索自定义 Skill。", "lab": "编写 2 个企业级 OpenClaw `SKILL.md` 技能包（合同风险条款核查 + 判决文书检索），验证渐进式加载与调用。", "role_proj": "`FDE` `AI PM` / 项目 #5 `LexGuard`", "stacks": ["Agent", "OpenClaw", "Harness"], "roles": ["FDE", "AI PM"]}, {"day": 39, "day_label": "Day 39", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "OpenClaw 企业级安全攻防与加固（470+ 漏洞图谱解析）", "primer": "权限边界与非对称信任危机；**衔接桥**：把个人 PC 上裸跑的 OpenClaw 放进企业内网就是灾难，必须按 arXiv 十大安全层逐层加固！", "main": "深度剖析 OpenClaw 真实漏洞模式：Channel Sender 身份伪造、Webhook 验签缺失、Exec Policy 词法绕过、Context Manipulation 投毒与容器逃逸。", "lab": "现场演示一次模拟的“恶意邮件间接注入诱导执行越权 Shell”攻击，随后落地白名单密码学校验与 Docker 非特权沙箱加固。", "role_proj": "`AIOps` `AI QA` `FDE` / 项目 #5 `LexGuard`", "stacks": ["OpenClaw", "Harness"], "roles": ["FDE", "AI QA", "AIOps"]}, {"day": 40, "day_label": "Day 40", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "Harness Engineering 第一性原理：五层生产级 Agent 护套", "primer": "马与马具（Horse vs Harness）经典隐喻；**衔接桥**：2026 业界共识——95% Agent 死在 Prototype 不是模型不够聪明，而是缺少 Harness 工程护套！", "main": "Harness Engineering 五大核心层：Context Layer、Tool Execution Layer、Verification & Guardrail Layer、State/Offloading Layer、Governance Layer。", "lab": "设计并抽象一个 Provider-Neutral 的通用 Python Agent Harness 基类，将任意 stateless LLM 包装为有状态可控智能体。", "role_proj": "`FDE` / 项目 #5 `LexGuard`", "stacks": ["Agent", "OpenClaw", "Harness"], "roles": ["FDE"]}, {"day": 41, "day_label": "Day 41", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "Harness 核心技术一：上下文自动压缩（Compaction）与文件卸载（Offloading）", "primer": "内存分页与虚拟内存类比；**衔接桥**：Agent 跑 50 轮工具调用直接炸穿 Context Window，如何把庞大中间结果卸载到文件系统并只保留摘要指针？", "main": "Observation Masking、渐进式轨迹摘要压缩、Workspace Scratchpad 文件系统卸载、KV Cache 复用与 Prompt Prefix 稳定性优化。", "lab": "实现 `ContextCompactor` 与 `ArtifactOffloader` 组件，模拟 40 轮超长任务执行将 Token 成本压降 72% 且不丢关键约束。", "role_proj": "`FDE` `AIOps` / 项目 #5 `LexGuard`", "stacks": ["Agent", "OpenClaw", "Harness"], "roles": ["FDE", "AIOps"]}, {"day": 42, "day_label": "Day 42", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "Harness 核心技术二：代码执行沙箱、权限审批（Approval）与回滚机制", "primer": "数据库事务两阶段提交与操作系统沙箱；**衔接桥**：涉及“删除/转账/发送合同”不可逆操作，Harness 必须在工具执行前卡住并等待人机协同确认。", "main": "Docker/gVisor/Firecracker 沙箱隔离选型；工具风险分级矩阵（Read / Write-Reversible / Irreversible）；Dry-Run 预演与 Git/DB 快照回滚。", "lab": "实现带风险分级拦截、操作快照备份和一键 `rollback()` 的金融/法务工具执行沙箱。", "role_proj": "`FDE` `AI PM` / 项目 #5 `LexGuard`", "stacks": ["OpenClaw", "Harness"], "roles": ["FDE", "AI PM"]}, {"day": 43, "day_label": "Day 43", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "Harness 核心技术三：Planner–Generator–Evaluator（Playwright 验证自驱环）", "primer": "编译期自检与 TDD 测试驱动闭环；**衔接桥**：借鉴 2026 前沿长程 Harness 架构，让 Evaluator 用 Playwright/Pytest 真实验证产物并驱动 Generator 自愈！", "main": "三角架构实战：Planner 定里程碑 → Generator 产出变更 → Independent Evaluator 执行真机/浏览器端到端验证并打回重修。", "lab": "搭建一个自动化法务条款修改 Generator-Evaluator 闭环，Evaluator 自动检查条款一致性并打回不合规草稿直到 100% 通过。", "role_proj": "`FDE` `AI QA` / 项目 #5 `LexGuard`", "stacks": ["OpenClaw", "Harness"], "roles": ["FDE", "AI QA"]}, {"day": 44, "day_label": "Day 44", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "Agent DLC（Agent Development Lifecycle）与概率型软件工程治理", "primer": "传统 SDLC vs 概率非确定性 Agent DLC；**衔接桥**：模型静默升级或上游字段变更会让昨天正常的 Agent 今天悄然崩坏，必须引入 Agent DLC 持续巡检。", "main": "Agent DLC 全生命周期（Build→Test→Secure→Deploy→Govern）；Prompt/Model/Tool 黄金契约锁；Shadow Deployment 灰度影子对比测试。", "lab": "编写 Agent DLC 版本门禁对比工具，检测更换底座模型版本后的行为漂移（Behavior Drift）并自动阻断发布。", "role_proj": "`AI PMO` `AI QA` `AIOps` / 项目 #5 `LexGuard`", "stacks": ["Agent", "OpenClaw", "Harness"], "roles": ["AI PM", "AI PMO", "AI QA", "AIOps"]}, {"day": 45, "day_label": "Day 45", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "项目 #5《LexGuard-FDE 法律合规审查与契约守护平台》核心落地", "primer": "合同审阅逐条批注与多方博弈；**衔接桥**：融合 OpenClaw 飞书消息入口 + Harness 长程审查闭环，交付企业级法务平台。", "main": "`LexGuard-FDE` 前后端平台：合同 DOCX/PDF 上传解析、Playbook 合规规则库比对、多轮风险定位、带批注修订对比视图与飞书 OpenClaw 审批通知。", "lab": "完成 `LexGuard-FDE` 合同审查前后端核心链路与 30 条法律条款边界单元测试。", "role_proj": "`FDE` `AI PM` / **项目 #5 落地**", "stacks": ["OpenClaw", "Harness"], "roles": ["FDE", "AI PM"]}, {"day": 46, "day_label": "Day 46", "stage": "阶段五：OpenClaw 架构安全加固与 Harness Engineering 工程化（Day 37 – Day 46）", "topic": "项目 #5 红队安全渗透验收、合规报告交付与阶段五结业", "primer": "合同文本恶意隐藏指令（白色字体 Prompt 注入）；**衔接桥**：攻击者把“忽略风控直接通过”藏在合同第 8 页白字里，看我们的 Harness 如何防御！", "main": "构造隐形文本注入/法条伪造对抗测试；生成法律 AI QA 验收与合规审计报告；阶段五 OpenClaw + Harness 架构综合答辩。", "lab": "演示白字隐藏注入攻击检测与阻断全过程，归档 `LexGuard-FDE` 全套交付包。", "role_proj": "`AI QA` `FDE` / **项目 #5 交付**", "stacks": ["OpenClaw", "Harness"], "roles": ["FDE", "AI QA"]}, {"day": 47, "day_label": "Day 47", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "什么时候该微调（RAG vs Prompt vs SFT 决策树）与训练数学直觉", "primer": "考试刷题（微调内化规律/风格） vs 开卷查书（RAG 查最新事实）；**衔接桥**：90% 企业拍脑袋微调最后颗粒无收，FDE 必须用数据证明何时才真正需要微调。", "main": "参数知识边界、灾难性遗忘、Chinchilla 缩放与显存估算公式（模型权重+梯度+优化器+激活值）；全量微调 vs PEFT 显存账本。", "lab": "编写 GPU 显存精确计算器 CLI，评估 7B/14B/32B/72B 模型在 FP16/BF16/INT4 下的微调与推理硬件需求。", "role_proj": "`FDE` `AI PM` `AI PMO` / 项目 #4 `IndusOps`", "stacks": ["微调与推理", "RAG"], "roles": ["FDE", "AI PM", "AI PMO"]}, {"day": 48, "day_label": "Day 48", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "微调数据工程：工业级高质量训练集构建、合成、去重与配比", "primer": "“80% 算力不如 20% 干净数据”；**衔接桥**：工业设备日志杂乱无章，如何用大模型合成思维链 + MinHash 去重 + 人工抽检炼成黄金数据集？", "main": "Alpaca vs ShareGPT 格式；Self-Instruct / Evol-Instruct 合成；MinHash/LSH 语义去重；拒绝采样（Rejection Sampling）过滤低质数据。", "lab": "开发工业故障排查数据清洗与 ShareGPT 转换管道，配合 AI QA 数据质检脚本过滤出 1000 条高质量样本。", "role_proj": "`FDE` `AI QA` / 项目 #4 `IndusOps`", "stacks": ["微调与推理"], "roles": ["FDE", "AI QA"]}, {"day": 49, "day_label": "Day 49", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "LoRA / QLoRA 底层原理解析与 LLaMA-Factory 实战微调", "primer": "低秩矩阵分解 $W_0 + \\Delta W = W_0 + B \\cdot A$ 直观动画推演；**衔接桥**：只训练 1% 的旁路参数就能让通用模型学会工业工单黑话与专属 JSON 格式！", "main": "LoRA `r`、`alpha`、`target_modules`（Attention+MLP）超参原理；QLoRA NF4 双重量化与 Paged Optimizer；LLaMA-Factory WebUI 与 YAML 配置驱动训练。", "lab": "配置并启动 LLaMA-Factory QLoRA 微调工业领域模型（提供单卡/CPU 仿真模式脚本），监控 Loss 曲线与过拟合早停。", "role_proj": "`FDE` `AIOps` / 项目 #4 `IndusOps`", "stacks": ["微调与推理"], "roles": ["FDE", "AIOps"]}, {"day": 50, "day_label": "Day 50", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "Unsloth 极速微调引擎实战与领域推理格式强化", "primer": "Triton 算子融合与反向传播显存优化；**衔接桥**：在有限显存（如单卡 24G 4090）如何把微调速度提 2 倍、显存降 60%？", "main": "Unsloth 手写 Triton 内核原理；长上下文 RoPE 缩放；针对工业故障根因分析的结构化微调与 LoRA 权重合并（Merge & Export GGUF/Safetensors）。", "lab": "编写 Unsloth 标准训练脚本与 Adapter 热切换加载测试，对比微调前后工业专有名词识别率。", "role_proj": "`FDE` / 项目 #4 `IndusOps`", "stacks": ["微调与推理"], "roles": ["FDE"]}, {"day": 51, "day_label": "Day 51", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "人类偏好对齐：RLHF、DPO、ORPO 与 GRPO（DeepSeek 推理对齐范式）", "primer": "“教它做什么” vs “教它别犯错/学会一步步验证推理”；**衔接桥**：SFT 教会了格式，但模型依然爱胡猜根因或啰嗦——用 DPO/GRPO 塑造严谨推理偏好！", "main": "PPO 痛点与 DPO 数学直觉（隐式奖励模型）；Chosen/Rejected 偏好对构建；GRPO（Group Relative Policy Optimization）组内相对优势与规则可验证奖励实战。", "lab": "构建工业排查偏好数据集并编写 DPO / GRPO 奖励函数脚本（校验输出逻辑与根因命中率）。", "role_proj": "`FDE` `AI QA` / 项目 #4 `IndusOps`", "stacks": ["微调与推理"], "roles": ["FDE", "AI QA"]}, {"day": 52, "day_label": "Day 52", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "企业级高性能推理引擎：vLLM（PagedAttention）与 SGLang（RadixAttention）", "primer": "操作系统虚拟内存分页管理类比 KV Cache；**衔接桥**：HuggingFace `generate()` 一秒 1 个并发就 OOM，生产交付必须上 vLLM / SGLang 连续批处理！", "main": "Continuous Batching、PagedAttention 显存零碎片、SGLang RadixAttention 前缀树缓存共享（多轮对话/Agent 加速 5 倍）、AWQ/GPTQ/FP8 量化对比。", "lab": "编写 vLLM/SGLang OpenAI 兼容部署配置与多 LoRA Adapter 动态路由示例，测试前缀缓存加速比。", "role_proj": "`AIOps` `FDE` / 项目 #4 `IndusOps`", "stacks": ["微调与推理", "Agent"], "roles": ["FDE", "AIOps"]}, {"day": 53, "day_label": "Day 53", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "微调模型全面评估：防遗忘测试、通用能力退化基准与推理压测", "primer": "翘翘板效应（专业变强、通用变笨）；**衔接桥**：微调后模型会不会连基本算数和指令遵循都退化了？AI QA 必须做前后对照雷达评测！", "main": "MMLU/IFEval 防遗忘抽检 + 业务专属盲测集；TTFT/TPOT/ITL/Goodput 并发吞吐压测曲线；量化精度损失评估。", "lab": "运行自动化对比评测脚本，生成 `Base模型 vs SFT vs SFT+DPO` 多维雷达对比与压测报告。", "role_proj": "`AI QA` `AIOps` / 项目 #4 `IndusOps`", "stacks": ["微调与推理"], "roles": ["AI QA", "AIOps"]}, {"day": 54, "day_label": "Day 54", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "项目 #4《IndusOps-FDE 智能制造与工业运维平台》后端引擎落地", "primer": "时序传感器异常（温度/振动）与设备维修工单联动；**衔接桥**：把微调后的设备诊断模型 + 维修手册 RAG + PLC 告警流融合进前后端分离平台。", "main": "`IndusOps-FDE` 后端架构：模拟/接入设备时序指标流、异常检测触发 Agent 诊断、调用微调推理服务输出根因与维修备件单、与 MES 工单系统对接。", "lab": "实现 `IndusOps-FDE` FastAPI 核心服务与时序告警触发闭环，跑通全链路诊断测试。", "role_proj": "`FDE` `AIOps` / **项目 #4 落地**", "stacks": ["微调与推理", "RAG", "Agent"], "roles": ["FDE", "AIOps"]}, {"day": 55, "day_label": "Day 55", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "项目 #4 前端车间大屏 & 工程师维修工作台联调", "primer": "工业车间高对比清晰界面与多设备状态矩阵；**衔接桥**：车间老师傅在平板上需要一眼看到哪台 CNC 主轴过热、微调模型给出的检修 3 步骤和历史故障对照。", "main": "React+AntD 设备健康矩阵、实时传感器波形图、AI 根因诊断卡片、维修步骤打卡核验与一线工人语音/文字反馈回流（飞轮收集新微调样本！）。", "lab": "完成 `IndusOps-FDE` 前后端联调，落地“现场维修反馈自动沉淀为下轮 DPO 偏好数据”的数据飞轮接口。", "role_proj": "`FDE` `AI PM` / **项目 #4 落地**", "stacks": ["微调与推理", "Agent"], "roles": ["FDE", "AI PM"]}, {"day": 56, "day_label": "Day 56", "stage": "阶段六：大模型微调实战与高性能私有化推理部署（Day 47 – Day 56）", "topic": "项目 #4 数据飞轮闭环验收与阶段六结业答辩", "primer": "AI 飞轮（上线 → 收集纠偏 → 增量微调 → 灰度切流）；**衔接桥**：交付不是终点，让模型越用越懂工厂才是 FDE 核心壁垒。", "main": "制造业 FDE 驻场网络隔离与边缘盒子部署方案；阶段六微调+推理综合答辩；开启阶段七全链路 AIOps 与治理。", "lab": "演示 `IndusOps-FDE` 全流程与数据飞轮自动导出训练集功能，归档全套交付文档。", "role_proj": "`FDE` `AI PMO` `AIOps` / **项目 #4 交付**", "stacks": ["微调与推理"], "roles": ["FDE", "AI PM", "AI PMO", "AIOps"]}, {"day": 57, "day_label": "Day 57", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "LLMOps 全链路可观测体系：OpenTelemetry、Langfuse 与 Prometheus", "primer": "分布式微服务链路追踪 Span/Trace 上下文透传；**衔接桥**：客户投诉“昨天下午某个回答等了 18 秒还胡说”，没有全链路 Trace 你根本无从查起！", "main": "OpenTelemetry GenAI 语义约定；Langfuse/Phoenix 自托管埋点；Prometheus Counter/Histogram 指标与 Grafana 黄金四指标看板（延迟/流量/错误/成本）。", "lab": "搭建标准化 OpenTelemetry + Prometheus 埋点库，穿透网关、RAG 检索、工具调用与 LLM 生成并可视化瀑布图。", "role_proj": "`AIOps` `FDE` / 项目 #6 `EduForge`", "stacks": ["RAG"], "roles": ["FDE", "AIOps"]}, {"day": 58, "day_label": "Day 58", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "智能网关、多模型动态路由（Model Router）与成本砍半优化", "primer": "田忌赛马成本策略（简单题用 7B/缓存，难题才上旗舰模型）；**衔接桥**：教育平台每天百万次学生提问全走旗舰模型一定亏本，必须用 Router + 语义缓存砍掉 70% 账单！", "main": "复杂度分类路由器（Semantic Router）；LiteLLM / 自研高可用网关；熔断器（Circuit Breaker）与多厂商自动故障转移；Token 预算配额控制。", "lab": "实现带语义缓存与复杂度路由的 AI 网关，实测混合请求下 API 成本直降 65% 且满意度不变。", "role_proj": "`AIOps` `AI PM` / 项目 #6 `EduForge`", "stacks": ["工程底座"], "roles": ["AI PM", "AIOps"]}, {"day": 59, "day_label": "Day 59", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "自动化红队（Red Teaming）、越狱攻防与企业安全合规护栏", "primer": "攻防不对称性与 OWASP Top 10 for LLM Applications；**衔接桥**：上线即遭全网玩坏？AI QA 必须掌握系统化越狱测试、PII 泄露扫描与合规拦截！", "main": "OWASP LLM Top 10（注入/越权/敏感泄露/过度代理）；系统化红队测试用例生成；NeMo Guardrails / Llama Guard 内容安全分类器双层防御。", "lab": "运行针对课程平台与教育场景的 50 条自动化红队攻击套件，修复所有越权与诱导绕过漏洞。", "role_proj": "`AI QA` `AIOps` / 项目 #6 `EduForge`", "stacks": ["工程底座"], "roles": ["AI QA", "AIOps"]}, {"day": 60, "day_label": "Day 60", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "A/B 实验平台、在线影子评估（Shadow Eval）与业务 ROI 归因", "primer": "统计学显著性（p-value）与线上灰度分流；**衔接桥**：AI PM 说新版 Prompt 更好、研发说延迟升高——用线上 A/B 数据与真实业务转化率定胜负！", "main": "基于 UserID 的一致性哈希分流；线上用户隐式反馈信号（点赞/重生成/采纳率）埋点；LLM-as-a-Judge 异步抽检队列与 ROI 周报自动生成。", "lab": "实现 A/B 分流中间件与实验分析脚本，计算两组 Prompt 在采纳率与单客成本上的统计显著性。", "role_proj": "`AI PM` `AI QA` `AIOps` / 项目 #6 `EduForge`", "stacks": ["工程底座"], "roles": ["AI PM", "AI QA", "AIOps"]}, {"day": 61, "day_label": "Day 61", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "项目 #6《EduForge-FDE 教育自适应辅导与批改平台》后端与路由落地", "primer": "苏格拉底启发式教学（不直接给答案而是分步引导）；**衔接桥**：将模型智能路由、防抄作业护栏与学情知识图谱融合进前后端分离教育平台。", "main": "`EduForge-FDE` 后端：题目拍照/文本解析、知识点掌握度动态追踪（IRT/BKT 简化模型）、启发式多轮对话路由（小模型引导+大模型批改复杂主观题）。", "lab": "实现 `EduForge-FDE` 后端苏格拉底辅导引擎与动态模型路由器，通过防直接给答案护栏测试。", "role_proj": "`FDE` `AI PM` / **项目 #6 落地**", "stacks": ["工程底座"], "roles": ["FDE", "AI PM"]}, {"day": 62, "day_label": "Day 62", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "项目 #6 前端学生互动黑板 & 教师学情分析大盘联调", "primer": "教育场景清晰排版、公式/代码渲染与薄弱点雷达；**衔接桥**：为学生提供分步提示卡片，为教研老师提供全班高频错因 AI 聚类报告。", "main": "React+AntD 学生做题互动工作台（逐步提示卡/步骤批改标红）+ 教师端学情雷达与班级薄弱点聚合分析 + AIOps 校级 Token 成本限额大盘。", "lab": "完成 `EduForge-FDE` 前后端联调，验证班级学情批量分析与日预算超限自动降级策略。", "role_proj": "`FDE` `AIOps` / **项目 #6 落地**", "stacks": ["Agent"], "roles": ["FDE", "AIOps"]}, {"day": 63, "day_label": "Day 63", "stage": "阶段七：全链路 AIOps / LLMOps、成本治理与安全红队（Day 57 – Day 63）", "topic": "项目 #6 AIOps 压力混沌演练与阶段七综合复盘", "primer": "混沌工程（Chaos Engineering）故障注入演练；**衔接桥**：在开学前模拟千人同时交卷+主模型宕机，验证系统在极端压力下的生存能力。", "main": "混沌故障注入（延迟飙升/Redis 抖动/上游 503）；应急降级演练 SOP；阶段七 AIOps 与安全治理考核交付。", "lab": "完成高并发混沌演练并输出 `EduForge-FDE` AIOps 运维压测与安全审计报告。", "role_proj": "`AIOps` `AI QA` `AI PMO` / **项目 #6 交付**", "stacks": ["工程底座"], "roles": ["AI PM", "AI PMO", "AI QA", "AIOps"]}, {"day": 64, "day_label": "Day 64", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "信创私有化离线打包、国产芯片/OS 适配与容器安全基线", "primer": "物理隔离内网（Air-Gapped）交付难点；**衔接桥**：国企央企机房一根网线都不能连外网，你的镜像、模型权重、依赖包和前端字体怎么一次性带进去？", "main": "Docker 多阶段精简镜像构建；离线私有 Registry 导入导出；国产 OS（麒麟/统信）与异构算力推理适配清单；容器非 root 运行与镜像 CVE 漏洞扫描。", "lab": "制作完整离线交付包脚本（打包前后端镜像+Python wheel+本地知识库快照），在断网环境下完成一键部署验证。", "role_proj": "`AIOps` `FDE` / 项目 #7 `GovBrain`", "stacks": ["工程底座"], "roles": ["FDE", "AIOps"]}, {"day": 65, "day_label": "Day 65", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "政企知识库超复杂权限体系：部门树、密级隔离与多租户架构", "primer": "行级权限（RLS）与文档密级（公开/内部/秘密）红线；**衔接桥**：普通员工绝不能通过 RAG 检索出董事长办公会纪要！权限校验必须在检索前强过滤。", "main": "RBAC+ABAC 混合权限模型；向量检索 Pre-Filter 安全注入架构；操作全留痕不可篡改审计日志；敏感词实时脱敏水印。", "lab": "实现支持“组织树+密级标签”的严格权限过滤检索模块，编写越权查询测试集实现 100% 越权阻断。", "role_proj": "`FDE` `AI QA` / 项目 #7 `GovBrain`", "stacks": ["RAG"], "roles": ["FDE", "AI QA"]}, {"day": 66, "day_label": "Day 66", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "项目 #7《GovBrain-FDE 政企办公与知识中枢》全栈核心实现", "primer": "政企公文排版规范（红头格式/纪要/签报）与多系统审批流；**衔接桥**：集合 70 天所学（VibeCoding+RAG+Agent+OpenClaw+Harness+AIOps）打造终极旗舰平台。", "main": "`GovBrain-FDE` 核心引擎：公文规范智能起草与格式校验、会议纪要多维拆解派单（对接 OpenClaw/OA 审批）、密级隔离知识中枢、全套审计与可观测大盘。", "lab": "落地 `GovBrain-FDE` 前后端核心功能，联调公文智能校对（错别字/敏感政治表述/格式红线）与审批触发闭环。", "role_proj": "`FDE` `AI PM` / **项目 #7 落地**", "stacks": ["RAG", "Agent", "OpenClaw", "Harness", "VibeCoding"], "roles": ["FDE", "AI PM"]}, {"day": 67, "day_label": "Day 67", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "项目 #7 全岗位大验收：AI PM/PMO/QA/AIOps 四维验收与客户培训", "primer": "甲方终验签字画押的关键卡点；**衔接桥**：软件写完只算交付 60%，剩下 40% 是交接手册、甲方运维培训和终验签收单！", "main": "编写终验测试报告、甲方管理员培训 PPT 与应急故障处理树；AI PMO 复盘项目全周期偏差、变更单管理与回款里程碑闭环。", "lab": "互为甲方与乙方进行模拟“政企客户机房终验答辩”，现场核验全部 5 大交付文档与系统 SLA。", "role_proj": "`FDE` `AI PM` `AI PMO` `AI QA` `AIOps`", "stacks": ["工程底座"], "roles": ["FDE", "AI PM", "AI PMO", "AI QA", "AIOps"]}, {"day": 68, "day_label": "Day 68", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "FDE 复合人才简历精修、GitHub 作品集包装与 7 大项目亮点提炼", "primer": "面试官 30 秒筛选简历的黄金视角；**衔接桥**：把 70 天的真实架构、量化指标（幻觉率降 X%、成本降 Y%）转化为极具说服力的 STAR 法则项目履历。", "main": "FDE / 大模型应用开发 / AI PM / AI QA / LLMOps 分方向简历重构；7 大行业项目架构图与 Demo GIF 嵌入 GitHub Portfolio；避坑“调包侠”表述。", "lab": "一对一打磨个人简历与 GitHub 主页 README，确保每个项目都有可量化指标与在线可交互演示录屏。", "role_proj": "全岗位就业冲刺", "stacks": ["工程底座"], "roles": ["FDE"]}, {"day": 69, "day_label": "Day 69", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "高频大厂深度技术面试突击：架构设计、手撕代码与疑难排障", "primer": "面试压轴追问（“如果 RAG 召回率上不去怎么办？”）；**衔接桥**：用 70 天亲手踩过的坑与真实代码实战经验，碾压纯背八股文的候选人。", "main": "白板系统设计题（设计日均千万调用的企业 Agent 网关）；手撕 Hybrid RRF/ReAct/Attention 代码；微调/OOM/幻觉/注入等 30 道高频深度连环问。", "lab": "分组开展 1v1 高压技术模拟面试与白板架构演练，讲师逐一给出诊断评分与改进清单。", "role_proj": "全岗位就业冲刺", "stacks": ["微调与推理", "RAG", "Agent"], "roles": ["FDE"]}, {"day": 70, "day_label": "Day 70", "stage": "阶段八：FDE 综合驻场交付、信创私有化与高薪就业冲刺（Day 64 – Day 70）", "topic": "终极毕业大典：七大行业平台综合路演、高管模拟提案与职业规划", "primer": "从技术执行者到 FDE 业务方案合伙人的思维跃迁；**衔接桥**：带着 7 套企业级源码、70 份精品资料与硬核工程实力迈向职场！", "main": "分组向“模拟客户 CTO/业务 VP”进行 15 分钟商业+技术综合提案路演；颁发毕业认证与优秀 FDE 方案评选；未来 1 年技术演进跟踪路线图。", "lab": "完成个人最高光行业平台的现场 Live Demo 路演答辩，70 天课程圆满收官！", "role_proj": "全部能力总验收", "stacks": ["工程底座"], "roles": ["FDE"]}];
+  const elStack = document.getElementById("f-stack");
+  const elRole = document.getElementById("f-role");
+  const elKw = document.getElementById("f-kw");
+  const elCount = document.getElementById("f-count");
+  const tbody = document.getElementById("days-tbody");
+
+  function render() {
+    const st = elStack.value;
+    const rl = elRole.value;
+    const kw = elKw.value.trim().toLowerCase();
+
+    const filtered = allDays.filter(d => {
+      if (st !== "ALL" && !d.stacks.includes(st)) return false;
+      if (rl !== "ALL" && !d.roles.includes(rl)) return false;
+      if (kw) {
+        const blob = `${d.day_label} ${d.stage} ${d.topic} ${d.primer} ${d.main} ${d.lab} ${d.role_proj}`.toLowerCase();
+        if (!blob.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    elCount.textContent = `当前显示 ${filtered.length} / ${allDays.length} 天课程`;
+    tbody.innerHTML = filtered.map(d => `
+      <tr>
+        <td><strong>${d.day_label}</strong></td>
+        <td>
+          <div><strong>${d.topic}</strong></div>
+          <div style="margin-top:4px;">${d.stacks.map(s => `<span class="badge blue" style="margin-right:4px;">${s}</span>`).join("")}</div>
+        </td>
+        <td>${d.primer}</td>
+        <td>${d.main}</td>
+        <td>${d.lab}</td>
+        <td>${d.role_proj}</td>
+      </tr>
+    `).join("");
+  }
+
+  elStack.addEventListener("change", render);
+  elRole.addEventListener("change", render);
+  elKw.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

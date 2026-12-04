@@ -1,0 +1,26 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Vite frontend builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Runtime SQLite databases & secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.local
+
+# Keep all compiled deliverables tracked!
+!**/exports/*.pptx
+!**/exports/*.pdf
+!**/exports/*.html
+!**/exports/*.gif
+!**/exports/assets/*.png

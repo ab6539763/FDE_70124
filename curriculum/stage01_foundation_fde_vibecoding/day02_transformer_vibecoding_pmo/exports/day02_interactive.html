@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY02 · Transformer 注意力、VibeCoding 工程流与 AI 项目管理</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY02</span>
+    <span>Transformer 注意力、VibeCoding 工程流与 AI 项目管理</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 01 · FDE 工程底座与 VibeCoding · 8 小时满配实战课</div>
+      <h1>Transformer 注意力、VibeCoding 工程流与 AI 项目管理</h1>
+      <p class="hero-sub">透视 Self-Attention 与上下文衰减原理，掌握 Spec-Driven Cursor 开发法与 PoC-Pilot-Prod 门禁管理</p>
+      <div class="meta-row">
+        <span class="meta-pill role">FDE（前置部署工程师）</span><span class="meta-pill role">AI 项目管理（AI PMO）</span>
+        <span class="meta-pill stack">Transformer / Attention</span><span class="meta-pill stack">Context Engineering</span><span class="meta-pill stack">Cursor + Spec-Driven</span><span class="meta-pill stack">AI PMO WBS &amp; Gate</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>词元化、Embedding 与 Lost in the Middle</strong></td>
+          <td>图书馆 Q/K/V 类比、上下文注意力稀释原理与衔接桥</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>Self-Attention 公式与 Context 四大策略</strong></td>
+          <td>缩放点积推导、Write/Select/Compress/Isolate</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>VibeCoding 工业级 Spec-Driven 实战</strong></td>
+          <td>.cursorrules 宪章、Test-First 契约与幻觉 API 拦截</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>AI 项目管理（AI PMO）WBS 与门禁控制</strong></td>
+          <td>关键路径算法与 PoC/Pilot/Prod 量化晋级门槛</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>NumPy 注意力实验 + PMO 门禁实操验收</strong></td>
+          <td>运行 mini_attention_lab.py &amp; pmo_gate_checker.py</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 02 课前基础知识导引课：大模型到底是怎么“读懂上下文”的？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>导引目标</strong>：用生活直觉讲透 <strong>词元化（BPE Tokenization）、词向量（Embedding 余弦相似度）、上下文窗口（Context Window）与注意力衰减（Lost in the Middle）</strong>，无缝衔接正课的 <strong>Transformer Self-Attention、Cursor VibeCoding 工程流与 AI 项目管理（AI PMO）</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活化强类比：图书馆查资料的 Q / K / V</h2>
+<p>昨天我们把大模型比作“特级总厨”，今天我们要打开他的大脑皮层看看他怎么“思考”。</p>
+<p>其实 Transformer 的核心 <strong>Self-Attention（自注意力机制）</strong> 非常像你在图书馆写论文：<br />
+- 你脑子里带着一个当前正在寻找线索的问题 —— <strong>Query（Q，查询向量）</strong>；<br />
+- 书架上每一本书的书脊上贴着标签分类 —— <strong>Key（K，索引标签）</strong>；<br />
+- 翻开每本书后里面实实在在写着的知识内容 —— <strong>Value（V，真实内容）</strong>。</p>
+<p>当你读取句子里的“系统”这个词（Q），它会拿自己的特征去和整句话里所有词的标签（K）做点积相似度匹配，算出一组权重（例如对“Agent”关注 40%，对“FDE”关注 25%，对“在”关注 2%），然后把每个词对应的内容（V）按权重加权融合！</p>
+<hr />
+<h2>二、核心前置原理解剖（3 个必须打透的基础概念）</h2>
+<h3>1. 文本如何变成数字？BPE 词元化与词向量 Embedding</h3>
+<ul>
+<li><strong>BPE（Byte Pair Encoding）</strong>：高频组合词（如 <code>VibeCoding</code>、<code>大模型</code>）会被合并为 1 个独立 Token，生僻组合会被拆成字符或字节。这直接解释了为什么不同语言消耗 Token 数不同。</li>
+<li><strong>词向量空间</strong>：每个 Token 会映射成高维向量（如 1536 维或 4096 维）。语义相近的词在空间夹角很小（余弦相似度接近 <code>1.0</code>），这也是阶段三 RAG 语义检索的数学根基！</li>
+</ul>
+<h3>2. 上下文窗口（Context Window）≠ 人类无限内存</h3>
+<ul>
+<li>现代模型号称支持 <code>128K ~ 1M</code> 上下文，但注意力矩阵计算复杂度是 $O(N^2)$（$N$ 为 Token 数）。</li>
+<li><strong>致命现象：Lost in the Middle（中间迷失效应）</strong>：大量研究表明，模型对 <strong>最开头（System Prompt / 置顶规则）</strong> 和 <strong>最末尾（最新提问）</strong> 注意力最高，塞在几万字中间的关键约束常常被模型“视而不见”。</li>
+</ul>
+<hr />
+<h2>三、新手高频认知误区排雷</h2>
+<table>
+<thead>
+<tr>
+<th>常见误区</th>
+<th>真实工程真相</th>
+<th>正课对应解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>误区 1</strong>：“把整个仓库几百个文件全塞给 Cursor 让它自由发挥”</td>
+<td>噪音瞬间稀释注意力，模型开始编造不存在的内部 API</td>
+<td><strong>Context Engineering 四策略 + <code>.cursorrules</code> 精确投喂</strong></td>
+</tr>
+<tr>
+<td><strong>误区 2</strong>：“VibeCoding 就是瞎聊天写代码，不用写测试和规范”</td>
+<td>没有规格与测试的 AI 编程叫“盲盒堆屎山”，上线必崩</td>
+<td><strong>Spec-Driven VibeCoding（规则 + 先写测试 + 审查）</strong></td>
+</tr>
+<tr>
+<td><strong>误区 3</strong>：“AI 项目排期直接照搬传统软件开发甘特图”</td>
+<td>AI 存在数据清洗黑洞、幻觉返工与概率调优周期，传统排期必延期</td>
+<td><strong>AI PMO WBS 关键路径 + PoC/Pilot/Prod 门禁</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、无缝衔接桥：导引原理如何驱动今日正课？</h2>
+<table>
+<thead>
+<tr>
+<th>导引课建立的底层直觉</th>
+<th>今日正课（10:40 起）要解决的工程痛点</th>
+<th>今日落地的代码与管理武器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BPE 切分 + Q·K·V 点积缩放</strong></td>
+<td>直观验证为什么文本越长、注意力越被无关词汇摊薄</td>
+<td><strong>NumPy 手写 <code>mini_attention_lab.py</code></strong></td>
+</tr>
+<tr>
+<td><strong>Lost in the Middle 中间迷失</strong></td>
+<td>Cursor 写长工程到第 10 轮就忘掉架构规范与红线！</td>
+<td><strong>置顶 Anchor 压缩策略 + <code>.cursorrules</code> Spec 流</strong></td>
+</tr>
+<tr>
+<td><strong>概率研发的不确定工期</strong></td>
+<td>客户催着 2 周上线，如何控住脏数据与幻觉风险不背锅？</td>
+<td><strong>AI PMO <code>pmo_gate_checker.py</code> 门禁校验器</strong></td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>Context Engineering 抗注意力衰减（Lost in the Middle）架构图</strong>
+                <span>通过 Pinned Rules 置顶 + 历史折叠摘要 + 精准选择，防止大模型忘掉工程约束</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">为什么塞满上下文会变笨？Context Engineering 四层治理方案</text>
+
+  <rect x="45" y="75" width="495" height="225" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="292" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">❌ 反模式：无脑塞满长对话（Lost in the Middle）</text>
+  <rect x="75" y="128" width="435" height="36" rx="6" fill="#FEE2E2"/>
+  <text x="292" y="151" text-anchor="middle" font-size="13.5" fill="#7F1D1D">开头：System Prompt（高注意力）</text>
+  <rect x="75" y="176" width="435" height="58" rx="6" fill="#FECACA" stroke="#EF4444" stroke-dasharray="5,4"/>
+  <text x="292" y="201" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991B1B">中间 40,000 Token 脏日志与废话（注意力塌陷区！）</text>
+  <text x="292" y="223" text-anchor="middle" font-size="12.5" fill="#991B1B">关键合规红线与接口规范一旦滑入中段，模型立刻遗忘幻觉</text>
+  <rect x="75" y="246" width="435" height="36" rx="6" fill="#FEE2E2"/>
+  <text x="292" y="269" text-anchor="middle" font-size="13.5" fill="#7F1D1D">结尾：最新一条用户提问（高注意力）</text>
+
+  <rect x="580" y="75" width="495" height="225" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="827" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">✅ 正解：Context Engineering 置顶压缩架构</text>
+  <rect x="610" y="128" width="435" height="44" rx="6" fill="#D1FAE5" stroke="#059669"/>
+  <text x="827" y="155" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065F46">1. PINNED SPEC：架构规则 &amp; 安全红线强置顶</text>
+  <rect x="610" y="184" width="435" height="44" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+  <text x="827" y="211" text-anchor="middle" font-size="13.5" fill="#0369A1">2. COMPRESS：早期对话折叠为紧凑摘要 + 文件卸载指针</text>
+  <rect x="610" y="240" width="435" height="44" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+  <text x="827" y="267" text-anchor="middle" font-size="13.5" fill="#1D4ED8">3. SELECT：仅保留最近 N 轮活跃上下文与目标代码片段</text>
+
+  <line x1="542" y1="188" x2="576" y2="188" stroke="#1D4ED8" stroke-width="3" marker-end="url(#a2)"/>
+
+  <rect x="45" y="335" width="1030" height="205" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="72" y="368" font-size="16" font-weight="700" fill="#0F172A">Spec-Driven VibeCoding（Cursor 工程落地四步循环）</text>
+  <rect x="72" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="179" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">① .cursorrules 宪章</text>
+  <text x="179" y="452" text-anchor="middle" font-size="12.5" fill="#334155">锁定版本、分层目录、</text>
+  <text x="179" y="476" text-anchor="middle" font-size="12.5" fill="#334155">异常契约与禁用禁区</text>
+
+  <rect x="322" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="429" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#047857">② Test-First 先写测试</text>
+  <text x="429" y="452" text-anchor="middle" font-size="12.5" fill="#334155">先定 Pydantic 接口与</text>
+  <text x="429" y="476" text-anchor="middle" font-size="12.5" fill="#334155">pytest 边界红绿灯</text>
+
+  <rect x="572" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.5"/>
+  <text x="679" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#3730A3">③ @file 定向投喂生成</text>
+  <text x="679" y="452" text-anchor="middle" font-size="12.5" fill="#334155">只挂契约与测试文件</text>
+  <text x="679" y="476" text-anchor="middle" font-size="12.5" fill="#334155">小步快跑 ≤300 行</text>
+
+  <rect x="822" y="392" width="225" height="115" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="934" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#B45309">④ 跑测 + 幻觉审查</text>
+  <text x="934" y="452" text-anchor="middle" font-size="12.5" fill="#334155">核查虚构 API、死循环</text>
+  <text x="934" y="476" text-anchor="middle" font-size="12.5" fill="#334155">全部 pytest 绿灯提交</text>
+
+  <line x1="287" y1="450" x2="319" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="537" y1="450" x2="569" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="787" y1="450" x2="819" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>AI 项目管理（AI PMO）PoC → Pilot → Prod 三阶段量化门禁</strong>
+                <span>用可量化客观指标卡控 AI 项目不确定风险，拒绝拍脑袋带病上线</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">AI PMO 全周期 WBS 关键路径与 Stage-Gate 晋级门禁</text>
+
+  <rect x="45" y="88" width="310" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="200" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#1D4ED8">Gate 1 · PoC 概念验证</text>
+  <text x="200" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：72小时验证技术与 ROI 可行</text>
+  <line x1="65" y1="166" x2="335" y2="166" stroke="#BFDBFE"/>
+  <text x="70" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 80%</text>
+  <text x="70" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 8%</text>
+  <text x="70" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 3000ms</text>
+  <text x="70" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 20 条</text>
+  <text x="70" y="316" font-size="14" fill="#047857">• 产出：脱敏 Demo + PRD 初版</text>
+
+  <rect x="405" y="88" width="310" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="560" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#B45309">Gate 2 · Pilot 小范围试点</text>
+  <text x="560" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：真实种子部门闭环试用</text>
+  <line x1="425" y1="166" x2="695" y2="166" stroke="#FDE68A"/>
+  <text x="430" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 88%</text>
+  <text x="430" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 3%</text>
+  <text x="430" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 1800ms</text>
+  <text x="430" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 50 条</text>
+  <text x="430" y="316" font-size="14" font-weight="700" fill="#B45309">• 强制：通过红队安全与权限审计</text>
+
+  <rect x="765" y="88" width="310" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="920" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">Gate 3 · Prod 全量投产</text>
+  <text x="920" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：企业 SLA 7×24 稳定运行</text>
+  <line x1="785" y1="166" x2="1055" y2="166" stroke="#A7F3D0"/>
+  <text x="790" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 93%</text>
+  <text x="790" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 1%</text>
+  <text x="790" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 1200ms</text>
+  <text x="790" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 100 条</text>
+  <text x="790" y="316" font-size="14" font-weight="700" fill="#047857">• 强制：AIOps Runbook + 降级演练</text>
+
+  <line x1="355" y1="220" x2="401" y2="220" stroke="#059669" stroke-width="3" marker-end="url(#g2)"/>
+  <line x1="715" y1="220" x2="761" y2="220" stroke="#059669" stroke-width="3" marker-end="url(#g2)"/>
+
+  <rect x="45" y="395" width="1030" height="140" rx="10" fill="#0F172A"/>
+  <text x="75" y="432" font-size="16" font-weight="700" fill="#FBBF24">AI PMO 排期关键提醒：传统甘特图为何在 AI 项目中经常爆雷？</text>
+  <text x="75" y="464" font-size="14" fill="#E2E8F0">1. 关键路径往往不在写接口，而在「T2 客户脏数据清洗与黄金集对齐」（通常占总工期 35%~45%）！</text>
+  <text x="75" y="496" font-size="14" fill="#E2E8F0">2. 用 pmo_gate_checker.py 自动校验量化指标，任何不达标项直接输出 BLOCKED 阻断带病上线。</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>Transformer Self-Attention 权重弧线 + VibeCoding 闭环实验室</h3>
+        <p class="anim-desc">点击任意词元实时观察 Q·K 注意力连线权重分配，并步进演练 Spec-Driven Cursor 工程四步循环。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">点击下方任意 Token 或单步观察 Self-Attention Q·K 注意力连线与 VibeCoding 闭环：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d2-play">▶ 自动轮播焦点词</button>
+    <button class="btn-ghost" id="d2-step">单步切换</button>
+    <button class="btn-ghost" id="d2-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">Self-Attention 注意力权重连线图（点击词块切换 Query）</div>
+    <div id="d2-tokens" class="token-row"></div>
+    <svg id="d2-svg" viewBox="0 0 540 160" style="width:100%;height:160px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin-top:8px;"></svg>
+    <div id="d2-explain" class="hint-strip"></div>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">Spec-Driven VibeCoding 工程闭环（拒绝盲目 AI 生成）</div>
+    <div id="d2-vibe-steps" class="vibe-list">
+      <div class="vibe-item active" data-v="0"><strong>1. 固化规范 (.cursorrules)</strong><span>声明架构边界、Pydantic 类型约束、禁用魔数与未授权依赖</span></div>
+      <div class="vibe-item" data-v="1"><strong>2. 编写可失败测试 (Test-First)</strong><span>先写 pytest 边界用例，明确输入输出契约与异常断言</span></div>
+      <div class="vibe-item" data-v="2"><strong>3. Context 定向投喂生成代码</strong><span>精选接口文件+测试文件进入上下文，规避 Lost in the Middle</span></div>
+      <div class="vibe-item" data-v="3"><strong>4. 自动执行校验 & 人工审查</strong><span>运行 pytest + 静态检查，逐行核对幻觉 API 与安全边界</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const words = ["FDE","在","客户","现场","交付","可靠","Agent","系统"];
+  const weightsMatrix = [
+    [0.14,0.04,0.18,0.12,0.22,0.08,0.12,0.10],
+    [0.12,0.10,0.28,0.30,0.08,0.04,0.04,0.04],
+    [0.20,0.08,0.18,0.26,0.12,0.05,0.06,0.05],
+    [0.15,0.10,0.32,0.20,0.13,0.04,0.03,0.03],
+    [0.24,0.03,0.12,0.09,0.16,0.10,0.14,0.12],
+    [0.06,0.02,0.05,0.04,0.14,0.20,0.26,0.23],
+    [0.16,0.02,0.06,0.04,0.15,0.22,0.19,0.16],
+    [0.18,0.03,0.08,0.05,0.18,0.18,0.20,0.10]
+  ];
+  let active = 4, timer = null;
+  const tokWrap = document.getElementById("d2-tokens");
+  const svg = document.getElementById("d2-svg");
+  const explain = document.getElementById("d2-explain");
+
+  function render() {
+    tokWrap.innerHTML = "";
+    words.forEach((w, i) => {
+      const btn = document.createElement("button");
+      btn.className = "tok-btn" + (i === active ? " active" : "");
+      btn.textContent = w;
+      btn.onclick = () => { active = i; render(); };
+      tokWrap.appendChild(btn);
+    });
+
+    const wRow = weightsMatrix[active];
+    let arcs = "";
+    const xs = words.map((_, i) => 34 + i * 67);
+    wRow.forEach((wt, j) => {
+      const x1 = xs[active], x2 = xs[j];
+      const dist = Math.abs(x2 - x1);
+      const ctrlY = 128 - Math.min(108, 25 + dist * 0.25);
+      const strokeW = (wt * 14).toFixed(2);
+      const op = Math.min(0.95, wt * 2.5 + 0.15).toFixed(2);
+      if (j !== active) {
+        arcs += `<path d="M ${x1} 130 Q ${(x1+x2)/2} ${ctrlY} ${x2} 130" fill="none" stroke="#2563EB" stroke-width="${strokeW}" stroke-opacity="${op}" />`;
+      }
+      const barH = Math.round(wt * 120);
+      arcs += `<rect x="${x2-10}" y="${130-barH}" width="20" height="${barH}" fill="${j===active ? '#D97706' : '#93C5FD'}" opacity="0.55" rx="2"/>`;
+      arcs += `<text x="${x2}" y="148" text-anchor="middle" font-size="11" fill="#0F172A">${words[j]} ${(wt*100).toFixed(0)}%</text>`;
+    });
+    svg.innerHTML = arcs;
+
+    const topIdx = wRow.map((v,i)=>[v,i]).filter(p=>p[1]!==active).sort((a,b)=>b[0]-a[0])[0][1];
+    explain.textContent = `当前 Query =「${words[active]}」，最高关联 Key =「${words[topIdx]}」（权重 ${(wRow[topIdx]*100).toFixed(0)}%）。Context 越长注意力越稀释，因此需要 VibeCoding 精准投喂上下文！`;
+
+    const vibeIdx = active % 4;
+    document.querySelectorAll("#d2-vibe-steps .vibe-item").forEach((el, k) => {
+      el.className = "vibe-item" + (k === vibeIdx ? " active" : "");
+    });
+  }
+
+  document.getElementById("d2-play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; document.getElementById("d2-play").textContent = "▶ 自动轮播焦点词"; return; }
+    document.getElementById("d2-play").textContent = "⏸ 暂停轮播";
+    timer = setInterval(() => { active = (active + 1) % words.length; render(); }, 1100);
+  };
+  document.getElementById("d2-step").onclick = () => { active = (active + 1) % words.length; render(); };
+  document.getElementById("d2-reset").onclick = () => { clearInterval(timer); timer = null; active = 4; document.getElementById("d2-play").textContent = "▶ 自动轮播焦点词"; render(); };
+  render();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 02 正课深度精讲：Transformer 注意力、Context Engineering、VibeCoding 与 AI PMO</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>核心技术栈</strong>：Scaled Dot-Product Attention · Context Engineering · Cursor + Spec-Driven VibeCoding · AI PMO (WBS &amp; Stage-Gate)</p>
+</blockquote>
+<hr />
+<h2>第一章：Transformer Self-Attention 数学公式与 Context 工程四策略</h2>
+<h3>1. Scaled Dot-Product Attention 核心公式</h3>
+<p>$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right) V$$<br />
+- <strong>为什么要除以 $\sqrt{d_k}$？</strong> 当向量维度 $d_k$ 很大时，点积数值方差会随之放大，直接送入 <code>softmax</code> 会导致梯度饱和（某些位置趋近 1，其余全为 0）。除以 $\sqrt{d_k}$ 把方差拉回 <code>1</code>，保证注意力分布平缓可控。</p>
+<h3>2. Context Engineering 工业级四大策略（对抗上下文腐烂）</h3>
+<ol>
+<li><strong>Write（外置写入）</strong>：不要把长历史全留在 Prompt 里，把计划书、中间产物写进外部文件（Scratchpad / State）。</li>
+<li><strong>Select（精准筛选）</strong>：只注入当前任务必需的接口签名与核心文件，避免无关文件稀释 Attention。</li>
+<li><strong>Compress（置顶锚点压缩）</strong>：历史轮次摘要折叠，<strong>核心规范与红线必须置顶（Pinned）或置底</strong>以对抗 Lost in the Middle。</li>
+<li><strong>Isolate（上下文隔离）</strong>：把大任务拆给子智能体（Subagent），每个子任务在干净短上下文里独立完成再汇报摘要。</li>
+</ol>
+<hr />
+<h2>第二章：VibeCoding（Cursor + Spec-Driven）工业级工程流</h2>
+<p>业余玩家用 Cursor 是“一句话盲抽代码，报错就贴回去再抽”；<strong>企业级 FDE 用 VibeCoding 遵循严格的 Spec-Driven Development 四步铁律</strong>：</p>
+<ol>
+<li><strong>Step 1 · 固化 <code>.cursorrules</code> 项目宪章</strong>：</li>
+<li>在项目根目录显式写明：技术栈锁定（如 React 18 + AntD 5 + FastAPI + Pydantic v2）、禁止引入未授权库、统一报错格式、禁止硬编码密钥。</li>
+<li><strong>Step 2 · Spec &amp; Test-First（先写契约与可失败测试）</strong>：</li>
+<li>让 AI 先根据 PRD 写出 Pydantic Schema 接口定义与 <code>pytest</code> 边界断言，人工确认接口无误后再让它生成实现体！</li>
+<li><strong>Step 3 · 定向 Context 投喂（<code>@file</code> 精准引用）</strong>：</li>
+<li>使用 <code>@</code> 仅挂载相关契约文件与测试文件，每次聚焦单个模块（≤ 300 行改动），绝不一次生成整个工程。</li>
+<li><strong>Step 4 · 幻觉 API 审查与自动化回归</strong>：</li>
+<li>AI 常犯错：编造不存在的库参数（如老版本 Pydantic v1 <code>dict()</code> vs v2 <code>model_dump()</code>）、跳过异常分支。每次生成必须立刻跑通 <code>pytest</code> 与类型检查。</li>
+</ol>
+<hr />
+<h2>第三章：AI 项目管理（AI PMO）核心实操：WBS 与三阶段门禁</h2>
+<h3>1. AI 项目与传统软件项目风险对比</h3>
+<ul>
+<li><strong>传统软件</strong>：需求明确后，开发工期高度可预测；Bug 复现即修复。</li>
+<li><strong>AI 交付项目</strong>：存在 <strong>三大隐藏工期黑洞</strong>：</li>
+<li><strong>数据泥潭（占时 40%）</strong>：客户给的 PDF 扫描歪斜、合并表格错行、权限标签缺失。</li>
+<li><strong>长尾幻觉调优</strong>：前 80% 准确率只需 3 天，从 85% 提到 95% 往往要花 2 周。</li>
+<li><strong>模型静默变动</strong>：供应商更新权重导致原有 Prompt 格式偏移。</li>
+</ul>
+<h3>2. PoC → Pilot → Prod 三阶段量化门禁（<code>pmo_gate_checker.py</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>阶段门禁</th>
+<th>最低业务准确率</th>
+<th>最高允许幻觉率</th>
+<th>P95 延迟上限</th>
+<th>最少黄金集样本</th>
+<th>强制安全/运维门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PoC（概念验证）</strong></td>
+<td><code>&gt;= 80%</code></td>
+<td><code>&lt;= 8%</code></td>
+<td><code>&lt;= 3000ms</code></td>
+<td><code>20 条</code></td>
+<td>脱敏样本验证核心链路</td>
+</tr>
+<tr>
+<td><strong>Pilot（灰度试点）</strong></td>
+<td><code>&gt;= 88%</code></td>
+<td><code>&lt;= 3%</code></td>
+<td><code>&lt;= 1800ms</code></td>
+<td><code>50 条</code></td>
+<td>必须通过红队安全与权限审计</td>
+</tr>
+<tr>
+<td><strong>Prod（全量投产）</strong></td>
+<td><code>&gt;= 93%</code></td>
+<td><code>&lt;= 1%</code></td>
+<td><code>&lt;= 1200ms</code></td>
+<td><code>100 条</code></td>
+<td>安全审计 + AIOps 运维与降级演练</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>AI PMO 管理铁律</strong>：达不到门禁数字，<strong>绝对禁止带着侥幸心理带病进生产</strong>！门禁报告就是 FDE 拒绝甲方不合理赶工的科学护身符。</p>
+</blockquote>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 02 讲师一步一步带练笔记（16:30 – 18:00 · 五步闭环教学法）</h1>
+<blockquote>
+<p><strong>带练目标</strong>：亲手运行 NumPy Scaled Dot-Product Attention 注意力矩阵计算、Context 置顶压缩脚本与 AI PMO 关键路径/门禁校验器，并通过全部 <code>pytest</code> 用例。</p>
+</blockquote>
+<hr />
+<h2>Step 1 · 先跑通基线（15分钟 · Green Run）</h2>
+<ol>
+<li>进入目录 <code>curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/code</code>。</li>
+<li>运行注意力与上下文工程实验：<br />
+<code>bash
+   python3 mini_attention_lab.py</code></li>
+<li>引导学员观察：BPE 分词如何把 <code>VibeCoding</code> / <code>大模型</code> 保持完整、Attention 权重每行严格求和为 <code>1.0</code>、以及置顶压缩如何节省 60%+ 上下文字符。</li>
+<li>运行 AI PMO 关键路径与门禁校验器：<br />
+<code>bash
+   python3 pmo_gate_checker.py</code></li>
+<li>观察输出：WBS 关键路径识别出最耗时的“数据清洗链路（<code>T1 -&gt; T2 -&gt; T4 -&gt; T5</code>，共 8.0 天）”，同时校验候选系统满足 Prod 门禁。</li>
+<li>运行全量测试：<br />
+<code>bash
+   python3 -m pytest test_day02.py -v</code></li>
+</ol>
+<hr />
+<h2>Step 2 · 逐层拆解核心逻辑（20分钟 · Anatomy）</h2>
+<ol>
+<li>打开 <a href="./code/mini_attention_lab.py"><code>mini_attention_lab.py</code></a> 对照数学公式讲解 <code>scaled_dot_product_attention(q, k, v)</code> 的 3 行核心矩阵运算与数值稳定性 <code>x - np.max(x)</code> 防溢出技巧。</li>
+<li>讲解 <code>compress_context_with_pins()</code> 为什么要把 <code>pinned_rules</code> 强行放在最顶部，而把早期多轮日志折叠为摘要。</li>
+<li>打开 <a href="./code/pmo_gate_checker.py"><code>pmo_gate_checker.py</code></a> 讲解 DFS 关键路径算法与 <code>GATE_THRESHOLDS</code> 门禁规则表设计。</li>
+</ol>
+<hr />
+<h2>Step 3 · 故意制造典型报错（20分钟 · Controlled Failure）</h2>
+<ol>
+<li><strong>故障 A：不减最大值直接算 Softmax 触发指数溢出 <code>nan</code></strong></li>
+<li>执行单行命令让学员看大数值进入原始 <code>np.exp</code> 时产生的 <code>RuntimeWarning: overflow</code> 与 <code>nan</code>，再对比我们的稳定版 <code>softmax()</code> 如何稳如泰山。</li>
+<li><strong>故障 B：带病上线生产被 AI PMO 门禁无情拦截</strong></li>
+<li>现场执行：<br />
+<code>bash
+     python3 -c "from pmo_gate_checker import GateMetrics, evaluate_stage_gate; print(evaluate_stage_gate(GateMetrics('Prod', 0.89, 0.025, 1600, 40, False, False)))"</code></li>
+<li>输出直接列出 6 条不合格原因并给出 <code>BLOCKED 门禁驳回整改</code>！</li>
+</ol>
+<hr />
+<h2>Step 4 · 排查定位与修复演练（15分钟 · Debug &amp; Recover）</h2>
+<p>带领学员逐项补齐缺失的黄金测试样本、修复安全审计开关与运维手册标识，观察门禁从 <code>BLOCKED</code> 变为 <code>PASS 批准晋级下一阶段</code>。</p>
+<hr />
+<h2>Step 5 · 当堂变式挑战（20分钟 · Challenge）</h2>
+<ul>
+<li>在 <code>pmo_gate_checker.py</code> 中，为 <code>WbsTask</code> 增加一个“前端 React 工作台并行开发任务（工期 4.5 天，依赖 T1 并汇入 T4）”，重跑 <code>compute_critical_path()</code> 观察关键路径是否发生动态转移！</li>
+</ul>
+<hr />
+<h2>学员高频报错急救包（FAQ）</h2>
+<table>
+<thead>
+<tr>
+<th>报错现象</th>
+<th>根本原因</th>
+<th>一分钟解决指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleNotFoundError: No module named 'numpy'</code></td>
+<td>未安装 toolchain 依赖</td>
+<td><code>python3 -m pip install -r toolchain/requirements.txt</code></td>
+</tr>
+<tr>
+<td>关键路径出现 <code>RecursionError</code></td>
+<td>WBS 任务配置了环形依赖（A 依赖 B 且 B 依赖 A）</td>
+<td>检查 <code>deps</code> 保证为有向无环图 DAG</td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day02_lab_demo.gif" alt="day02 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day02 源码与 Pytest 测试用例录制 · day02_lab_demo.gif</div>
+      </div>
+      <h1>Day 02 代码实操记录与验收清单</h1>
+<blockquote>
+<p><strong>实操环境</strong>：Python 3.12 + NumPy · 工作目录 <code>curriculum/stage01_foundation_fde_vibecoding/day02_transformer_vibecoding_pmo/code</code><br />
+<strong>配套录屏</strong>：见同目录 <code>exports/day02_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心命令与实测输出日志</h2>
+<h3>1. 运行 BPE 分词、Self-Attention 矩阵与 Context 置顶压缩实验</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>mini_attention_lab.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- BPE 分词完整保留 <code>FDE</code>、<code>Cursor</code>、<code>VibeCoding</code>、<code>Agent</code> 等核心术语<br />
+- Attention 输出张量维度正确且权重矩阵每行和为 <code>1.000000</code><br />
+- Context 置顶压缩显著减少 Token 占用并锁定安全红线不丢失</p>
+<h3>2. 运行 AI PMO 关键路径与 Stage-Gate 门禁检查器</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>pmo_gate_checker.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- 准确识别最长关键路径 <code>T1 -&gt; T2 -&gt; T4 -&gt; T5</code>（8.0 天）<br />
+- 校验 <code>Prod</code> 阶段各项指标全达标并输出 <code>PASS 批准晋级下一阶段</code></p>
+<h3>3. 运行全量自动化单元测试</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day02.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>预期关键输出：<code>4 passed</code>（退出码 <code>0</code>）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY02</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 02：Transformer 直觉、VibeCoding 与 AI 项目管理", "subtitle": "揭开注意力机制与上下文衰减真相，用 Spec-Driven Cursor 与 Stage-Gate 门禁把控高质量交付", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "开场复习Day 01的流式网关，顺滑切入Day 02：今天回答两个终极问题——模型怎么看懂上下文？怎么用AI高速写高质量工程代码？", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 02 八小时高密度课表", "subtitle": "导引破冰 → 注意力公式 → Cursor VibeCoding → AI PMO 门禁 → NumPy 实战", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "强调下午不仅学写代码，还会深入AI项目管理（AI PMO）排期方法论，这是高级FDE晋升架构师/PMO的核心竞争力。", "diagram_id": null}, {"id": "s03_primer_bpe", "layout": "primer_card", "stage_tag": "导引课", "title": "导引课：文字如何变成向量？BPE 切词与词向量空间", "subtitle": "从字符切分到高维语义向量空间，为阶段三 RAG 埋下伏笔", "bullets": [], "left_title": "BPE 子词切分原理", "left_bullets": ["大模型先用 Tokenizer 把句子切成编号切片", "高频术语如 VibeCoding/大模型 会合并为单个 Token", "生僻字与罕见符号会被拆散消耗更多 Token", "不同词表决定中文编码效率差异可达 2 倍"], "right_title": "Embedding 语义空间直觉", "right_bullets": ["每个 Token 被映射为高维实数向量（如 1536 维）", "含义越接近，空间方向越一致（余弦相似度≈1）", "例如“违约金”与“赔偿责任”在空间距离很近", "上下文窗口内所有向量将共同参与注意力计算"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "用简单的词表查表演示，告诉学员为什么领域黑话被拆碎时，模型理解和生成都会变差，所以阶段六还要学微调。", "diagram_id": null}, {"id": "s04_primer_qkv", "layout": "primer_card", "stage_tag": "导引课", "title": "导引核心：图书馆查书类比 Q / K / V 自注意力机制", "subtitle": "3 分钟用日常经验搞懂大名鼎鼎的 Self-Attention", "bullets": [], "left_title": "图书馆查书的三件套", "left_bullets": ["Q (Query)：当前词想找什么线索的问题向量", "K (Key)：句中每个词书脊上贴的索引标签", "V (Value)：每个词真正携带的语义信息内容", "Q 与所有 K 做相似度打分，再按分数加权求和 V"], "right_title": "为什么越长越容易迷失？", "right_bullets": ["句子长度 N 翻倍，Q·K 两两配对矩阵暴涨 N² 倍", "Softmax 要求全部位置权重相加必须等于 1.0", "几万字无关废话会把关键规则的权重摊到极低", "这就是臭名昭著的 Lost in the Middle 衰减"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合黑板画图，让学员记住：注意力权重总和恒等于1，塞废话等于稀释黄金约束的占比。", "diagram_id": null}, {"id": "s05_primer_pitfalls", "layout": "two_col", "stage_tag": "导引课", "title": "新手使用 AI 编程与项目排期的 3 大深坑", "subtitle": "同样用 Cursor，为什么新手越写越乱、老手越写越快？", "bullets": [], "left_title": "常见翻车习惯", "left_bullets": ["把整个项目几十个文件全扔进聊天框自由生成", "不写规则也不写测试，凭感觉盲抽多轮对话", "AI 项目按传统纯软件工期排表，低估脏数据清洗"], "right_title": "黑马 FDE 高效准则", "right_bullets": ["严格执行 Context Select：只挂接口与测试文件", "Spec-Driven：先写 .cursorrules 和 pytest 再生成代码", "AI PMO 拆出数据关键路径与三阶段量化门禁"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "现场调查班上有多少同学用过Cursor遇到过“改一个bug引入三个新bug”的循环地狱，共鸣点直接拉满。", "diagram_id": null}, {"id": "s06_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：底层注意力机制如何指导 Cursor 与 PMO？", "subtitle": "理论不是空谈，注意力法则直接决定了工程开发流与项目管理法", "bullets": [], "left_title": "导引课确立的底层限制", "left_bullets": ["注意力权重总和为 1，无关信息必稀释核心规则", "Lost in the Middle 导致中段规范容易被遗忘", "概率生成与脏数据带来长尾调优不确定性"], "right_title": "正课直接落地的工程规范", "right_bullets": ["Context 置顶压缩与 .cursorrules 项目宪章", "Test-First Spec-Driven VibeCoding 精准编程流", "AI PMO WBS 关键路径与 PoC/Pilot/Prod 门禁"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "强调工程之美：一个数学性质（Softmax和为1）直接推导出最佳Cursor实践（置顶规则+短上下文+测试驱动）。", "diagram_id": null}, {"id": "s07_attention_math", "layout": "code", "stage_tag": "正课精讲", "title": "纯 NumPy 手写 Scaled Dot-Product Attention", "subtitle": "5 行核心代码看透大模型最核心的矩阵运算引擎", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:\n    shifted = x - np.max(x, axis=axis, keepdims=True)\n    exp_x = np.exp(shifted)\n    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)\n\ndef scaled_dot_product_attention(q, k, v):\n    d_k = k.shape[-1]\n    scores = (q @ k.T) / math.sqrt(d_k)\n    weights = softmax(scores, axis=-1)\n    output = weights @ v\n    return output, weights\n", "code_notes": ["x - np.max(x) 保证数值稳定，防止大模型 logits 太大触发 exp 上溢出", "除以 sqrt(d_k) 把点积方差拉回 1，避免梯度消失", "weights 矩阵第 i 行代表第 i 个词对全句所有词的关注百分比", "output = weights @ v 实现上下文语义融合"], "highlight_box": "", "speaker_notes": "手把手带大家看这10行代码，告诉大家即使未来面试大厂考手撕Attention，背熟这几行也稳拿满分！", "diagram_id": null}, {"id": "s08_context_diagram", "layout": "diagram", "stage_tag": "正课精讲", "title": "Context Engineering 四大策略与 VibeCoding 闭环图", "subtitle": "用 Write / Select / Compress / Isolate 治理长程上下文腐烂", "bullets": ["规则与安全红线必须置顶（Pinned Spec）对抗中间迷失", "早期对话自动折叠为摘要，大体积中间产物卸载到磁盘", "VibeCoding 严格按 宪章→测试→@file生成→验证 四步走", "每次控制改动规模 ≤300 行，彻底杜绝幻觉雪崩"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "对照图左侧的红色塌陷区与右侧绿色治理区，解释今天的代码compress_context_with_pins就是它的标准实现。", "diagram_id": "context_attention_decay"}, {"id": "s09_context_code", "layout": "code", "stage_tag": "正课精讲", "title": "置顶锚点压缩器实现（mini_attention_lab.py）", "subtitle": "折叠历史噪音同时 100% 锁死企业架构红线", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def compress_context_with_pins(pinned_rules, dialogue_turns, max_recent_turns=2):\n    recent = dialogue_turns[-max_recent_turns:]\n    older = dialogue_turns[:-max_recent_turns]\n    older_digest = f\"[历史摘要: 已折叠 {len(older)} 轮早期讨论]\" if older else \"\"\n    sections = [\n        \"=== [PINNED SPEC RULES - 置顶锚点防衰减] ===\",\n        *pinned_rules,\n    ]\n    if older_digest:\n        sections.append(older_digest)\n    sections.extend([\"=== [RECENT ACTIVE CONTEXT] ===\", *recent])\n    return ContextCompressionResult(...)\n", "code_notes": ["无论历史跑了多少轮，Pinned Rules 永远牢牢占据注意力最高的首部", "早期细节折叠摘要（阶段五还会进一步升级为文件卸载）", "最近两轮保留原文确保当前工具调用连贯", "实测轻松节省 60% 以上 Token 费用并提升规则遵循度"], "highlight_box": "", "speaker_notes": "提示学员：这里写的压缩函数正是阶段五 OpenClaw 与 Harness Engineering Context Compaction 的雏形。", "diagram_id": null}, {"id": "s10_cursorrules", "layout": "two_col", "stage_tag": "正课精讲", "title": "Cursor 工业级实战：`.cursorrules` 与幻觉审查清单", "subtitle": "把高级架构师的编码纪律变成 AI 自动遵守的硬约束", "bullets": [], "left_title": "高质量 .cursorrules 必写条款", "left_bullets": ["明确锁定核心依赖版本（如 React 18 / Pydantic v2）", "要求全部函数必须带类型注解与边界校验", "禁止擅自引入未审批第三方包或修改全局架构", "约定统一错误结构与禁止硬编码任何 API Key"], "right_title": "AI 生成代码审查（Code Review）红线", "right_bullets": ["核查是否存在幻觉方法名（如 Pydantic v1 vs v2 混用）", "核查 SQL / Prompt 拼接是否有注入风险", "核查异常处理是否吞掉真实异常堆栈", "必须跑通人类亲手审核过的 pytest 断言集"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "现场展示一份工业级 .cursorrules 结构，强调“让 AI 当手脚，人类工程师牢牢握紧规格和测试两张牌”。", "diagram_id": null}, {"id": "s11_spec_driven", "layout": "two_col", "stage_tag": "正课精讲", "title": "为什么 Spec-Driven（规格驱动）是 VibeCoding 的灵魂？", "subtitle": "对比“抽盲盒聊天编程”与“规格+测试驱动编程”", "bullets": [], "left_title": "❌ 盲盒聊天编程", "left_bullets": ["直接丢一句“帮我写个医疗 RAG 后端”", "生成 800 行代码结构混乱，接口命名随意变更", "改好接口 A 却悄悄破坏了模块 B 的字段", "交付前手忙脚乱修不完的集成 Bug"], "right_title": "✅ Spec-Driven 工程流", "right_bullets": ["先写 Pydantic Input/Output Schema 与 OpenAPI 契约", "编写覆盖正常/异常/注入边界的 pytest 用例", "只把 Schema + 测试喂给 Cursor 生成实现函数", "pytest 一键跑通即刻验收，重构毫无心理负担"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "强调这正是我们项目#1 FinSight-FDE 从0到1丝滑落地的核心工程秘诀。", "diagram_id": null}, {"id": "s12_pmo_diagram", "layout": "diagram", "stage_tag": "岗位实战", "title": "AI 项目管理（AI PMO）三阶段门禁与关键路径", "subtitle": "告别客户现场无休止返工，用量化门禁规范 PoC → Pilot → Prod", "bullets": ["PoC (72h)：80% 准确率即可通过，核心看业务价值闭环", "Pilot (试点)：必须过安全红队审计，准确率推升至 88%+", "Prod (投产)：要求 ≥93% 准确率 + ≤1% 幻觉 + 运维手册", "关键路径通常卡在客户脏数据清洗与黄金测试集对齐"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "重点讲解AI PMO如何保护FDE团队：当甲方业务数据本身互相矛盾时，必须卡在Gate 1要求对方清洗，否则绝不进开发。", "diagram_id": "ai_pmo_stage_gate"}, {"id": "s13_pmo_code", "layout": "code", "stage_tag": "岗位实战", "title": "AI PMO WBS 关键路径与门禁校验器源码", "subtitle": "用客观代码判定项目究竟该放行还是驳回整改（pmo_gate_checker.py）", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def evaluate_stage_gate(metrics: GateMetrics) -> dict[str, object]:\n    rules = GATE_THRESHOLDS[metrics.phase]\n    failures = []\n    if metrics.accuracy < rules[\"min_accuracy\"]:\n        failures.append(f\"准确率 {metrics.accuracy:.2%} 不达标\")\n    if metrics.hallucination_rate > rules[\"max_hallucination\"]:\n        failures.append(f\"幻觉率 {metrics.hallucination_rate:.2%} 超标\")\n    if rules[\"require_security\"] and not metrics.security_audit_passed:\n        failures.append(\"未通过红队安全与权限隔离审计\")\n    if rules[\"require_runbook\"] and not metrics.has_runbook_and_fallback:\n        failures.append(\"缺少 AIOps 运维手册与降级熔断演练记录\")\n    return {\"approved\": len(failures) == 0, \"failures\": failures}\n", "code_notes": ["PoC / Pilot / Prod 逐级收紧准确率、幻觉率与 P95 延迟要求", "Pilot 起强制绑定安全审计；Prod 起强制绑定运维与降级演练", "清晰列出每项失败理由，可直接作为甲方项目周报驳回依据", "配合 compute_critical_path() 一秒算出项目最短交付周期"], "highlight_box": "", "speaker_notes": "带学员理解如何把项目管理制度写进代码，未来可集成到 GitHub Actions / GitLab CI 里做自动化发布卡点。", "diagram_id": null}, {"id": "s14_role_focus", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 02 复合岗位协同实战矩阵", "subtitle": "FDE 与 AI PMO 如何在项目启动第 1 周完美配合？", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "黄金协作法则：PMO 定门禁与节奏，FDE 用 Spec-Driven 高速筑台，QA 用黄金集客观裁判！", "speaker_notes": "提醒大家把今天的角色协同思路记下来，Project #1 FinSight-FDE 的 02_AI_PMO_Delivery_Plan.md 就是按这套模板落地。", "diagram_id": null}, {"id": "s15_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "手写跑通 Attention 矩阵 → 故障注入 → 门禁拦截修复 → 变式拓展", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "巡场检查学员在 Step 5 中是否正确更新了 WBS 依赖图并观测到关键路径总天数变化。", "diagram_id": null}, {"id": "s16_qa_checks", "layout": "code", "stage_tag": "代码带练", "title": "Day 02 自动化验收测试（test_day02.py）", "subtitle": "锁死注意力数学性质、压缩率与 PMO 门禁逻辑", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_scaled_dot_product_attention_properties():\n    rng = np.random.default_rng(7)\n    q = rng.normal(size=(5, 4))\n    k = rng.normal(size=(5, 4))\n    v = rng.normal(size=(5, 6))\n    out, weights = scaled_dot_product_attention(q, k, v)\n    assert out.shape == (5, 6)\n    assert np.allclose(weights.sum(axis=-1), np.ones(5), atol=1e-6)\n\ndef test_pmo_critical_path_and_stage_gates():\n    days, path = compute_critical_path(tasks)\n    assert days == 9.0 and path == [\"A\", \"B\", \"D\"]\n    assert evaluate_stage_gate(bad_prod)[\"approved\"] is False\n", "code_notes": ["验证 BPE 分词正确保留高价值技术复合词", "用 np.allclose 断言 Attention 每行概率和严格等于 1", "验证上下文压缩后字符大幅减少且置顶红线 100% 保留", "验证关键路径图论计算与门禁 PASS/BLOCKED 判断"], "highlight_box": "", "speaker_notes": "讲评 Test-First 理念：以后用 Cursor 写新模块时，先把类似 test_day02.py 的断言写好再让 AI 补逻辑！", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂验收清单", "subtitle": "真机实操录屏见 exports/day02_lab_demo.gif", "bullets": [], "left_title": "必跑终端验证命令", "left_bullets": ["$ python3 mini_attention_lab.py", "$ python3 pmo_gate_checker.py", "$ python3 -m pytest test_day02.py -v（4 passed）", "在 day02_interactive.html 互动点击词元观察注意力连线"], "right_title": "Day 02 掌握度自测", "right_bullets": ["能白板写出 Attention(Q,K,V) 并解释为何除以 √d_k", "能说清 Lost in the Middle 及四种 Context 应对策略", "掌握 .cursorrules + Test-First Spec-Driven VibeCoding", "能用关键路径与三阶段门禁工具科学排期 AI 项目"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "确认全员通过测试，重点鼓励大家在交互式 HTML 网页里点击词元感受注意力分配动画。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 02 总结与明日无缝衔接预告", "subtitle": "今日筑牢上下文工程与 AI PMO 根基，明日进军结构化契约与 AI QA 评测体系", "bullets": ["底层透视：理解了 BPE 分词、Self-Attention 矩阵与上下文注意力衰减根源", "研发提效：用 Spec-Driven VibeCoding 把 AI 代码助手从玩具变成生产主力", "项目管控：掌握关键路径与 PoC/Pilot/Prod 量化门禁，拒绝盲目赶工", "课后作业：为你的毕业行业自选项目编写一份完整的 .cursorrules 与 5 节点 WBS"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 03 预告：大模型今天回 JSON 明天回纯文本怎么办？明日揭秘 Pydantic 自愈环 + 黄金测试集 AI QA 回归 Harness！", "speaker_notes": "总结收尾，布置好 .cursorrules 作业，明天一早我们会点评优秀学员的规则文件并无缝接入结构化输出与 AI QA！", "diagram_id": null}];
+  const diagrams = {"context_attention_decay": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"40\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">为什么塞满上下文会变笨？Context Engineering 四层治理方案</text>\n\n  <rect x=\"45\" y=\"75\" width=\"495\" height=\"225\" rx=\"10\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"2\"/>\n  <text x=\"292\" y=\"106\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B91C1C\">❌ 反模式：无脑塞满长对话（Lost in the Middle）</text>\n  <rect x=\"75\" y=\"128\" width=\"435\" height=\"36\" rx=\"6\" fill=\"#FEE2E2\"/>\n  <text x=\"292\" y=\"151\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#7F1D1D\">开头：System Prompt（高注意力）</text>\n  <rect x=\"75\" y=\"176\" width=\"435\" height=\"58\" rx=\"6\" fill=\"#FECACA\" stroke=\"#EF4444\" stroke-dasharray=\"5,4\"/>\n  <text x=\"292\" y=\"201\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#991B1B\">中间 40,000 Token 脏日志与废话（注意力塌陷区！）</text>\n  <text x=\"292\" y=\"223\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#991B1B\">关键合规红线与接口规范一旦滑入中段，模型立刻遗忘幻觉</text>\n  <rect x=\"75\" y=\"246\" width=\"435\" height=\"36\" rx=\"6\" fill=\"#FEE2E2\"/>\n  <text x=\"292\" y=\"269\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#7F1D1D\">结尾：最新一条用户提问（高注意力）</text>\n\n  <rect x=\"580\" y=\"75\" width=\"495\" height=\"225\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"827\" y=\"106\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">✅ 正解：Context Engineering 置顶压缩架构</text>\n  <rect x=\"610\" y=\"128\" width=\"435\" height=\"44\" rx=\"6\" fill=\"#D1FAE5\" stroke=\"#059669\"/>\n  <text x=\"827\" y=\"155\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#065F46\">1. PINNED SPEC：架构规则 &amp; 安全红线强置顶</text>\n  <rect x=\"610\" y=\"184\" width=\"435\" height=\"44\" rx=\"6\" fill=\"#E0F2FE\" stroke=\"#0284C7\"/>\n  <text x=\"827\" y=\"211\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#0369A1\">2. COMPRESS：早期对话折叠为紧凑摘要 + 文件卸载指针</text>\n  <rect x=\"610\" y=\"240\" width=\"435\" height=\"44\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#2563EB\"/>\n  <text x=\"827\" y=\"267\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#1D4ED8\">3. SELECT：仅保留最近 N 轮活跃上下文与目标代码片段</text>\n\n  <line x1=\"542\" y1=\"188\" x2=\"576\" y2=\"188\" stroke=\"#1D4ED8\" stroke-width=\"3\" marker-end=\"url(#a2)\"/>\n\n  <rect x=\"45\" y=\"335\" width=\"1030\" height=\"205\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"2\"/>\n  <text x=\"72\" y=\"368\" font-size=\"16\" font-weight=\"700\" fill=\"#0F172A\">Spec-Driven VibeCoding（Cursor 工程落地四步循环）</text>\n  <rect x=\"72\" y=\"392\" width=\"215\" height=\"115\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#2563EB\" stroke-width=\"1.5\"/>\n  <text x=\"179\" y=\"422\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1D4ED8\">① .cursorrules 宪章</text>\n  <text x=\"179\" y=\"452\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">锁定版本、分层目录、</text>\n  <text x=\"179\" y=\"476\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">异常契约与禁用禁区</text>\n\n  <rect x=\"322\" y=\"392\" width=\"215\" height=\"115\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n  <text x=\"429\" y=\"422\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#047857\">② Test-First 先写测试</text>\n  <text x=\"429\" y=\"452\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">先定 Pydantic 接口与</text>\n  <text x=\"429\" y=\"476\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">pytest 边界红绿灯</text>\n\n  <rect x=\"572\" y=\"392\" width=\"215\" height=\"115\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#4338CA\" stroke-width=\"1.5\"/>\n  <text x=\"679\" y=\"422\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#3730A3\">③ @file 定向投喂生成</text>\n  <text x=\"679\" y=\"452\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">只挂契约与测试文件</text>\n  <text x=\"679\" y=\"476\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">小步快跑 ≤300 行</text>\n\n  <rect x=\"822\" y=\"392\" width=\"225\" height=\"115\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#D97706\" stroke-width=\"1.5\"/>\n  <text x=\"934\" y=\"422\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#B45309\">④ 跑测 + 幻觉审查</text>\n  <text x=\"934\" y=\"452\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">核查虚构 API、死循环</text>\n  <text x=\"934\" y=\"476\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#334155\">全部 pytest 绿灯提交</text>\n\n  <line x1=\"287\" y1=\"450\" x2=\"319\" y2=\"450\" stroke=\"#1D4ED8\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"537\" y1=\"450\" x2=\"569\" y2=\"450\" stroke=\"#1D4ED8\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"787\" y1=\"450\" x2=\"819\" y2=\"450\" stroke=\"#1D4ED8\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n</svg>\n", "ai_pmo_stage_gate": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"g2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">AI PMO 全周期 WBS 关键路径与 Stage-Gate 晋级门禁</text>\n\n  <rect x=\"45\" y=\"88\" width=\"310\" height=\"270\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"122\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#1D4ED8\">Gate 1 · PoC 概念验证</text>\n  <text x=\"200\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">目标：72小时验证技术与 ROI 可行</text>\n  <line x1=\"65\" y1=\"166\" x2=\"335\" y2=\"166\" stroke=\"#BFDBFE\"/>\n  <text x=\"70\" y=\"196\" font-size=\"14\" fill=\"#0F172A\">• 最低业务准确率 ≥ 80%</text>\n  <text x=\"70\" y=\"226\" font-size=\"14\" fill=\"#0F172A\">• 允许幻觉率上限 ≤ 8%</text>\n  <text x=\"70\" y=\"256\" font-size=\"14\" fill=\"#0F172A\">• P95 响应延迟 ≤ 3000ms</text>\n  <text x=\"70\" y=\"286\" font-size=\"14\" fill=\"#0F172A\">• 黄金集样本数 ≥ 20 条</text>\n  <text x=\"70\" y=\"316\" font-size=\"14\" fill=\"#047857\">• 产出：脱敏 Demo + PRD 初版</text>\n\n  <rect x=\"405\" y=\"88\" width=\"310\" height=\"270\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"122\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#B45309\">Gate 2 · Pilot 小范围试点</text>\n  <text x=\"560\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">目标：真实种子部门闭环试用</text>\n  <line x1=\"425\" y1=\"166\" x2=\"695\" y2=\"166\" stroke=\"#FDE68A\"/>\n  <text x=\"430\" y=\"196\" font-size=\"14\" fill=\"#0F172A\">• 最低业务准确率 ≥ 88%</text>\n  <text x=\"430\" y=\"226\" font-size=\"14\" fill=\"#0F172A\">• 允许幻觉率上限 ≤ 3%</text>\n  <text x=\"430\" y=\"256\" font-size=\"14\" fill=\"#0F172A\">• P95 响应延迟 ≤ 1800ms</text>\n  <text x=\"430\" y=\"286\" font-size=\"14\" fill=\"#0F172A\">• 黄金集样本数 ≥ 50 条</text>\n  <text x=\"430\" y=\"316\" font-size=\"14\" font-weight=\"700\" fill=\"#B45309\">• 强制：通过红队安全与权限审计</text>\n\n  <rect x=\"765\" y=\"88\" width=\"310\" height=\"270\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"920\" y=\"122\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#047857\">Gate 3 · Prod 全量投产</text>\n  <text x=\"920\" y=\"148\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">目标：企业 SLA 7×24 稳定运行</text>\n  <line x1=\"785\" y1=\"166\" x2=\"1055\" y2=\"166\" stroke=\"#A7F3D0\"/>\n  <text x=\"790\" y=\"196\" font-size=\"14\" fill=\"#0F172A\">• 最低业务准确率 ≥ 93%</text>\n  <text x=\"790\" y=\"226\" font-size=\"14\" fill=\"#0F172A\">• 允许幻觉率上限 ≤ 1%</text>\n  <text x=\"790\" y=\"256\" font-size=\"14\" fill=\"#0F172A\">• P95 响应延迟 ≤ 1200ms</text>\n  <text x=\"790\" y=\"286\" font-size=\"14\" fill=\"#0F172A\">• 黄金集样本数 ≥ 100 条</text>\n  <text x=\"790\" y=\"316\" font-size=\"14\" font-weight=\"700\" fill=\"#047857\">• 强制：AIOps Runbook + 降级演练</text>\n\n  <line x1=\"355\" y1=\"220\" x2=\"401\" y2=\"220\" stroke=\"#059669\" stroke-width=\"3\" marker-end=\"url(#g2)\"/>\n  <line x1=\"715\" y1=\"220\" x2=\"761\" y2=\"220\" stroke=\"#059669\" stroke-width=\"3\" marker-end=\"url(#g2)\"/>\n\n  <rect x=\"45\" y=\"395\" width=\"1030\" height=\"140\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"75\" y=\"432\" font-size=\"16\" font-weight=\"700\" fill=\"#FBBF24\">AI PMO 排期关键提醒：传统甘特图为何在 AI 项目中经常爆雷？</text>\n  <text x=\"75\" y=\"464\" font-size=\"14\" fill=\"#E2E8F0\">1. 关键路径往往不在写接口，而在「T2 客户脏数据清洗与黄金集对齐」（通常占总工期 35%~45%）！</text>\n  <text x=\"75\" y=\"496\" font-size=\"14\" fill=\"#E2E8F0\">2. 用 pmo_gate_checker.py 自动校验量化指标，任何不达标项直接输出 BLOCKED 阻断带病上线。</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

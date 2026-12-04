@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY04 · 企业级前后端分离 SSE 架构与 AIOps 可观测底座</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY04</span>
+    <span>企业级前后端分离 SSE 架构与 AIOps 可观测底座</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 01 · FDE 工程底座与 VibeCoding · 8 小时满配实战课</div>
+      <h1>企业级前后端分离 SSE 架构与 AIOps 可观测底座</h1>
+      <p class="hero-sub">掌握 React + FastAPI 异步流式全栈联调、Tracing 链路穿透与 Prometheus 指标体系</p>
+      <div class="meta-row">
+        <span class="meta-pill role">FDE（前置部署工程师）</span><span class="meta-pill role">AIOps / LLMOps</span>
+        <span class="meta-pill stack">FastAPI Async &amp; SSE</span><span class="meta-pill stack">React + ReadableStream</span><span class="meta-pill stack">Nginx / Docker Compose</span><span class="meta-pill stack">Tracing Middleware</span><span class="meta-pill stack">Prometheus /metrics</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>REST vs WebSocket vs SSE 与 AIOps 三支柱</strong></td>
+          <td>传送带类比、CORS/Nginx 缓冲陷阱、Logs/Metrics/Traces 与衔接桥</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>FastAPI 异步微服务与多事件 SSE 协议设计</strong></td>
+          <td>step / token / metrics / done 四类事件帧设计</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>React Fetch ReadableStream 消费与 Docker 编排</strong></td>
+          <td>突破原生 EventSource 限制实现 Bearer 鉴权流式渲染</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>AIOps 手写 Tracing 中间件与 Prometheus 暴露</strong></td>
+          <td>X-Trace-ID 透传、Token 账本与 /metrics 标准格式</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>五步带练：SSE 客户端 + 故障降级 + Pytest</strong></td>
+          <td>运行 demo_client.py 并核对 Prometheus 指标增量</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 04 课前基础知识导引课：前后端分离 SSE 通信与 AIOps 可观测三支柱</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>导引目标</strong>：用生活直觉搞懂 <strong>为什么企业级 AI 必须前后端分离、RESTful vs WebSocket vs SSE 选型、CORS 跨域、以及可观测性三支柱（Logs/Metrics/Traces）</strong>，无缝衔接正课的 <strong>React + FastAPI 企业级 SSE 网关与 Prometheus 监控实战</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活化强类比：点餐叫号单（REST） vs 对讲机（WebSocket） vs 单向传送带（SSE）</h2>
+<p>在写企业级 AI 网页应用时，前端 React 和后端 Python FastAPI 之间有三种常见的通信方式：<br />
+1. <strong>传统 RESTful 一次性请求</strong>：像去传统餐厅点菜后干坐着等，直到 10 道菜全炒完才端上来——适合普通增删改查，<strong>完全不适合等 AI 思考 10 秒钟</strong>。<br />
+2. <strong>WebSocket 全双工连接</strong>：像双向对讲机，两端随时互相插嘴。适合实时语音通话、多人棋牌游戏——但用来做普通 AI 问答太重了（要自己写断线重连心跳、代理网关配置麻烦）。<br />
+3. <strong>SSE（Server-Sent Events）服务器单向流</strong>：像回转寿司传送带！客户端发一次 HTTP POST 提问，后端保持连接源源不断往外推寿司（<code>event: step</code> 思考进度 → <code>event: token</code> 文字块 → <code>event: metrics</code> 成本统计 → <code>event: done</code> 结束）——<strong>轻量、兼容 HTTP/2、天然企业级首选</strong>！</p>
+<hr />
+<h2>二、核心前置原理解剖</h2>
+<h3>1. 为什么企业交付必须坚持前后端分离（React + TS + FastAPI）？</h3>
+<ul>
+<li><strong>职责清晰</strong>：Python 是 AI/RAG/Agent/微调的绝对王者，但用 Streamlit/Gradio 只能交玩具 PoC；真正进企业内网必须交出支持 <strong>JWT 权限树、左中右复杂多工作台联动、引文锚点高亮抽屉</strong> 的 <strong>React + TypeScript + Ant Design</strong> 专业前端！</li>
+<li><strong>CORS 跨域与 Vite/Nginx 代理</strong>：开发时前端在 <code>:5173</code>，后端在 <code>:8000</code> 端口不同即触发浏览器同源保护；生产上通过 Nginx 同域代理 <code>/api/</code> 到后端并关闭 <code>proxy_buffering off</code> 保证 SSE 零延迟吐字！</li>
+</ul>
+<h3>2. AIOps / LLMOps 可观测性三支柱（缺一不可）</h3>
+<ol>
+<li><strong>Traces（全链路追踪）</strong>：靠一条全局透传的 <code>X-Trace-ID</code> 把网关鉴权 → RAG 检索 → LLM 解码耗时串成甘特瀑布图。</li>
+<li><strong>Metrics（定量指标）</strong>：用 Prometheus 暴露 Counter（请求总量/降级次数/Token 总数）与 Gauge/Histogram（延迟分布）。</li>
+<li><strong>Logs（审计日志）</strong>：谁、在几点、问了什么、花了多少钱、是否触发了合规红线拦截。</li>
+</ol>
+<hr />
+<h2>三、新手高频认知误区排雷</h2>
+<table>
+<thead>
+<tr>
+<th>常见误区</th>
+<th>真实工程真相</th>
+<th>正课对应解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>误区 1</strong>：“浏览器原生 <code>EventSource</code> 能满足所有 SSE 需求”</td>
+<td><code>EventSource</code> 只支持 GET 且<strong>不能自定义 <code>Authorization: Bearer</code> 请求头</strong>！</td>
+<td><strong>React 使用 <code>fetch</code> + <code>response.body.getReader()</code> 手动解析</strong></td>
+</tr>
+<tr>
+<td><strong>误区 2</strong>：“Nginx 反代 SSE 时默认配置就行”</td>
+<td>Nginx 默认开启 <code>proxy_buffering on</code>，会把流式字全部攒齐一次性吐出！</td>
+<td><strong>响应头加 <code>X-Accel-Buffering: no</code> 并在 Nginx 关闭缓冲</strong></td>
+</tr>
+<tr>
+<td><strong>误区 3</strong>：“线上出事后再去翻终端 print 打印”</td>
+<td>容器重启日志全丢，也不知道到底花了多少 Token 钱</td>
+<td><strong>FastAPI Tracing 中间件 + Prometheus <code>/metrics</code></strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、无缝衔接桥：导引概念如何直接落地到今日正课？</h2>
+<table>
+<thead>
+<tr>
+<th>导引课建立的底层直觉</th>
+<th>今日正课（10:40 起）要解决的工程难题</th>
+<th>今日落地的具体代码交付物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>回转寿司单向传送带 (SSE)</strong></td>
+<td>前端不仅要收文字，还要同屏看 Agent 阶段进度和花费账单！</td>
+<td><strong>多事件 SSE (<code>step</code>/<code>token</code>/<code>metrics</code>/<code>done</code>)</strong></td>
+</tr>
+<tr>
+<td><strong>Nginx 缓冲陷阱 &amp; Fetch 解析</strong></td>
+<td>前后端分离开发与部署时如何保住流式实时性与鉴权？</td>
+<td><strong>FastAPI <code>StreamingResponse</code> + 缓冲关闭头</strong></td>
+</tr>
+<tr>
+<td><strong>AIOps 三支柱 (Traces/Metrics)</strong></td>
+<td>客户问昨天下午为何变慢、共花多少预算、降级几次？</td>
+<td><strong>Tracing 中间件 + <code>/api/ops/summary</code> + <code>/metrics</code></strong></td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>企业级前后端分离 SSE 全链路通信与 Nginx 无缓冲架构图</strong>
+                <span>React Fetch ReadableStream + Nginx proxy_buffering off + FastAPI StreamingResponse</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">React + FastAPI 前后端分离 SSE 实时推流通信架构</text>
+
+  <rect x="45" y="92" width="275" height="240" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="182" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">React 18 + TS 前端工作台</text>
+  <text x="68" y="160" font-size="13.5" fill="#0F172A">• 发起 fetch('/api/chat/stream')</text>
+  <text x="68" y="188" font-size="13.5" fill="#0F172A">• 携带 Authorization: Bearer JWT</text>
+  <text x="68" y="216" font-size="13.5" fill="#0F172A">• 传递全局唯一 X-Trace-ID</text>
+  <text x="68" y="244" font-size="13.5" fill="#0F172A">• body.getReader() 按 \n\n 解析</text>
+  <text x="68" y="272" font-size="13.5" fill="#047857">• 分别更新进度条、正文与账单</text>
+
+  <rect x="395" y="92" width="265" height="240" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="527" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">Nginx / Vite 反向代理网关</text>
+  <text x="418" y="162" font-size="13.5" fill="#0F172A">• 同域代理 /api → :8000</text>
+  <text x="418" y="190" font-size="13.5" fill="#0F172A">• 彻底消除浏览器 CORS 跨域</text>
+  <text x="418" y="220" font-size="13.5" font-weight="700" fill="#B91C1C">• proxy_buffering off; (关键!)</text>
+  <text x="418" y="248" font-size="13.5" fill="#0F172A">• X-Accel-Buffering: no</text>
+  <text x="418" y="276" font-size="13.5" fill="#0F172A">• proxy_read_timeout 300s</text>
+
+  <rect x="735" y="92" width="340" height="240" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="905" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI 异步 AI 引擎后端</text>
+  <text x="758" y="160" font-size="13.5" fill="#0F172A">• trace_id_middleware 记录耗时</text>
+  <text x="758" y="188" font-size="13.5" fill="#0F172A">• StreamingResponse 异步生成器</text>
+  <text x="758" y="216" font-size="13.5" fill="#0F172A">• event: step → 阶段进度提示</text>
+  <text x="758" y="244" font-size="13.5" fill="#0F172A">• event: token → 增量正文推送</text>
+  <text x="758" y="272" font-size="13.5" fill="#0F172A">• event: metrics → 账本入库</text>
+
+  <line x1="320" y1="212" x2="391" y2="212" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a4)"/>
+  <line x1="660" y1="212" x2="731" y2="212" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a4)"/>
+
+  <rect x="45" y="376" width="1030" height="162" rx="10" fill="#0F172A"/>
+  <text x="75" y="414" font-size="16" font-weight="700" fill="#38BDF8">为什么企业项目不用浏览器原生 EventSource，也不用 Streamlit / Gradio？</text>
+  <text x="75" y="446" font-size="14" fill="#E2E8F0">1. 原生 EventSource 仅支持 GET 请求，既无法发送复杂 JSON Body，也无法注入 JWT Authorization 头。</text>
+  <text x="75" y="476" font-size="14" fill="#E2E8F0">2. Streamlit 全页重绘机制无法胜任多工作台联动、局部引文抽屉高亮与严苛的企业 RBAC 权限控制。</text>
+  <text x="75" y="506" font-size="14" fill="#34D399">3. 本课程七大行业平台全部采用本图所示 React + TS + AntD + FastAPI 标准工业前后端分离架构！</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>AIOps / LLMOps 可观测性三支柱与 Prometheus 指标链路</strong>
+                <span>全链路 X-Trace-ID 透传 + TelemetryStore 账本 + 标准 /metrics 暴露</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">AIOps 可观测性三支柱：Traces · Metrics · Audit Logs</text>
+
+  <rect x="45" y="88" width="320" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="205" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1D4ED8">1. Traces 全链路追踪</text>
+  <text x="68" y="158" font-size="13.5" fill="#334155">• 中间件注入 X-Trace-ID</text>
+  <text x="68" y="188" font-size="13.5" fill="#334155">• 记录 X-Process-Time-Ms</text>
+  <text x="68" y="218" font-size="13.5" fill="#334155">• 拆分 Auth/RAG/LLM 耗时</text>
+  <text x="68" y="248" font-size="13.5" fill="#334155">• 精准定位哪一段拖慢 P95</text>
+  <text x="68" y="278" font-size="13.5" fill="#1D4ED8">• 支持按 TraceID 秒级回溯故障</text>
+
+  <rect x="400" y="88" width="320" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="560" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#047857">2. Metrics Prometheus 指标</text>
+  <text x="423" y="158" font-size="13.5" fill="#334155">• fde_gateway_requests_total</text>
+  <text x="423" y="188" font-size="13.5" fill="#334155">• fde_gateway_fallbacks_total</text>
+  <text x="423" y="218" font-size="13.5" fill="#334155">• fde_gateway_tokens_total</text>
+  <text x="423" y="248" font-size="13.5" fill="#334155">• fde_gateway_cost_cny_total</text>
+  <text x="423" y="278" font-size="13.5" fill="#047857">• fde_gateway_avg_latency_ms</text>
+
+  <rect x="755" y="88" width="320" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="915" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#B45309">3. Audit Logs 合规留痕</text>
+  <text x="778" y="158" font-size="13.5" fill="#334155">• 操作人角色 &amp; 身份标识</text>
+  <text x="778" y="188" font-size="13.5" fill="#334155">• 使用模型 &amp; Token 消耗费用</text>
+  <text x="778" y="218" font-size="13.5" fill="#334155">• 是否触发熔断降级 fallback</text>
+  <text x="778" y="248" font-size="13.5" fill="#334155">• 红线护栏拦截动作审计</text>
+  <text x="778" y="278" font-size="13.5" fill="#B45309">• 满足金融/医疗/政企合规检查</text>
+
+  <rect x="45" y="395" width="1030" height="142" rx="10" fill="#0F172A"/>
+  <text x="72" y="432" font-size="16" font-weight="700" fill="#FBBF24">AIOps 黄金告警触发条件（Production SLA 护航）</text>
+  <text x="72" y="466" font-size="14" fill="#E2E8F0">• 降级占比突增（fallbacks / requests > 5%）→ 立即检查上游供应商限流或密钥配额</text>
+  <text x="72" y="498" font-size="14" fill="#E2E8F0">• 单日累计 Token 费用超过预算 85% → 自动触发路由切换至轻量本地 7B 模型平滑降本</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>React + FastAPI SSE 全链路 Trace 瀑布图与 AIOps 实时仪表</h3>
+        <p class="anim-desc">点击发起请求观察 React → JWT/RBAC → 上下文 → LLM SSE → Prometheus 的 Span 瀑布流，并支持一键注入 429 限流观察自动降级。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <label><input type="checkbox" id="d4-fault" /> 注入故障：上游 LLM 429 限流超时（观察 AIOps 自动熔断降级）</label>
+  <div class="btn-group">
+    <button class="btn-primary" id="d4-play">▶ 发起全链路追踪请求</button>
+    <button class="btn-ghost" id="d4-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">AIOps OpenTelemetry Span 瀑布图（TraceID: tr-9f81a2）</div>
+    <svg id="d4-svg" viewBox="0 0 540 190" style="width:100%;height:190px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;"></svg>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">Prometheus 实时指标 & 审计日志流</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-box"><small>总请求数</small><strong id="d4-req">128</strong></div>
+      <div class="kpi-box"><small>熔断降级数</small><strong id="d4-fb">0</strong></div>
+      <div class="kpi-box"><small>累计 Token</small><strong id="d4-tok">48,200</strong></div>
+    </div>
+    <pre id="d4-log" class="stream-terminal" style="min-height:115px;margin-top:8px;">等待发起请求...</pre>
+  </div>
+</div>
+<script>
+(function(){
+  let reqCount = 128, fbCount = 0, tokCount = 48200, timer = null;
+  const svg = document.getElementById("d4-svg");
+  const logEl = document.getElementById("d4-log");
+  const faultEl = document.getElementById("d4-fault");
+
+  function drawEmpty() {
+    svg.innerHTML = `<text x="20" y="30" font-size="12" fill="#64748B">点击「发起全链路追踪请求」观察 React -> FastAPI -> Provider -> Metrics 全生命周期</text>`;
+  }
+
+  function runTrace() {
+    clearInterval(timer);
+    const isFault = faultEl.checked;
+    const spans = isFault ? [
+      { name: "1. React fetch SSE", x: 140, w: 360, c: "#64748B", ms: "410ms" },
+      { name: "2. JWT & RBAC 鉴权", x: 145, w: 35, c: "#059669", ms: "14ms" },
+      { name: "3. 主模型调用 (429失败)", x: 185, w: 180, c: "#DC2626", ms: "250ms ERR" },
+      { name: "4. 熔断切换本地降级引擎", x: 368, w: 110, c: "#D97706", ms: "120ms OK" },
+      { name: "5. Prometheus 埋点上报", x: 482, w: 20, c: "#1D4ED8", ms: "8ms" }
+    ] : [
+      { name: "1. React fetch SSE", x: 140, w: 360, c: "#64748B", ms: "380ms" },
+      { name: "2. JWT & RBAC 鉴权", x: 145, w: 32, c: "#059669", ms: "12ms" },
+      { name: "3. 上下文组装 & 缓存", x: 180, w: 58, c: "#0284C7", ms: "45ms" },
+      { name: "4. LLM SSE 流式生成", x: 242, w: 230, c: "#1D4ED8", ms: "310ms" },
+      { name: "5. Prometheus 埋点上报", x: 476, w: 22, c: "#4338CA", ms: "9ms" }
+    ];
+
+    let step = 0;
+    svg.innerHTML = "";
+    logEl.textContent = `[INFO] trace_id=tr-${Math.random().toString(16).slice(2,8)} 请求进入 FastAPI Middleware...\n`;
+
+    timer = setInterval(() => {
+      if (step >= spans.length) {
+        clearInterval(timer); timer = null;
+        reqCount += 1;
+        if (isFault) fbCount += 1;
+        tokCount += isFault ? 180 : 640;
+        document.getElementById("d4-req").textContent = reqCount;
+        document.getElementById("d4-fb").textContent = fbCount;
+        document.getElementById("d4-tok").textContent = tokCount.toLocaleString();
+        logEl.textContent += isFault
+          ? `[WARN] 主模型触发 429 限流，已自动降级为备用规则引擎，保障用户端 0 报错！`
+          : `[OK] SSE 推流完成，Prometheus 指标已更新，本次估算费用 ¥0.0051。`;
+        return;
+      }
+      const sp = spans[step];
+      const y = 20 + step * 32;
+      svg.innerHTML += `<text x="12" y="${y+16}" font-size="11" fill="#0F172A">${sp.name}</text>`
+        + `<rect x="${sp.x}" y="${y+3}" width="${sp.w}" height="18" rx="4" fill="${sp.c}" opacity="0.88"/>`
+        + `<text x="${Math.min(485, sp.x + sp.w + 5)}" y="${y+16}" font-size="10" fill="#334155">${sp.ms}</text>`;
+      logEl.textContent += `[SPAN] ${sp.name} -> ${sp.ms}\n`;
+      step++;
+    }, 360);
+  }
+
+  document.getElementById("d4-play").onclick = runTrace;
+  document.getElementById("d4-reset").onclick = () => {
+    clearInterval(timer); drawEmpty();
+    logEl.textContent = "等待发起请求...";
+  };
+  drawEmpty();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 04 正课深度精讲：前后端分离 SSE 架构与 AIOps 可观测性底座</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>核心技术栈</strong>：FastAPI 异步架构 · 多事件 SSE 协议 · React <code>ReadableStream</code> · CORS &amp; Nginx 无缓冲 · Tracing 中间件 · Prometheus <code>/metrics</code></p>
+</blockquote>
+<hr />
+<h2>第一章：企业级 FastAPI 异步微服务分层与多事件 SSE 协议</h2>
+<p>在大型企业项目中，一个生产级 AI 接口不能只吐纯字符串，而应该采用<strong>结构化多事件 SSE 协议</strong>：</p>
+<div class="codehilite"><pre><span></span><code>event: step
+data: {"trace_id": "tr-demo-01", "stage": "auth_context", "message": "鉴权通过并组装系统上下文"}
+
+event: token
+data: {"delta": "前后端采用 ", "index": 0}
+
+event: metrics
+data: {"trace_id": "tr-demo-01", "ttft_ms": 14.2, "total_ms": 48.5, "tokens": 112, "cost_cny": 0.000896, "fallback": false}
+
+event: done
+data: {"trace_id": "tr-demo-01", "status": "completed"}
+</code></pre></div>
+
+<h3>为什么这么设计？</h3>
+<ol>
+<li><strong>步骤透明化（<code>step</code>）</strong>：用户等待大模型推理时，前端即时展示“正在检索金融财报 → 正在执行财务校验”，大幅缓解焦虑感。</li>
+<li><strong>增量吐字（<code>token</code>）</strong>：实时拼接正文并支持中途停止生成（AbortController）。</li>
+<li><strong>实时账本（<code>metrics</code>）</strong>：流结束瞬间把本轮真实耗时、Token 与估算成本送达前端或审计台。</li>
+</ol>
+<hr />
+<h2>第二章：React + TypeScript 工业级消费端关键细节</h2>
+<p>由于浏览器原生 <code>EventSource</code> 不支持 <code>POST</code> Body 传参和携带 <code>Authorization: Bearer &lt;token&gt;</code> 请求头，企业级 React 前端统一使用 <strong><code>fetch</code> + <code>ReadableStream</code></strong>：<br />
+- 读取 <code>const reader = response.body.getReader();</code> 和 <code>TextDecoder("utf-8")</code>；<br />
+- 手动按 <code>\n\n</code> 边界切分完整事件帧（防止 TCP 拆包导致半个 JSON 字符串解析出错！）；<br />
+- 按 <code>event:</code> 类型分发更新 React 组件的 <code>steps</code>、<code>answerText</code>、<code>metrics</code> 状态。</p>
+<hr />
+<h2>第三章：AIOps 可观测性底座（Tracing + Prometheus <code>/metrics</code>）</h2>
+<p>在 <code>code/mini_ai_gateway/app.py</code> 中，我们从零手写了全企业可复用的可观测底座：<br />
+1. <strong><code>trace_id_middleware</code> 中间件</strong>：<br />
+   - 自动提取上游传入的 <code>X-Trace-ID</code> 或生成唯一 <code>tr-xxxxxxxxxx</code>；<br />
+   - 计算整次请求耗时写入响应头 <code>X-Process-Time-Ms</code>，即使流式请求也能精准贯穿审计。<br />
+2. <strong>结构化指标采集账本 <code>TelemetryStore</code></strong>：<br />
+   - 实时记录 <code>total_requests</code>、<code>fallback_count</code>（熔断降级次数）、<code>total_tokens</code>、<code>total_cost_cny</code> 与延迟列表。<br />
+3. <strong>标准 Prometheus Exposition Format（<code>/metrics</code>）</strong>：<br />
+   - 输出标准 <code>counter</code> / <code>gauge</code> 文本指标（<code>fde_gateway_requests_total</code>, <code>fde_gateway_fallbacks_total</code>, <code>fde_gateway_tokens_total</code>, <code>fde_gateway_cost_cny_total</code>, <code>fde_gateway_avg_latency_ms</code>），可零改造直接被企业现有的 Prometheus + Grafana 抓取告警！</p>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 04 讲师一步一步带练笔记（16:30 – 18:00 · 五步闭环教学法）</h1>
+<blockquote>
+<p><strong>带练目标</strong>：亲手跑通 FastAPI 多事件 SSE 微服务，触发注入故障验证降级链路，并实时核验 <code>/metrics</code> Prometheus 文本指标增量。</p>
+</blockquote>
+<hr />
+<h2>Step 1 · 先跑通基线（15分钟 · Green Run）</h2>
+<ol>
+<li>进入 <code>curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/code/mini_ai_gateway</code>。</li>
+<li>运行流式与监控演示客户端：<br />
+<code>bash
+   python3 demo_client.py</code></li>
+<li>引导学员核对三部分输出：正常 SSE 多事件推流、故障注入降级 Metrics、以及标准 Prometheus <code>/metrics</code> 指标文本。</li>
+<li>运行全量接口测试：<br />
+<code>bash
+   python3 -m pytest test_day04.py -v</code></li>
+</ol>
+<hr />
+<h2>Step 2 · 逐层拆解核心逻辑（20分钟 · Anatomy）</h2>
+<ol>
+<li>打开 <a href="./code/mini_ai_gateway/app.py"><code>app.py</code></a>，重点剖析 <code>@app.middleware("http")</code> 的 <code>X-Trace-ID</code> 透传机制与 <code>StreamingResponse</code> 必须附带的 <code>Cache-Control: no-cache</code>、<code>X-Accel-Buffering: no</code>。</li>
+<li>讲解 <code>TelemetryStore.to_prometheus_text()</code> 如何输出规范的 <code># HELP</code>、<code># TYPE</code> 与指标数值。</li>
+</ol>
+<hr />
+<h2>Step 3 · 故意制造典型报错（20分钟 · Controlled Failure）</h2>
+<ol>
+<li><strong>故障 A：模拟上游模型限流（<code>simulate_fault=True</code>）</strong></li>
+<li>观察 <code>event: step</code> 推送 <code>circuit_breaker</code> 通知，最终仍返回正常可解析的降级答案和 <code>fallback: true</code> 埋点。</li>
+<li>同时查看 <code>/metrics</code> 中 <code>fde_gateway_fallbacks_total</code> 计数立即 <code>+1</code>！</li>
+<li><strong>故障 B：缺少 <code>X-Accel-Buffering: no</code> 导致的线上“假流式”事故复盘</strong></li>
+<li>用白板画出 Nginx Proxy Buffering 把所有 chunk 攒到最后 1ms 一起吐给前端的常见线上坑。</li>
+</ol>
+<hr />
+<h2>Step 4 · 排查定位与修复演练（15分钟 · Debug &amp; Recover）</h2>
+<p>带领学员检查 <code>test_day04.py</code> 如何在测试前清空 <code>STORE</code> 状态避免测试间互相污染，并验证接口返回码、响应头与指标增量 100% 精准。</p>
+<hr />
+<h2>Step 5 · 当堂变式挑战（20分钟 · Challenge）</h2>
+<ul>
+<li>在 <code>TelemetryStore</code> 中增加一个按模型名称统计调用次数的字段，并在 <code>/api/ops/summary</code> 接口中返回各模型使用分布，再补充一条 <code>pytest</code> 断言验证！</li>
+</ul>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day04_lab_demo.gif" alt="day04 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day04 源码与 Pytest 测试用例录制 · day04_lab_demo.gif</div>
+      </div>
+      <h1>Day 04 代码实操记录与验收清单</h1>
+<blockquote>
+<p><strong>实操环境</strong>：Python 3.12 + FastAPI + Uvicorn + TestClient · 工作目录 <code>curriculum/stage01_foundation_fde_vibecoding/day04_fullstack_sse_aiops/code/mini_ai_gateway</code><br />
+<strong>配套录屏</strong>：见同目录 <code>exports/day04_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心命令与实测输出日志</h2>
+<h3>1. 运行多事件 SSE 客户端与 Prometheus 指标核验</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>demo_client.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- 响应头回显自定义 <code>X-Trace-ID: tr-demo-normal-01</code><br />
+- 完整解析 <code>step</code>、<code>token</code>、<code>metrics</code>、<code>done</code> 多事件流<br />
+- 故障注入请求触发 <code>fallback: true</code> 并打印最新 <code>fde_gateway_requests_total 2</code> 与 <code>fde_gateway_fallbacks_total 1</code></p>
+<h3>2. 运行全量 FastAPI 接口自动化测试</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day04.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>预期关键输出：<code>2 passed</code>（退出码 <code>0</code>）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY04</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 04：前后端分离 SSE 架构与 AIOps 可观测底座", "subtitle": "迈出全栈交付决定性一步：构建 React 流式前端 + FastAPI 异步网关 + Prometheus 监控大盘", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "开场激发成就感：前三天打磨了网关、注意力和QA，今天正式把AI包装成真正能进企业机房的前后端分离微服务！", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 04 八小时授课与全栈实践路线", "subtitle": "通信选型导引 → FastAPI SSE 协议 → React ReadableStream → AIOps 埋点 → 接口验收", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "今天下午交付的 mini_ai_gateway 将直接演进成项目 #1 FinSight-FDE 的网关底座。", "diagram_id": null}, {"id": "s03_primer_comms", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：REST vs WebSocket vs SSE 怎么选？", "subtitle": "用点餐叫号单、双向对讲机、回转寿司传送带讲透流式通信", "bullets": [], "left_title": "传统 REST 与 WebSocket 局限", "left_bullets": ["REST 等全部生成完再返回，用户面对白屏极易刷崩", "WebSocket 双向全双工太重，负载均衡和重连复杂", "AI 对话 99% 场景是“一问一长答”单向流", "企业网关需尽量兼容标准 HTTP/2 代理体系"], "right_title": "SSE（回转寿司传送带）胜出", "right_bullets": ["基于标准 HTTP 协议，天然穿透企业防火墙", "服务端源源不断往外推 event + data 文本帧", "天然支持定义多种事件类型（进度/正文/指标）", "配合 AbortController 随时支持前端一键中断生成"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "用餐厅传送带比喻，让没有写过前端通信的后端或算法同学 3 分钟完全建立概念。", "diagram_id": null}, {"id": "s04_primer_obs", "layout": "primer_card", "stage_tag": "导引课", "title": "导引核心：AIOps 可观测三支柱与两大线上隐形坑", "subtitle": "为什么没有可观测的 AI 系统就是闭着眼睛在高速路上狂飙？", "bullets": [], "left_title": "AIOps 可观测三支柱", "left_bullets": ["Traces：靠 X-Trace-ID 串起鉴权/RAG/LLM 全流程", "Metrics：统计总请求、降级次数、Token 与平均延迟", "Logs：留存输入摘要、费用账单与护栏拦截记录", "出故障 10 秒定位，而非翻 500 兆控制台日志"], "right_title": "两个最坑人的真实部署陷阱", "right_bullets": ["陷阱 1：原生 EventSource 传不了 POST Body 与 JWT 头", "陷阱 2：Nginx 默认开启缓冲把流式吞掉最后一口吐", "解法 A：前端用 fetch + ReadableStream 手动切分", "解法 B：响应头设 X-Accel-Buffering: no + Nginx 关缓冲"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "这两个陷阱是真实企业部署90%新人必踩的血泪坑，今天提前画红线扫雷。", "diagram_id": null}, {"id": "s05_primer_pitfalls", "layout": "two_col", "stage_tag": "导引课", "title": "为什么企业拒绝 Streamlit / Gradio 玩具交付？", "subtitle": "从“个人演示玩具”迈向“企业级生产平台”的分水岭", "bullets": [], "left_title": "Streamlit / Gradio 局限", "left_bullets": ["每次交互整页重算脚本状态，复杂表单易闪退", "难以深度定制企业 RBAC 权限树与多工作台布局", "很难实现左中右联动点击引文角标滚动高亮原文"], "right_title": "React + TS + AntD + FastAPI 优势", "right_bullets": ["前端与 AI 引擎彻底解耦，可独立扩展与 CDN 缓存", "TypeScript + Pydantic 实现前后端全链路强类型契约", "天然支持高并发异步 SSE、鉴权与 Prometheus 集成"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "解释为什么七大行业项目要求必须做企业级前后端分离，这是学员求职时拿高薪的关键加分项。", "diagram_id": null}, {"id": "s06_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：导引机制如何精准映射至 FastAPI 源码？", "subtitle": "从通信模型与可观测概念，直接一步步落实为异步微服务", "bullets": [], "left_title": "导引课提出的核心工程问题", "left_bullets": ["如何用一条 SSE 连接同时推思考步骤、文字与花费？", "如何在前后端跨域、反代缓冲环境下保证真流式？", "如何在每次请求后自动生成 Trace 与 Prometheus 指标？"], "right_title": "正课实现的微服务核心模块", "right_bullets": ["_sse_event() 多事件帧格式（step/token/metrics/done）", "StreamingResponse + X-Accel-Buffering: no 响应头", "trace_id_middleware + TelemetryStore + /metrics"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "明确衔接桥，直接引入今天的正课架构图。", "diagram_id": null}, {"id": "s07_arch_diagram", "layout": "diagram", "stage_tag": "正课精讲", "title": "React + FastAPI 前后端分离 SSE 通信全链路", "subtitle": "从 Fetch ReadableStream 到 Nginx 代理与 FastAPI StreamingResponse", "bullets": ["React 端用 fetch + getReader() 携带 Bearer JWT 消费流", "开发期靠 Vite proxy 转发 /api；生产期靠 Nginx 消除 CORS", "Nginx 与响应头双保险关闭 proxy_buffering 保障毫秒级吐字", "FastAPI 异步生成器按事件类型精准流式推送前端"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "对照图解细讲 Vite 开发代理与 Nginx 生产代理配置，下周开发 FinSight-FDE 前端时将原封不动用这套配置。", "diagram_id": "fullstack_sse_arch"}, {"id": "s08_sse_protocol", "layout": "code", "stage_tag": "正课精讲", "title": "FastAPI 多事件 SSE 生成器实现（app.py）", "subtitle": "透出 step 进度、token 文字流、metrics 账单与故障降级分支", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "async def event_generator() -> AsyncGenerator[str, None]:\n    t0 = time.perf_counter()\n    yield _sse_event(\"step\", {\"trace_id\": trace_id, \"stage\": \"auth_context\"})\n    if req.simulate_fault:\n        fallback = True\n        yield _sse_event(\"step\", {\"stage\": \"circuit_breaker\", \"message\": \"429熔断降级\"})\n        chunks = [\"[AIOps 降级响应] \", \"已捕获上游限流，切换本地规则引擎。\"]\n    else:\n        chunks = [answer[i:i+12] for i in range(0, len(answer), 12)]\n    for idx, chunk in enumerate(chunks):\n        if idx == 0: ttft_ms = (time.perf_counter() - t0) * 1000\n        yield _sse_event(\"token\", {\"delta\": chunk, \"index\": idx})\n    STORE.record(trace_id, \"/api/chat/stream\", req.model, ttft_ms, total_ms, tok_count, cost_cny, fallback)\n    yield _sse_event(\"metrics\", {\"trace_id\": trace_id, \"ttft_ms\": round(ttft_ms, 2), \"fallback\": fallback})\n    yield _sse_event(\"done\", {\"trace_id\": trace_id, \"status\": \"completed\"})\n", "code_notes": ["async def 生成器非阻塞运行，高并发下不卡死 Uvicorn 工作线程", "支持 simulate_fault 开关在后端直接模拟限流降级全流程", "流结束前自动落账 TelemetryStore 并推送 metrics 事件", "StreamingResponse 强制设置 X-Accel-Buffering: no"], "highlight_box": "", "speaker_notes": "带着学员一行行看事件顺序：先推 step 让前端展示加载动画，再推 token 吐字，最后推 metrics 和 done。", "diagram_id": null}, {"id": "s09_react_consume", "layout": "code", "stage_tag": "正课精讲", "title": "React + TS 前端流式消费规范（ReadableStream 解析）", "subtitle": "解决 TCP 半包拆包与 JWT Bearer 鉴权问题的标准工业写法", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "const resp = await fetch(\"/api/chat/stream\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\", \"Authorization\": `Bearer ${token}` },\n  body: JSON.stringify({ prompt })\n});\nconst reader = resp.body!.getReader();\nconst decoder = new TextDecoder(\"utf-8\");\nlet buffer = \"\";\nwhile (true) {\n  const { done, value } = await reader.read();\n  if (done) break;\n  buffer += decoder.decode(value, { stream: true });\n  const frames = buffer.split(\"\\n\\n\");\n  buffer = frames.pop() || \"\";\n  // 解析 frames 中每帧 event: 与 data: 并更新 React 状态\n}\n", "code_notes": ["用 buffer 缓存未收齐的半截数据包，pop() 留到下一轮拼接", "decoder.decode(value, { stream: true }) 防止中文 UTF-8 多字节被截断乱码", "支持标准 Authorization Header，完美适配企业 RBAC 登录体系"], "highlight_box": "", "speaker_notes": "特别提醒 stream: true 参数的作用——一个汉字占 3 字节，如果正好在 TCP 包边界切开不加 stream: true 就会出乱码！", "diagram_id": null}, {"id": "s10_aiops_diagram", "layout": "diagram", "stage_tag": "岗位实战", "title": "AIOps / LLMOps 可观测三支柱架构图", "subtitle": "打通 TraceID 透传、Prometheus 指标暴露与企业审计日志", "bullets": ["TraceID 中间件零侵入包裹所有 REST 与 SSE 接口", "Prometheus Counter & Gauge 标准文本可直接接入 Grafana", "实时追踪降级比例与累计 Token 成本，超限触发路由告警", "每次调用自动写入可查审计台，满足金融/政企内控合规"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合图解讲解 AIOps 工程师的日常工作核心：不光看机器 CPU/内存，更要看模型 TTFT、降级率与 Token 烧钱速率。", "diagram_id": "aiops_telemetry_pillars"}, {"id": "s11_middleware_code", "layout": "code", "stage_tag": "岗位实战", "title": "手写 FastAPI TraceID 中间件与 Prometheus 暴露（app.py）", "subtitle": "25 行代码构建工业级链路追踪与标准 /metrics 采集端点", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "@app.middleware(\"http\")\nasync def trace_id_middleware(request: Request, call_next) -> Response:\n    trace_id = request.headers.get(\"X-Trace-ID\") or f\"tr-{uuid.uuid4().hex[:10]}\"\n    request.state.trace_id = trace_id\n    t0 = time.perf_counter()\n    response = await call_next(request)\n    elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)\n    response.headers[\"X-Trace-ID\"] = trace_id\n    response.headers[\"X-Process-Time-Ms\"] = str(elapsed_ms)\n    return response\n\n@app.get(\"/metrics\")\nasync def metrics() -> PlainTextResponse:\n    return PlainTextResponse(STORE.to_prometheus_text(), media_type=\"text/plain; version=0.0.4\")\n", "code_notes": ["尊重客户端传入的 X-Trace-ID 便于前后端跨服务日志串联", "统一在响应头回传 X-Trace-ID 与耗时，前端报错弹窗即可附带追踪号", "/metrics 严格遵循 Prometheus 文本协议版本 0.0.4"], "highlight_box": "", "speaker_notes": "给学员演示一个实用小技巧：企业系统报错提示框里永远显示一行小字“联系运维时请提供 TraceID: tr-xxxx”，排障效率翻十倍！", "diagram_id": null}, {"id": "s12_docker_compose", "layout": "two_col", "stage_tag": "正课精讲", "title": "企业前后端容器编排规范（Docker Compose）", "subtitle": "FDE 去客户现场如何做到一条命令拉起整套全栈系统？", "bullets": [], "left_title": "后端容器关键规范", "left_bullets": ["基于 python:3.12-slim 轻量化构建镜像", "配置独立非 root 用户运行提升容器安全基线", "内置 /health 健康检查供编排器判定就绪", "数据库与知识库通过 Volume 持久化挂载"], "right_title": "前端 Nginx 容器关键规范", "right_bullets": ["多阶段构建：Node 容器打包 dist → Nginx 仅拷贝静态产物", "Nginx 配置 proxy_pass http://backend:8000", "务必关闭 proxy_buffering off 保障 SSE 流式", "镜像体积从 1.2GB 压瘦到不到 45MB"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "预告 Phase 4 的 FinSight-FDE 就会包含完全符合这一规范的 Dockerfile 与 docker-compose.yml。", "diagram_id": null}, {"id": "s13_role_focus", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 04 FDE 与 AIOps 协同交付专栏", "subtitle": "前后端全栈底座上线时，谁来兜底可用性与成本？", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "生产上线金律：没有 /health、/metrics 和熔断降级的 AI 接口，绝对不允许合入主干分支！", "speaker_notes": "把“生产上线三件套（health/metrics/fallback）”深植学员脑海。", "diagram_id": null}, {"id": "s14_client_code", "layout": "code", "stage_tag": "正课精讲", "title": "多事件 SSE 消费客户端与故障验证（demo_client.py）", "subtitle": "不启动外部浏览器进程即可在 TestClient 中高速全链路验证 SSE", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def parse_multi_event_sse(raw_text: str) -> list[tuple[str, dict[str, object]]]:\n    events = []\n    cur_event = \"message\"\n    for line in raw_text.splitlines():\n        line = line.strip()\n        if not line: continue\n        if line.startswith(\"event:\"): cur_event = line[6:].strip()\n        elif line.startswith(\"data:\"):\n            events.append((cur_event, json.loads(line[5:].strip())))\n    return events\n", "code_notes": ["精准配对 event: 名称与后续 data: JSON 载荷", "同时验证正常 SSE 推流与 simulate_fault=True 降级链路", "紧接拉取 /metrics 验证 counter 与 gauge 指标真实自增"], "highlight_box": "", "speaker_notes": "讲解使用 FastAPI TestClient 的好处：测试运行只需要 0.1 秒，非常适合挂进 CI 流水线。", "diagram_id": null}, {"id": "s15_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "跑通 SSE 与指标 → 拆解中间件 → 注入限流故障 → 核对计数 → 变式挑战", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带练时要求学员特别核对 /metrics 里 fde_gateway_requests_total 2 与 fallbacks_total 1 的精确匹配。", "diagram_id": null}, {"id": "s16_qa_checks", "layout": "code", "stage_tag": "代码带练", "title": "Day 04 FastAPI 接口自动化测试（test_day04.py）", "subtitle": "端到端锁死响应头 TraceID、多事件流顺序与 Prometheus 计数", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "events = parse_multi_event_sse(resp.text)\ntypes = [e for e, _ in events]\nassert \"step\" in types and \"token\" in types and \"metrics\" in types\nassert types[-1] == \"done\"\n\nprom_text = client.get(\"/metrics\").text\nassert \"fde_gateway_requests_total 2\" in prom_text\nassert \"fde_gateway_fallbacks_total 1\" in prom_text\n", "code_notes": ["验证自定义 X-Trace-ID 正确回显与耗时响应头存在", "断言 SSE 事件严格包含进度、正文、指标并以 done 收尾", "断言故障注入后 Prometheus 降级计数器精确递增"], "highlight_box": "", "speaker_notes": "提示学员在执行多条用例前重置内存 STORE 的测试隔离原则。", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂过关检查", "subtitle": "真机执行录屏详见 exports/day04_lab_demo.gif", "bullets": [], "left_title": "必跑终端验证指令", "left_bullets": ["$ python3 demo_client.py（SSE + 降级 + /metrics）", "$ python3 -m pytest test_day04.py -v（2 passed）", "选做扩展：uvicorn app:app --reload 浏览器访问 /docs", "在 day04_interactive.html 互动操作 Trace 瀑布图"], "right_title": "Day 04 毕业验收标准", "right_bullets": ["能说清 REST / WebSocket / SSE 选型边界", "能指出 EventSource 鉴权局限与 Nginx 缓冲陷阱", "能独立编写 FastAPI 多事件 SSE 与 Tracing 中间件", "能看懂并暴露标准 Prometheus /metrics 指标"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "鼓励有余力的学员用 uvicorn 启动本地服务打开 Swagger /docs 亲自体验接口。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 04 总结与 Stage 1 收官综合冲刺预告", "subtitle": "四天技术底座已全部集齐，明日 Day 05 迎接 FDE 72 小时客户现场 PoC 极限沙盘！", "bullets": ["前后端通信：多事件 SSE + Fetch ReadableStream + 无缓冲反代成为企业标准", "AIOps 基石：TraceID 穿透全链路，Prometheus 实时监控请求、延迟、降级与 Token 费用", "工程化闭环：所有关键路径均有自动故障降级与 TestClient 测试护航", "课后作业：梳理 Day 01~04 四个模块接口，准备明日组合成完整企业 PoC 平台"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 05 预告：阶段一综合大考！72小时客户现场极限交付实战——如何应对脏数据、断网内网与高管拷问？", "speaker_notes": "收尾预热明天第一阶段结业实战，把全部 5 大岗位串成一次完整演练！", "diagram_id": null}];
+  const diagrams = {"fullstack_sse_arch": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a4\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">React + FastAPI 前后端分离 SSE 实时推流通信架构</text>\n\n  <rect x=\"45\" y=\"92\" width=\"275\" height=\"240\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"182\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">React 18 + TS 前端工作台</text>\n  <text x=\"68\" y=\"160\" font-size=\"13.5\" fill=\"#0F172A\">• 发起 fetch('/api/chat/stream')</text>\n  <text x=\"68\" y=\"188\" font-size=\"13.5\" fill=\"#0F172A\">• 携带 Authorization: Bearer JWT</text>\n  <text x=\"68\" y=\"216\" font-size=\"13.5\" fill=\"#0F172A\">• 传递全局唯一 X-Trace-ID</text>\n  <text x=\"68\" y=\"244\" font-size=\"13.5\" fill=\"#0F172A\">• body.getReader() 按 \\n\\n 解析</text>\n  <text x=\"68\" y=\"272\" font-size=\"13.5\" fill=\"#047857\">• 分别更新进度条、正文与账单</text>\n\n  <rect x=\"395\" y=\"92\" width=\"265\" height=\"240\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"527\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">Nginx / Vite 反向代理网关</text>\n  <text x=\"418\" y=\"162\" font-size=\"13.5\" fill=\"#0F172A\">• 同域代理 /api → :8000</text>\n  <text x=\"418\" y=\"190\" font-size=\"13.5\" fill=\"#0F172A\">• 彻底消除浏览器 CORS 跨域</text>\n  <text x=\"418\" y=\"220\" font-size=\"13.5\" font-weight=\"700\" fill=\"#B91C1C\">• proxy_buffering off; (关键!)</text>\n  <text x=\"418\" y=\"248\" font-size=\"13.5\" fill=\"#0F172A\">• X-Accel-Buffering: no</text>\n  <text x=\"418\" y=\"276\" font-size=\"13.5\" fill=\"#0F172A\">• proxy_read_timeout 300s</text>\n\n  <rect x=\"735\" y=\"92\" width=\"340\" height=\"240\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"905\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">FastAPI 异步 AI 引擎后端</text>\n  <text x=\"758\" y=\"160\" font-size=\"13.5\" fill=\"#0F172A\">• trace_id_middleware 记录耗时</text>\n  <text x=\"758\" y=\"188\" font-size=\"13.5\" fill=\"#0F172A\">• StreamingResponse 异步生成器</text>\n  <text x=\"758\" y=\"216\" font-size=\"13.5\" fill=\"#0F172A\">• event: step → 阶段进度提示</text>\n  <text x=\"758\" y=\"244\" font-size=\"13.5\" fill=\"#0F172A\">• event: token → 增量正文推送</text>\n  <text x=\"758\" y=\"272\" font-size=\"13.5\" fill=\"#0F172A\">• event: metrics → 账本入库</text>\n\n  <line x1=\"320\" y1=\"212\" x2=\"391\" y2=\"212\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a4)\"/>\n  <line x1=\"660\" y1=\"212\" x2=\"731\" y2=\"212\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a4)\"/>\n\n  <rect x=\"45\" y=\"376\" width=\"1030\" height=\"162\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"75\" y=\"414\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">为什么企业项目不用浏览器原生 EventSource，也不用 Streamlit / Gradio？</text>\n  <text x=\"75\" y=\"446\" font-size=\"14\" fill=\"#E2E8F0\">1. 原生 EventSource 仅支持 GET 请求，既无法发送复杂 JSON Body，也无法注入 JWT Authorization 头。</text>\n  <text x=\"75\" y=\"476\" font-size=\"14\" fill=\"#E2E8F0\">2. Streamlit 全页重绘机制无法胜任多工作台联动、局部引文抽屉高亮与严苛的企业 RBAC 权限控制。</text>\n  <text x=\"75\" y=\"506\" font-size=\"14\" fill=\"#34D399\">3. 本课程七大行业平台全部采用本图所示 React + TS + AntD + FastAPI 标准工业前后端分离架构！</text>\n</svg>\n", "aiops_telemetry_pillars": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">AIOps 可观测性三支柱：Traces · Metrics · Audit Logs</text>\n\n  <rect x=\"45\" y=\"88\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"205\" y=\"122\" text-anchor=\"middle\" font-size=\"16.5\" font-weight=\"700\" fill=\"#1D4ED8\">1. Traces 全链路追踪</text>\n  <text x=\"68\" y=\"158\" font-size=\"13.5\" fill=\"#334155\">• 中间件注入 X-Trace-ID</text>\n  <text x=\"68\" y=\"188\" font-size=\"13.5\" fill=\"#334155\">• 记录 X-Process-Time-Ms</text>\n  <text x=\"68\" y=\"218\" font-size=\"13.5\" fill=\"#334155\">• 拆分 Auth/RAG/LLM 耗时</text>\n  <text x=\"68\" y=\"248\" font-size=\"13.5\" fill=\"#334155\">• 精准定位哪一段拖慢 P95</text>\n  <text x=\"68\" y=\"278\" font-size=\"13.5\" fill=\"#1D4ED8\">• 支持按 TraceID 秒级回溯故障</text>\n\n  <rect x=\"400\" y=\"88\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"122\" text-anchor=\"middle\" font-size=\"16.5\" font-weight=\"700\" fill=\"#047857\">2. Metrics Prometheus 指标</text>\n  <text x=\"423\" y=\"158\" font-size=\"13.5\" fill=\"#334155\">• fde_gateway_requests_total</text>\n  <text x=\"423\" y=\"188\" font-size=\"13.5\" fill=\"#334155\">• fde_gateway_fallbacks_total</text>\n  <text x=\"423\" y=\"218\" font-size=\"13.5\" fill=\"#334155\">• fde_gateway_tokens_total</text>\n  <text x=\"423\" y=\"248\" font-size=\"13.5\" fill=\"#334155\">• fde_gateway_cost_cny_total</text>\n  <text x=\"423\" y=\"278\" font-size=\"13.5\" fill=\"#047857\">• fde_gateway_avg_latency_ms</text>\n\n  <rect x=\"755\" y=\"88\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"915\" y=\"122\" text-anchor=\"middle\" font-size=\"16.5\" font-weight=\"700\" fill=\"#B45309\">3. Audit Logs 合规留痕</text>\n  <text x=\"778\" y=\"158\" font-size=\"13.5\" fill=\"#334155\">• 操作人角色 &amp; 身份标识</text>\n  <text x=\"778\" y=\"188\" font-size=\"13.5\" fill=\"#334155\">• 使用模型 &amp; Token 消耗费用</text>\n  <text x=\"778\" y=\"218\" font-size=\"13.5\" fill=\"#334155\">• 是否触发熔断降级 fallback</text>\n  <text x=\"778\" y=\"248\" font-size=\"13.5\" fill=\"#334155\">• 红线护栏拦截动作审计</text>\n  <text x=\"778\" y=\"278\" font-size=\"13.5\" fill=\"#B45309\">• 满足金融/医疗/政企合规检查</text>\n\n  <rect x=\"45\" y=\"395\" width=\"1030\" height=\"142\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"72\" y=\"432\" font-size=\"16\" font-weight=\"700\" fill=\"#FBBF24\">AIOps 黄金告警触发条件（Production SLA 护航）</text>\n  <text x=\"72\" y=\"466\" font-size=\"14\" fill=\"#E2E8F0\">• 降级占比突增（fallbacks / requests > 5%）→ 立即检查上游供应商限流或密钥配额</text>\n  <text x=\"72\" y=\"498\" font-size=\"14\" fill=\"#E2E8F0\">• 单日累计 Token 费用超过预算 85% → 自动触发路由切换至轻量本地 7B 模型平滑降本</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

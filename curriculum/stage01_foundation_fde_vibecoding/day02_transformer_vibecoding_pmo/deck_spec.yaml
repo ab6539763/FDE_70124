@@ -1,0 +1,503 @@
+day_number: 2
+day_id: day02
+slug: day02_transformer_vibecoding_pmo
+stage: Stage 01 · FDE 工程底座与 VibeCoding
+title: Transformer 注意力、VibeCoding 工程流与 AI 项目管理
+subtitle: 透视 Self-Attention 与上下文衰减原理，掌握 Spec-Driven Cursor 开发法与 PoC-Pilot-Prod 门禁管理
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AI 项目管理（AI PMO）
+tech_stack:
+  - Transformer / Attention
+  - Context Engineering
+  - Cursor + Spec-Driven
+  - AI PMO WBS & Gate
+industry_project: 全行业通用 VibeCoding 工程规范 · 铺垫项目 #1 排期体系
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "词元化、Embedding 与 Lost in the Middle"
+    focus: "图书馆 Q/K/V 类比、上下文注意力稀释原理与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "Self-Attention 公式与 Context 四大策略"
+    focus: "缩放点积推导、Write/Select/Compress/Isolate"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "VibeCoding 工业级 Spec-Driven 实战"
+    focus: ".cursorrules 宪章、Test-First 契约与幻觉 API 拦截"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "AI 项目管理（AI PMO）WBS 与门禁控制"
+    focus: "关键路径算法与 PoC/Pilot/Prod 量化晋级门槛"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "NumPy 注意力实验 + PMO 门禁实操验收"
+    focus: "运行 mini_attention_lab.py & pmo_gate_checker.py"
+
+animation:
+  id: day02_attention_vibecoding
+  title: "Transformer Self-Attention 权重弧线 + VibeCoding 闭环实验室"
+  description: "点击任意词元实时观察 Q·K 注意力连线权重分配，并步进演练 Spec-Driven Cursor 工程四步循环。"
+
+lab_record:
+  cwd: code
+  title: "Day 02 Self-Attention 注意力矩阵与 AI PMO 门禁实操"
+  commands:
+    - cmd: "python3 mini_attention_lab.py"
+      title: "运行 BPE 分词、NumPy 注意力矩阵与 Context 置顶压缩"
+      pause_frames: 6
+    - cmd: "python3 pmo_gate_checker.py"
+      title: "运行 AI PMO WBS 关键路径计算与生产上线门禁校验"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day02.py -v"
+      title: "运行 Day 02 全量单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: context_attention_decay
+    title: "Context Engineering 抗注意力衰减（Lost in the Middle）架构图"
+    caption: "通过 Pinned Rules 置顶 + 历史折叠摘要 + 精准选择，防止大模型忘掉工程约束"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">为什么塞满上下文会变笨？Context Engineering 四层治理方案</text>
+
+        <rect x="45" y="75" width="495" height="225" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="292" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">❌ 反模式：无脑塞满长对话（Lost in the Middle）</text>
+        <rect x="75" y="128" width="435" height="36" rx="6" fill="#FEE2E2"/>
+        <text x="292" y="151" text-anchor="middle" font-size="13.5" fill="#7F1D1D">开头：System Prompt（高注意力）</text>
+        <rect x="75" y="176" width="435" height="58" rx="6" fill="#FECACA" stroke="#EF4444" stroke-dasharray="5,4"/>
+        <text x="292" y="201" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991B1B">中间 40,000 Token 脏日志与废话（注意力塌陷区！）</text>
+        <text x="292" y="223" text-anchor="middle" font-size="12.5" fill="#991B1B">关键合规红线与接口规范一旦滑入中段，模型立刻遗忘幻觉</text>
+        <rect x="75" y="246" width="435" height="36" rx="6" fill="#FEE2E2"/>
+        <text x="292" y="269" text-anchor="middle" font-size="13.5" fill="#7F1D1D">结尾：最新一条用户提问（高注意力）</text>
+
+        <rect x="580" y="75" width="495" height="225" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="827" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">✅ 正解：Context Engineering 置顶压缩架构</text>
+        <rect x="610" y="128" width="435" height="44" rx="6" fill="#D1FAE5" stroke="#059669"/>
+        <text x="827" y="155" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065F46">1. PINNED SPEC：架构规则 &amp; 安全红线强置顶</text>
+        <rect x="610" y="184" width="435" height="44" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
+        <text x="827" y="211" text-anchor="middle" font-size="13.5" fill="#0369A1">2. COMPRESS：早期对话折叠为紧凑摘要 + 文件卸载指针</text>
+        <rect x="610" y="240" width="435" height="44" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+        <text x="827" y="267" text-anchor="middle" font-size="13.5" fill="#1D4ED8">3. SELECT：仅保留最近 N 轮活跃上下文与目标代码片段</text>
+
+        <line x1="542" y1="188" x2="576" y2="188" stroke="#1D4ED8" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="45" y="335" width="1030" height="205" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="72" y="368" font-size="16" font-weight="700" fill="#0F172A">Spec-Driven VibeCoding（Cursor 工程落地四步循环）</text>
+        <rect x="72" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+        <text x="179" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">① .cursorrules 宪章</text>
+        <text x="179" y="452" text-anchor="middle" font-size="12.5" fill="#334155">锁定版本、分层目录、</text>
+        <text x="179" y="476" text-anchor="middle" font-size="12.5" fill="#334155">异常契约与禁用禁区</text>
+
+        <rect x="322" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+        <text x="429" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#047857">② Test-First 先写测试</text>
+        <text x="429" y="452" text-anchor="middle" font-size="12.5" fill="#334155">先定 Pydantic 接口与</text>
+        <text x="429" y="476" text-anchor="middle" font-size="12.5" fill="#334155">pytest 边界红绿灯</text>
+
+        <rect x="572" y="392" width="215" height="115" rx="8" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.5"/>
+        <text x="679" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#3730A3">③ @file 定向投喂生成</text>
+        <text x="679" y="452" text-anchor="middle" font-size="12.5" fill="#334155">只挂契约与测试文件</text>
+        <text x="679" y="476" text-anchor="middle" font-size="12.5" fill="#334155">小步快跑 ≤300 行</text>
+
+        <rect x="822" y="392" width="225" height="115" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+        <text x="934" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#B45309">④ 跑测 + 幻觉审查</text>
+        <text x="934" y="452" text-anchor="middle" font-size="12.5" fill="#334155">核查虚构 API、死循环</text>
+        <text x="934" y="476" text-anchor="middle" font-size="12.5" fill="#334155">全部 pytest 绿灯提交</text>
+
+        <line x1="287" y1="450" x2="319" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+        <line x1="537" y1="450" x2="569" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+        <line x1="787" y1="450" x2="819" y2="450" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a2)"/>
+      </svg>
+
+  - id: ai_pmo_stage_gate
+    title: "AI 项目管理（AI PMO）PoC → Pilot → Prod 三阶段量化门禁"
+    caption: "用可量化客观指标卡控 AI 项目不确定风险，拒绝拍脑袋带病上线"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">AI PMO 全周期 WBS 关键路径与 Stage-Gate 晋级门禁</text>
+
+        <rect x="45" y="88" width="310" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="200" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#1D4ED8">Gate 1 · PoC 概念验证</text>
+        <text x="200" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：72小时验证技术与 ROI 可行</text>
+        <line x1="65" y1="166" x2="335" y2="166" stroke="#BFDBFE"/>
+        <text x="70" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 80%</text>
+        <text x="70" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 8%</text>
+        <text x="70" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 3000ms</text>
+        <text x="70" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 20 条</text>
+        <text x="70" y="316" font-size="14" fill="#047857">• 产出：脱敏 Demo + PRD 初版</text>
+
+        <rect x="405" y="88" width="310" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="560" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#B45309">Gate 2 · Pilot 小范围试点</text>
+        <text x="560" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：真实种子部门闭环试用</text>
+        <line x1="425" y1="166" x2="695" y2="166" stroke="#FDE68A"/>
+        <text x="430" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 88%</text>
+        <text x="430" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 3%</text>
+        <text x="430" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 1800ms</text>
+        <text x="430" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 50 条</text>
+        <text x="430" y="316" font-size="14" font-weight="700" fill="#B45309">• 强制：通过红队安全与权限审计</text>
+
+        <rect x="765" y="88" width="310" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="920" y="122" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">Gate 3 · Prod 全量投产</text>
+        <text x="920" y="148" text-anchor="middle" font-size="13" fill="#475569">目标：企业 SLA 7×24 稳定运行</text>
+        <line x1="785" y1="166" x2="1055" y2="166" stroke="#A7F3D0"/>
+        <text x="790" y="196" font-size="14" fill="#0F172A">• 最低业务准确率 ≥ 93%</text>
+        <text x="790" y="226" font-size="14" fill="#0F172A">• 允许幻觉率上限 ≤ 1%</text>
+        <text x="790" y="256" font-size="14" fill="#0F172A">• P95 响应延迟 ≤ 1200ms</text>
+        <text x="790" y="286" font-size="14" fill="#0F172A">• 黄金集样本数 ≥ 100 条</text>
+        <text x="790" y="316" font-size="14" font-weight="700" fill="#047857">• 强制：AIOps Runbook + 降级演练</text>
+
+        <line x1="355" y1="220" x2="401" y2="220" stroke="#059669" stroke-width="3" marker-end="url(#g2)"/>
+        <line x1="715" y1="220" x2="761" y2="220" stroke="#059669" stroke-width="3" marker-end="url(#g2)"/>
+
+        <rect x="45" y="395" width="1030" height="140" rx="10" fill="#0F172A"/>
+        <text x="75" y="432" font-size="16" font-weight="700" fill="#FBBF24">AI PMO 排期关键提醒：传统甘特图为何在 AI 项目中经常爆雷？</text>
+        <text x="75" y="464" font-size="14" fill="#E2E8F0">1. 关键路径往往不在写接口，而在「T2 客户脏数据清洗与黄金集对齐」（通常占总工期 35%~45%）！</text>
+        <text x="75" y="496" font-size="14" fill="#E2E8F0">2. 用 pmo_gate_checker.py 自动校验量化指标，任何不达标项直接输出 BLOCKED 阻断带病上线。</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 02：Transformer 直觉、VibeCoding 与 AI 项目管理"
+    subtitle: "揭开注意力机制与上下文衰减真相，用 Spec-Driven Cursor 与 Stage-Gate 门禁把控高质量交付"
+    speaker_notes: "开场复习Day 01的流式网关，顺滑切入Day 02：今天回答两个终极问题——模型怎么看懂上下文？怎么用AI高速写高质量工程代码？"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 02 八小时高密度课表"
+    subtitle: "导引破冰 → 注意力公式 → Cursor VibeCoding → AI PMO 门禁 → NumPy 实战"
+    speaker_notes: "强调下午不仅学写代码，还会深入AI项目管理（AI PMO）排期方法论，这是高级FDE晋升架构师/PMO的核心竞争力。"
+
+  - id: s03_primer_bpe
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引课：文字如何变成向量？BPE 切词与词向量空间"
+    subtitle: "从字符切分到高维语义向量空间，为阶段三 RAG 埋下伏笔"
+    left_title: "BPE 子词切分原理"
+    left_bullets:
+      - "大模型先用 Tokenizer 把句子切成编号切片"
+      - "高频术语如 VibeCoding/大模型 会合并为单个 Token"
+      - "生僻字与罕见符号会被拆散消耗更多 Token"
+      - "不同词表决定中文编码效率差异可达 2 倍"
+    right_title: "Embedding 语义空间直觉"
+    right_bullets:
+      - "每个 Token 被映射为高维实数向量（如 1536 维）"
+      - "含义越接近，空间方向越一致（余弦相似度≈1）"
+      - "例如“违约金”与“赔偿责任”在空间距离很近"
+      - "上下文窗口内所有向量将共同参与注意力计算"
+    speaker_notes: "用简单的词表查表演示，告诉学员为什么领域黑话被拆碎时，模型理解和生成都会变差，所以阶段六还要学微调。"
+
+  - id: s04_primer_qkv
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引核心：图书馆查书类比 Q / K / V 自注意力机制"
+    subtitle: "3 分钟用日常经验搞懂大名鼎鼎的 Self-Attention"
+    left_title: "图书馆查书的三件套"
+    left_bullets:
+      - "Q (Query)：当前词想找什么线索的问题向量"
+      - "K (Key)：句中每个词书脊上贴的索引标签"
+      - "V (Value)：每个词真正携带的语义信息内容"
+      - "Q 与所有 K 做相似度打分，再按分数加权求和 V"
+    right_title: "为什么越长越容易迷失？"
+    right_bullets:
+      - "句子长度 N 翻倍，Q·K 两两配对矩阵暴涨 N² 倍"
+      - "Softmax 要求全部位置权重相加必须等于 1.0"
+      - "几万字无关废话会把关键规则的权重摊到极低"
+      - "这就是臭名昭著的 Lost in the Middle 衰减"
+    speaker_notes: "结合黑板画图，让学员记住：注意力权重总和恒等于1，塞废话等于稀释黄金约束的占比。"
+
+  - id: s05_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "新手使用 AI 编程与项目排期的 3 大深坑"
+    subtitle: "同样用 Cursor，为什么新手越写越乱、老手越写越快？"
+    left_title: "常见翻车习惯"
+    left_bullets:
+      - "把整个项目几十个文件全扔进聊天框自由生成"
+      - "不写规则也不写测试，凭感觉盲抽多轮对话"
+      - "AI 项目按传统纯软件工期排表，低估脏数据清洗"
+    right_title: "黑马 FDE 高效准则"
+    right_bullets:
+      - "严格执行 Context Select：只挂接口与测试文件"
+      - "Spec-Driven：先写 .cursorrules 和 pytest 再生成代码"
+      - "AI PMO 拆出数据关键路径与三阶段量化门禁"
+    speaker_notes: "现场调查班上有多少同学用过Cursor遇到过“改一个bug引入三个新bug”的循环地狱，共鸣点直接拉满。"
+
+  - id: s06_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：底层注意力机制如何指导 Cursor 与 PMO？"
+    subtitle: "理论不是空谈，注意力法则直接决定了工程开发流与项目管理法"
+    left_title: "导引课确立的底层限制"
+    left_bullets:
+      - "注意力权重总和为 1，无关信息必稀释核心规则"
+      - "Lost in the Middle 导致中段规范容易被遗忘"
+      - "概率生成与脏数据带来长尾调优不确定性"
+    right_title: "正课直接落地的工程规范"
+    right_bullets:
+      - "Context 置顶压缩与 .cursorrules 项目宪章"
+      - "Test-First Spec-Driven VibeCoding 精准编程流"
+      - "AI PMO WBS 关键路径与 PoC/Pilot/Prod 门禁"
+    speaker_notes: "强调工程之美：一个数学性质（Softmax和为1）直接推导出最佳Cursor实践（置顶规则+短上下文+测试驱动）。"
+
+  - id: s07_attention_math
+    layout: code
+    stage_tag: "正课精讲"
+    title: "纯 NumPy 手写 Scaled Dot-Product Attention"
+    subtitle: "5 行核心代码看透大模型最核心的矩阵运算引擎"
+    code_lang: python
+    code: |
+      def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
+          shifted = x - np.max(x, axis=axis, keepdims=True)
+          exp_x = np.exp(shifted)
+          return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+      def scaled_dot_product_attention(q, k, v):
+          d_k = k.shape[-1]
+          scores = (q @ k.T) / math.sqrt(d_k)
+          weights = softmax(scores, axis=-1)
+          output = weights @ v
+          return output, weights
+    code_notes:
+      - "x - np.max(x) 保证数值稳定，防止大模型 logits 太大触发 exp 上溢出"
+      - "除以 sqrt(d_k) 把点积方差拉回 1，避免梯度消失"
+      - "weights 矩阵第 i 行代表第 i 个词对全句所有词的关注百分比"
+      - "output = weights @ v 实现上下文语义融合"
+    speaker_notes: "手把手带大家看这10行代码，告诉大家即使未来面试大厂考手撕Attention，背熟这几行也稳拿满分！"
+
+  - id: s08_context_diagram
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "Context Engineering 四大策略与 VibeCoding 闭环图"
+    subtitle: "用 Write / Select / Compress / Isolate 治理长程上下文腐烂"
+    diagram_id: context_attention_decay
+    bullets:
+      - "规则与安全红线必须置顶（Pinned Spec）对抗中间迷失"
+      - "早期对话自动折叠为摘要，大体积中间产物卸载到磁盘"
+      - "VibeCoding 严格按 宪章→测试→@file生成→验证 四步走"
+      - "每次控制改动规模 ≤300 行，彻底杜绝幻觉雪崩"
+    speaker_notes: "对照图左侧的红色塌陷区与右侧绿色治理区，解释今天的代码compress_context_with_pins就是它的标准实现。"
+
+  - id: s09_context_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "置顶锚点压缩器实现（mini_attention_lab.py）"
+    subtitle: "折叠历史噪音同时 100% 锁死企业架构红线"
+    code_lang: python
+    code: |
+      def compress_context_with_pins(pinned_rules, dialogue_turns, max_recent_turns=2):
+          recent = dialogue_turns[-max_recent_turns:]
+          older = dialogue_turns[:-max_recent_turns]
+          older_digest = f"[历史摘要: 已折叠 {len(older)} 轮早期讨论]" if older else ""
+          sections = [
+              "=== [PINNED SPEC RULES - 置顶锚点防衰减] ===",
+              *pinned_rules,
+          ]
+          if older_digest:
+              sections.append(older_digest)
+          sections.extend(["=== [RECENT ACTIVE CONTEXT] ===", *recent])
+          return ContextCompressionResult(...)
+    code_notes:
+      - "无论历史跑了多少轮，Pinned Rules 永远牢牢占据注意力最高的首部"
+      - "早期细节折叠摘要（阶段五还会进一步升级为文件卸载）"
+      - "最近两轮保留原文确保当前工具调用连贯"
+      - "实测轻松节省 60% 以上 Token 费用并提升规则遵循度"
+    speaker_notes: "提示学员：这里写的压缩函数正是阶段五 OpenClaw 与 Harness Engineering Context Compaction 的雏形。"
+
+  - id: s10_cursorrules
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Cursor 工业级实战：`.cursorrules` 与幻觉审查清单"
+    subtitle: "把高级架构师的编码纪律变成 AI 自动遵守的硬约束"
+    left_title: "高质量 .cursorrules 必写条款"
+    left_bullets:
+      - "明确锁定核心依赖版本（如 React 18 / Pydantic v2）"
+      - "要求全部函数必须带类型注解与边界校验"
+      - "禁止擅自引入未审批第三方包或修改全局架构"
+      - "约定统一错误结构与禁止硬编码任何 API Key"
+    right_title: "AI 生成代码审查（Code Review）红线"
+    right_bullets:
+      - "核查是否存在幻觉方法名（如 Pydantic v1 vs v2 混用）"
+      - "核查 SQL / Prompt 拼接是否有注入风险"
+      - "核查异常处理是否吞掉真实异常堆栈"
+      - "必须跑通人类亲手审核过的 pytest 断言集"
+    speaker_notes: "现场展示一份工业级 .cursorrules 结构，强调“让 AI 当手脚，人类工程师牢牢握紧规格和测试两张牌”。"
+
+  - id: s11_spec_driven
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "为什么 Spec-Driven（规格驱动）是 VibeCoding 的灵魂？"
+    subtitle: "对比“抽盲盒聊天编程”与“规格+测试驱动编程”"
+    left_title: "❌ 盲盒聊天编程"
+    left_bullets:
+      - "直接丢一句“帮我写个医疗 RAG 后端”"
+      - "生成 800 行代码结构混乱，接口命名随意变更"
+      - "改好接口 A 却悄悄破坏了模块 B 的字段"
+      - "交付前手忙脚乱修不完的集成 Bug"
+    right_title: "✅ Spec-Driven 工程流"
+    right_bullets:
+      - "先写 Pydantic Input/Output Schema 与 OpenAPI 契约"
+      - "编写覆盖正常/异常/注入边界的 pytest 用例"
+      - "只把 Schema + 测试喂给 Cursor 生成实现函数"
+      - "pytest 一键跑通即刻验收，重构毫无心理负担"
+    speaker_notes: "强调这正是我们项目#1 FinSight-FDE 从0到1丝滑落地的核心工程秘诀。"
+
+  - id: s12_pmo_diagram
+    layout: diagram
+    stage_tag: "岗位实战"
+    title: "AI 项目管理（AI PMO）三阶段门禁与关键路径"
+    subtitle: "告别客户现场无休止返工，用量化门禁规范 PoC → Pilot → Prod"
+    diagram_id: ai_pmo_stage_gate
+    bullets:
+      - "PoC (72h)：80% 准确率即可通过，核心看业务价值闭环"
+      - "Pilot (试点)：必须过安全红队审计，准确率推升至 88%+"
+      - "Prod (投产)：要求 ≥93% 准确率 + ≤1% 幻觉 + 运维手册"
+      - "关键路径通常卡在客户脏数据清洗与黄金测试集对齐"
+    speaker_notes: "重点讲解AI PMO如何保护FDE团队：当甲方业务数据本身互相矛盾时，必须卡在Gate 1要求对方清洗，否则绝不进开发。"
+
+  - id: s13_pmo_code
+    layout: code
+    stage_tag: "岗位实战"
+    title: "AI PMO WBS 关键路径与门禁校验器源码"
+    subtitle: "用客观代码判定项目究竟该放行还是驳回整改（pmo_gate_checker.py）"
+    code_lang: python
+    code: |
+      def evaluate_stage_gate(metrics: GateMetrics) -> dict[str, object]:
+          rules = GATE_THRESHOLDS[metrics.phase]
+          failures = []
+          if metrics.accuracy < rules["min_accuracy"]:
+              failures.append(f"准确率 {metrics.accuracy:.2%} 不达标")
+          if metrics.hallucination_rate > rules["max_hallucination"]:
+              failures.append(f"幻觉率 {metrics.hallucination_rate:.2%} 超标")
+          if rules["require_security"] and not metrics.security_audit_passed:
+              failures.append("未通过红队安全与权限隔离审计")
+          if rules["require_runbook"] and not metrics.has_runbook_and_fallback:
+              failures.append("缺少 AIOps 运维手册与降级熔断演练记录")
+          return {"approved": len(failures) == 0, "failures": failures}
+    code_notes:
+      - "PoC / Pilot / Prod 逐级收紧准确率、幻觉率与 P95 延迟要求"
+      - "Pilot 起强制绑定安全审计；Prod 起强制绑定运维与降级演练"
+      - "清晰列出每项失败理由，可直接作为甲方项目周报驳回依据"
+      - "配合 compute_critical_path() 一秒算出项目最短交付周期"
+    speaker_notes: "带学员理解如何把项目管理制度写进代码，未来可集成到 GitHub Actions / GitLab CI 里做自动化发布卡点。"
+
+  - id: s14_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 02 复合岗位协同实战矩阵"
+    subtitle: "FDE 与 AI PMO 如何在项目启动第 1 周完美配合？"
+    role_deliverables:
+      - role: "AI 项目管理 (AI PMO)"
+        artifact: "WBS 关键路径表 + 门禁书"
+        detail: "拆解数据清洗、编码与评测并行任务，事先签下三阶段量化放行条件。"
+      - role: "FDE（前置部署）"
+        artifact: ".cursorrules + Context 方案"
+        detail: "用 Spec-Driven VibeCoding 快速搭建可测骨架，严控长对话注意力退化。"
+      - role: "AI 产品测试 (AI QA)"
+        artifact: "20~100 条黄金集基线"
+        detail: "配合门禁要求尽早提供客观评测集，避免“开发说准、甲方说不准”罗生门。"
+    highlight_box: "黄金协作法则：PMO 定门禁与节奏，FDE 用 Spec-Driven 高速筑台，QA 用黄金集客观裁判！"
+    speaker_notes: "提醒大家把今天的角色协同思路记下来，Project #1 FinSight-FDE 的 02_AI_PMO_Delivery_Plan.md 就是按这套模板落地。"
+
+  - id: s15_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "手写跑通 Attention 矩阵 → 故障注入 → 门禁拦截修复 → 变式拓展"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "运行 python3 mini_attention_lab.py 与 pmo_gate_checker.py"
+        verify: "观察 BPE 切词、Attention 权重求和为 1 及 WBS 8.0 天关键路径"
+      - step: "Step 2"
+        action: "拆解 Softmax 数值减最大值技巧与置顶压缩实现"
+        verify: "全员理解防溢出的工程细节与 Context 分区"
+      - step: "Step 3"
+        action: "故意输入大数触发原生 exp 溢出，并喂入不合格 Prod 指标"
+        verify: "验证安全门禁精准打印 6 项 BLOCKED 阻断明细"
+      - step: "Step 4"
+        action: "执行 python3 -m pytest test_day02.py -v"
+        verify: "4 个核心自动化测试全绿 PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：新增工期 4.5 天前端任务观察关键路径转移"
+        verify: "关键路径自动切换为 T1 -> 前端任务 -> T4 -> T5"
+    speaker_notes: "巡场检查学员在 Step 5 中是否正确更新了 WBS 依赖图并观测到关键路径总天数变化。"
+
+  - id: s16_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 02 自动化验收测试（test_day02.py）"
+    subtitle: "锁死注意力数学性质、压缩率与 PMO 门禁逻辑"
+    code_lang: python
+    code: |
+      def test_scaled_dot_product_attention_properties():
+          rng = np.random.default_rng(7)
+          q = rng.normal(size=(5, 4))
+          k = rng.normal(size=(5, 4))
+          v = rng.normal(size=(5, 6))
+          out, weights = scaled_dot_product_attention(q, k, v)
+          assert out.shape == (5, 6)
+          assert np.allclose(weights.sum(axis=-1), np.ones(5), atol=1e-6)
+
+      def test_pmo_critical_path_and_stage_gates():
+          days, path = compute_critical_path(tasks)
+          assert days == 9.0 and path == ["A", "B", "D"]
+          assert evaluate_stage_gate(bad_prod)["approved"] is False
+    code_notes:
+      - "验证 BPE 分词正确保留高价值技术复合词"
+      - "用 np.allclose 断言 Attention 每行概率和严格等于 1"
+      - "验证上下文压缩后字符大幅减少且置顶红线 100% 保留"
+      - "验证关键路径图论计算与门禁 PASS/BLOCKED 判断"
+    speaker_notes: "讲评 Test-First 理念：以后用 Cursor 写新模块时，先把类似 test_day02.py 的断言写好再让 AI 补逻辑！"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂验收清单"
+    subtitle: "真机实操录屏见 exports/day02_lab_demo.gif"
+    left_title: "必跑终端验证命令"
+    left_bullets:
+      - "$ python3 mini_attention_lab.py"
+      - "$ python3 pmo_gate_checker.py"
+      - "$ python3 -m pytest test_day02.py -v（4 passed）"
+      - "在 day02_interactive.html 互动点击词元观察注意力连线"
+    right_title: "Day 02 掌握度自测"
+    right_bullets:
+      - "能白板写出 Attention(Q,K,V) 并解释为何除以 √d_k"
+      - "能说清 Lost in the Middle 及四种 Context 应对策略"
+      - "掌握 .cursorrules + Test-First Spec-Driven VibeCoding"
+      - "能用关键路径与三阶段门禁工具科学排期 AI 项目"
+    speaker_notes: "确认全员通过测试，重点鼓励大家在交互式 HTML 网页里点击词元感受注意力分配动画。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 02 总结与明日无缝衔接预告"
+    subtitle: "今日筑牢上下文工程与 AI PMO 根基，明日进军结构化契约与 AI QA 评测体系"
+    bullets:
+      - "底层透视：理解了 BPE 分词、Self-Attention 矩阵与上下文注意力衰减根源"
+      - "研发提效：用 Spec-Driven VibeCoding 把 AI 代码助手从玩具变成生产主力"
+      - "项目管控：掌握关键路径与 PoC/Pilot/Prod 量化门禁，拒绝盲目赶工"
+      - "课后作业：为你的毕业行业自选项目编写一份完整的 .cursorrules 与 5 节点 WBS"
+    highlight_box: "Day 03 预告：大模型今天回 JSON 明天回纯文本怎么办？明日揭秘 Pydantic 自愈环 + 黄金测试集 AI QA 回归 Harness！"
+    speaker_notes: "总结收尾，布置好 .cursorrules 作业，明天一早我们会点评优秀学员的规则文件并无缝接入结构化输出与 AI QA！"

@@ -1,0 +1,479 @@
+day_number: 4
+day_id: day04
+slug: day04_fullstack_sse_aiops
+stage: Stage 01 · FDE 工程底座与 VibeCoding
+title: 企业级前后端分离 SSE 架构与 AIOps 可观测底座
+subtitle: 掌握 React + FastAPI 异步流式全栈联调、Tracing 链路穿透与 Prometheus 指标体系
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AIOps / LLMOps
+tech_stack:
+  - FastAPI Async & SSE
+  - React + ReadableStream
+  - Nginx / Docker Compose
+  - Tracing Middleware
+  - Prometheus /metrics
+industry_project: 全行业前后端分离通用微服务骨架 · 直接支撑项目 #1~#7
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "REST vs WebSocket vs SSE 与 AIOps 三支柱"
+    focus: "传送带类比、CORS/Nginx 缓冲陷阱、Logs/Metrics/Traces 与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "FastAPI 异步微服务与多事件 SSE 协议设计"
+    focus: "step / token / metrics / done 四类事件帧设计"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "React Fetch ReadableStream 消费与 Docker 编排"
+    focus: "突破原生 EventSource 限制实现 Bearer 鉴权流式渲染"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "AIOps 手写 Tracing 中间件与 Prometheus 暴露"
+    focus: "X-Trace-ID 透传、Token 账本与 /metrics 标准格式"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练：SSE 客户端 + 故障降级 + Pytest"
+    focus: "运行 demo_client.py 并核对 Prometheus 指标增量"
+
+animation:
+  id: day04_fullstack_aiops_trace
+  title: "React + FastAPI SSE 全链路 Trace 瀑布图与 AIOps 实时仪表"
+  description: "点击发起请求观察 React → JWT/RBAC → 上下文 → LLM SSE → Prometheus 的 Span 瀑布流，并支持一键注入 429 限流观察自动降级。"
+
+lab_record:
+  cwd: code/mini_ai_gateway
+  title: "Day 04 FastAPI 多事件 SSE 与 AIOps Prometheus 实操"
+  commands:
+    - cmd: "python3 demo_client.py"
+      title: "运行多事件 SSE 客户端并注入故障校验降级与指标"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day04.py -v"
+      title: "运行 FastAPI SSE 与 Prometheus 接口单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: fullstack_sse_arch
+    title: "企业级前后端分离 SSE 全链路通信与 Nginx 无缓冲架构图"
+    caption: "React Fetch ReadableStream + Nginx proxy_buffering off + FastAPI StreamingResponse"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">React + FastAPI 前后端分离 SSE 实时推流通信架构</text>
+
+        <rect x="45" y="92" width="275" height="240" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="182" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">React 18 + TS 前端工作台</text>
+        <text x="68" y="160" font-size="13.5" fill="#0F172A">• 发起 fetch('/api/chat/stream')</text>
+        <text x="68" y="188" font-size="13.5" fill="#0F172A">• 携带 Authorization: Bearer JWT</text>
+        <text x="68" y="216" font-size="13.5" fill="#0F172A">• 传递全局唯一 X-Trace-ID</text>
+        <text x="68" y="244" font-size="13.5" fill="#0F172A">• body.getReader() 按 \n\n 解析</text>
+        <text x="68" y="272" font-size="13.5" fill="#047857">• 分别更新进度条、正文与账单</text>
+
+        <rect x="395" y="92" width="265" height="240" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="527" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">Nginx / Vite 反向代理网关</text>
+        <text x="418" y="162" font-size="13.5" fill="#0F172A">• 同域代理 /api → :8000</text>
+        <text x="418" y="190" font-size="13.5" fill="#0F172A">• 彻底消除浏览器 CORS 跨域</text>
+        <text x="418" y="220" font-size="13.5" font-weight="700" fill="#B91C1C">• proxy_buffering off; (关键!)</text>
+        <text x="418" y="248" font-size="13.5" fill="#0F172A">• X-Accel-Buffering: no</text>
+        <text x="418" y="276" font-size="13.5" fill="#0F172A">• proxy_read_timeout 300s</text>
+
+        <rect x="735" y="92" width="340" height="240" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="905" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI 异步 AI 引擎后端</text>
+        <text x="758" y="160" font-size="13.5" fill="#0F172A">• trace_id_middleware 记录耗时</text>
+        <text x="758" y="188" font-size="13.5" fill="#0F172A">• StreamingResponse 异步生成器</text>
+        <text x="758" y="216" font-size="13.5" fill="#0F172A">• event: step → 阶段进度提示</text>
+        <text x="758" y="244" font-size="13.5" fill="#0F172A">• event: token → 增量正文推送</text>
+        <text x="758" y="272" font-size="13.5" fill="#0F172A">• event: metrics → 账本入库</text>
+
+        <line x1="320" y1="212" x2="391" y2="212" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a4)"/>
+        <line x1="660" y1="212" x2="731" y2="212" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a4)"/>
+
+        <rect x="45" y="376" width="1030" height="162" rx="10" fill="#0F172A"/>
+        <text x="75" y="414" font-size="16" font-weight="700" fill="#38BDF8">为什么企业项目不用浏览器原生 EventSource，也不用 Streamlit / Gradio？</text>
+        <text x="75" y="446" font-size="14" fill="#E2E8F0">1. 原生 EventSource 仅支持 GET 请求，既无法发送复杂 JSON Body，也无法注入 JWT Authorization 头。</text>
+        <text x="75" y="476" font-size="14" fill="#E2E8F0">2. Streamlit 全页重绘机制无法胜任多工作台联动、局部引文抽屉高亮与严苛的企业 RBAC 权限控制。</text>
+        <text x="75" y="506" font-size="14" fill="#34D399">3. 本课程七大行业平台全部采用本图所示 React + TS + AntD + FastAPI 标准工业前后端分离架构！</text>
+      </svg>
+
+  - id: aiops_telemetry_pillars
+    title: "AIOps / LLMOps 可观测性三支柱与 Prometheus 指标链路"
+    caption: "全链路 X-Trace-ID 透传 + TelemetryStore 账本 + 标准 /metrics 暴露"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">AIOps 可观测性三支柱：Traces · Metrics · Audit Logs</text>
+
+        <rect x="45" y="88" width="320" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="205" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1D4ED8">1. Traces 全链路追踪</text>
+        <text x="68" y="158" font-size="13.5" fill="#334155">• 中间件注入 X-Trace-ID</text>
+        <text x="68" y="188" font-size="13.5" fill="#334155">• 记录 X-Process-Time-Ms</text>
+        <text x="68" y="218" font-size="13.5" fill="#334155">• 拆分 Auth/RAG/LLM 耗时</text>
+        <text x="68" y="248" font-size="13.5" fill="#334155">• 精准定位哪一段拖慢 P95</text>
+        <text x="68" y="278" font-size="13.5" fill="#1D4ED8">• 支持按 TraceID 秒级回溯故障</text>
+
+        <rect x="400" y="88" width="320" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="560" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#047857">2. Metrics Prometheus 指标</text>
+        <text x="423" y="158" font-size="13.5" fill="#334155">• fde_gateway_requests_total</text>
+        <text x="423" y="188" font-size="13.5" fill="#334155">• fde_gateway_fallbacks_total</text>
+        <text x="423" y="218" font-size="13.5" fill="#334155">• fde_gateway_tokens_total</text>
+        <text x="423" y="248" font-size="13.5" fill="#334155">• fde_gateway_cost_cny_total</text>
+        <text x="423" y="278" font-size="13.5" fill="#047857">• fde_gateway_avg_latency_ms</text>
+
+        <rect x="755" y="88" width="320" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="915" y="122" text-anchor="middle" font-size="16.5" font-weight="700" fill="#B45309">3. Audit Logs 合规留痕</text>
+        <text x="778" y="158" font-size="13.5" fill="#334155">• 操作人角色 &amp; 身份标识</text>
+        <text x="778" y="188" font-size="13.5" fill="#334155">• 使用模型 &amp; Token 消耗费用</text>
+        <text x="778" y="218" font-size="13.5" fill="#334155">• 是否触发熔断降级 fallback</text>
+        <text x="778" y="248" font-size="13.5" fill="#334155">• 红线护栏拦截动作审计</text>
+        <text x="778" y="278" font-size="13.5" fill="#B45309">• 满足金融/医疗/政企合规检查</text>
+
+        <rect x="45" y="395" width="1030" height="142" rx="10" fill="#0F172A"/>
+        <text x="72" y="432" font-size="16" font-weight="700" fill="#FBBF24">AIOps 黄金告警触发条件（Production SLA 护航）</text>
+        <text x="72" y="466" font-size="14" fill="#E2E8F0">• 降级占比突增（fallbacks / requests > 5%）→ 立即检查上游供应商限流或密钥配额</text>
+        <text x="72" y="498" font-size="14" fill="#E2E8F0">• 单日累计 Token 费用超过预算 85% → 自动触发路由切换至轻量本地 7B 模型平滑降本</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 04：前后端分离 SSE 架构与 AIOps 可观测底座"
+    subtitle: "迈出全栈交付决定性一步：构建 React 流式前端 + FastAPI 异步网关 + Prometheus 监控大盘"
+    speaker_notes: "开场激发成就感：前三天打磨了网关、注意力和QA，今天正式把AI包装成真正能进企业机房的前后端分离微服务！"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 04 八小时授课与全栈实践路线"
+    subtitle: "通信选型导引 → FastAPI SSE 协议 → React ReadableStream → AIOps 埋点 → 接口验收"
+    speaker_notes: "今天下午交付的 mini_ai_gateway 将直接演进成项目 #1 FinSight-FDE 的网关底座。"
+
+  - id: s03_primer_comms
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：REST vs WebSocket vs SSE 怎么选？"
+    subtitle: "用点餐叫号单、双向对讲机、回转寿司传送带讲透流式通信"
+    left_title: "传统 REST 与 WebSocket 局限"
+    left_bullets:
+      - "REST 等全部生成完再返回，用户面对白屏极易刷崩"
+      - "WebSocket 双向全双工太重，负载均衡和重连复杂"
+      - "AI 对话 99% 场景是“一问一长答”单向流"
+      - "企业网关需尽量兼容标准 HTTP/2 代理体系"
+    right_title: "SSE（回转寿司传送带）胜出"
+    right_bullets:
+      - "基于标准 HTTP 协议，天然穿透企业防火墙"
+      - "服务端源源不断往外推 event + data 文本帧"
+      - "天然支持定义多种事件类型（进度/正文/指标）"
+      - "配合 AbortController 随时支持前端一键中断生成"
+    speaker_notes: "用餐厅传送带比喻，让没有写过前端通信的后端或算法同学 3 分钟完全建立概念。"
+
+  - id: s04_primer_obs
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引核心：AIOps 可观测三支柱与两大线上隐形坑"
+    subtitle: "为什么没有可观测的 AI 系统就是闭着眼睛在高速路上狂飙？"
+    left_title: "AIOps 可观测三支柱"
+    left_bullets:
+      - "Traces：靠 X-Trace-ID 串起鉴权/RAG/LLM 全流程"
+      - "Metrics：统计总请求、降级次数、Token 与平均延迟"
+      - "Logs：留存输入摘要、费用账单与护栏拦截记录"
+      - "出故障 10 秒定位，而非翻 500 兆控制台日志"
+    right_title: "两个最坑人的真实部署陷阱"
+    right_bullets:
+      - "陷阱 1：原生 EventSource 传不了 POST Body 与 JWT 头"
+      - "陷阱 2：Nginx 默认开启缓冲把流式吞掉最后一口吐"
+      - "解法 A：前端用 fetch + ReadableStream 手动切分"
+      - "解法 B：响应头设 X-Accel-Buffering: no + Nginx 关缓冲"
+    speaker_notes: "这两个陷阱是真实企业部署90%新人必踩的血泪坑，今天提前画红线扫雷。"
+
+  - id: s05_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "为什么企业拒绝 Streamlit / Gradio 玩具交付？"
+    subtitle: "从“个人演示玩具”迈向“企业级生产平台”的分水岭"
+    left_title: "Streamlit / Gradio 局限"
+    left_bullets:
+      - "每次交互整页重算脚本状态，复杂表单易闪退"
+      - "难以深度定制企业 RBAC 权限树与多工作台布局"
+      - "很难实现左中右联动点击引文角标滚动高亮原文"
+    right_title: "React + TS + AntD + FastAPI 优势"
+    right_bullets:
+      - "前端与 AI 引擎彻底解耦，可独立扩展与 CDN 缓存"
+      - "TypeScript + Pydantic 实现前后端全链路强类型契约"
+      - "天然支持高并发异步 SSE、鉴权与 Prometheus 集成"
+    speaker_notes: "解释为什么七大行业项目要求必须做企业级前后端分离，这是学员求职时拿高薪的关键加分项。"
+
+  - id: s06_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：导引机制如何精准映射至 FastAPI 源码？"
+    subtitle: "从通信模型与可观测概念，直接一步步落实为异步微服务"
+    left_title: "导引课提出的核心工程问题"
+    left_bullets:
+      - "如何用一条 SSE 连接同时推思考步骤、文字与花费？"
+      - "如何在前后端跨域、反代缓冲环境下保证真流式？"
+      - "如何在每次请求后自动生成 Trace 与 Prometheus 指标？"
+    right_title: "正课实现的微服务核心模块"
+    right_bullets:
+      - "_sse_event() 多事件帧格式（step/token/metrics/done）"
+      - "StreamingResponse + X-Accel-Buffering: no 响应头"
+      - "trace_id_middleware + TelemetryStore + /metrics"
+    speaker_notes: "明确衔接桥，直接引入今天的正课架构图。"
+
+  - id: s07_arch_diagram
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "React + FastAPI 前后端分离 SSE 通信全链路"
+    subtitle: "从 Fetch ReadableStream 到 Nginx 代理与 FastAPI StreamingResponse"
+    diagram_id: fullstack_sse_arch
+    bullets:
+      - "React 端用 fetch + getReader() 携带 Bearer JWT 消费流"
+      - "开发期靠 Vite proxy 转发 /api；生产期靠 Nginx 消除 CORS"
+      - "Nginx 与响应头双保险关闭 proxy_buffering 保障毫秒级吐字"
+      - "FastAPI 异步生成器按事件类型精准流式推送前端"
+    speaker_notes: "对照图解细讲 Vite 开发代理与 Nginx 生产代理配置，下周开发 FinSight-FDE 前端时将原封不动用这套配置。"
+
+  - id: s08_sse_protocol
+    layout: code
+    stage_tag: "正课精讲"
+    title: "FastAPI 多事件 SSE 生成器实现（app.py）"
+    subtitle: "透出 step 进度、token 文字流、metrics 账单与故障降级分支"
+    code_lang: python
+    code: |
+      async def event_generator() -> AsyncGenerator[str, None]:
+          t0 = time.perf_counter()
+          yield _sse_event("step", {"trace_id": trace_id, "stage": "auth_context"})
+          if req.simulate_fault:
+              fallback = True
+              yield _sse_event("step", {"stage": "circuit_breaker", "message": "429熔断降级"})
+              chunks = ["[AIOps 降级响应] ", "已捕获上游限流，切换本地规则引擎。"]
+          else:
+              chunks = [answer[i:i+12] for i in range(0, len(answer), 12)]
+          for idx, chunk in enumerate(chunks):
+              if idx == 0: ttft_ms = (time.perf_counter() - t0) * 1000
+              yield _sse_event("token", {"delta": chunk, "index": idx})
+          STORE.record(trace_id, "/api/chat/stream", req.model, ttft_ms, total_ms, tok_count, cost_cny, fallback)
+          yield _sse_event("metrics", {"trace_id": trace_id, "ttft_ms": round(ttft_ms, 2), "fallback": fallback})
+          yield _sse_event("done", {"trace_id": trace_id, "status": "completed"})
+    code_notes:
+      - "async def 生成器非阻塞运行，高并发下不卡死 Uvicorn 工作线程"
+      - "支持 simulate_fault 开关在后端直接模拟限流降级全流程"
+      - "流结束前自动落账 TelemetryStore 并推送 metrics 事件"
+      - "StreamingResponse 强制设置 X-Accel-Buffering: no"
+    speaker_notes: "带着学员一行行看事件顺序：先推 step 让前端展示加载动画，再推 token 吐字，最后推 metrics 和 done。"
+
+  - id: s09_react_consume
+    layout: code
+    stage_tag: "正课精讲"
+    title: "React + TS 前端流式消费规范（ReadableStream 解析）"
+    subtitle: "解决 TCP 半包拆包与 JWT Bearer 鉴权问题的标准工业写法"
+    code_lang: typescript
+    code: |
+      const resp = await fetch("/api/chat/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ prompt })
+      });
+      const reader = resp.body!.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() || "";
+        // 解析 frames 中每帧 event: 与 data: 并更新 React 状态
+      }
+    code_notes:
+      - "用 buffer 缓存未收齐的半截数据包，pop() 留到下一轮拼接"
+      - "decoder.decode(value, { stream: true }) 防止中文 UTF-8 多字节被截断乱码"
+      - "支持标准 Authorization Header，完美适配企业 RBAC 登录体系"
+    speaker_notes: "特别提醒 stream: true 参数的作用——一个汉字占 3 字节，如果正好在 TCP 包边界切开不加 stream: true 就会出乱码！"
+
+  - id: s10_aiops_diagram
+    layout: diagram
+    stage_tag: "岗位实战"
+    title: "AIOps / LLMOps 可观测三支柱架构图"
+    subtitle: "打通 TraceID 透传、Prometheus 指标暴露与企业审计日志"
+    diagram_id: aiops_telemetry_pillars
+    bullets:
+      - "TraceID 中间件零侵入包裹所有 REST 与 SSE 接口"
+      - "Prometheus Counter & Gauge 标准文本可直接接入 Grafana"
+      - "实时追踪降级比例与累计 Token 成本，超限触发路由告警"
+      - "每次调用自动写入可查审计台，满足金融/政企内控合规"
+    speaker_notes: "结合图解讲解 AIOps 工程师的日常工作核心：不光看机器 CPU/内存，更要看模型 TTFT、降级率与 Token 烧钱速率。"
+
+  - id: s11_middleware_code
+    layout: code
+    stage_tag: "岗位实战"
+    title: "手写 FastAPI TraceID 中间件与 Prometheus 暴露（app.py）"
+    subtitle: "25 行代码构建工业级链路追踪与标准 /metrics 采集端点"
+    code_lang: python
+    code: |
+      @app.middleware("http")
+      async def trace_id_middleware(request: Request, call_next) -> Response:
+          trace_id = request.headers.get("X-Trace-ID") or f"tr-{uuid.uuid4().hex[:10]}"
+          request.state.trace_id = trace_id
+          t0 = time.perf_counter()
+          response = await call_next(request)
+          elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
+          response.headers["X-Trace-ID"] = trace_id
+          response.headers["X-Process-Time-Ms"] = str(elapsed_ms)
+          return response
+
+      @app.get("/metrics")
+      async def metrics() -> PlainTextResponse:
+          return PlainTextResponse(STORE.to_prometheus_text(), media_type="text/plain; version=0.0.4")
+    code_notes:
+      - "尊重客户端传入的 X-Trace-ID 便于前后端跨服务日志串联"
+      - "统一在响应头回传 X-Trace-ID 与耗时，前端报错弹窗即可附带追踪号"
+      - "/metrics 严格遵循 Prometheus 文本协议版本 0.0.4"
+    speaker_notes: "给学员演示一个实用小技巧：企业系统报错提示框里永远显示一行小字“联系运维时请提供 TraceID: tr-xxxx”，排障效率翻十倍！"
+
+  - id: s12_docker_compose
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "企业前后端容器编排规范（Docker Compose）"
+    subtitle: "FDE 去客户现场如何做到一条命令拉起整套全栈系统？"
+    left_title: "后端容器关键规范"
+    left_bullets:
+      - "基于 python:3.12-slim 轻量化构建镜像"
+      - "配置独立非 root 用户运行提升容器安全基线"
+      - "内置 /health 健康检查供编排器判定就绪"
+      - "数据库与知识库通过 Volume 持久化挂载"
+    right_title: "前端 Nginx 容器关键规范"
+    right_bullets:
+      - "多阶段构建：Node 容器打包 dist → Nginx 仅拷贝静态产物"
+      - "Nginx 配置 proxy_pass http://backend:8000"
+      - "务必关闭 proxy_buffering off 保障 SSE 流式"
+      - "镜像体积从 1.2GB 压瘦到不到 45MB"
+    speaker_notes: "预告 Phase 4 的 FinSight-FDE 就会包含完全符合这一规范的 Dockerfile 与 docker-compose.yml。"
+
+  - id: s13_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 04 FDE 与 AIOps 协同交付专栏"
+    subtitle: "前后端全栈底座上线时，谁来兜底可用性与成本？"
+    role_deliverables:
+      - role: "FDE（全栈部署）"
+        artifact: "FastAPI + React SSE 底座"
+        detail: "保证前后端接口强类型契约、SSE 多事件实时渲染及 Docker 一键编排。"
+      - role: "AIOps / LLMOps"
+        artifact: "Tracing + Prometheus Runbook"
+        detail: "落地 TraceID 中间件、监控 /metrics 指标与限流降级告警阈值。"
+      - role: "AI 产品经理 (AI PM)"
+        artifact: "流式多阶段体验规范"
+        detail: "设计前端思考进度条与报错附带 TraceID 的人性化故障提示。"
+    highlight_box: "生产上线金律：没有 /health、/metrics 和熔断降级的 AI 接口，绝对不允许合入主干分支！"
+    speaker_notes: "把“生产上线三件套（health/metrics/fallback）”深植学员脑海。"
+
+  - id: s14_client_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "多事件 SSE 消费客户端与故障验证（demo_client.py）"
+    subtitle: "不启动外部浏览器进程即可在 TestClient 中高速全链路验证 SSE"
+    code_lang: python
+    code: |
+      def parse_multi_event_sse(raw_text: str) -> list[tuple[str, dict[str, object]]]:
+          events = []
+          cur_event = "message"
+          for line in raw_text.splitlines():
+              line = line.strip()
+              if not line: continue
+              if line.startswith("event:"): cur_event = line[6:].strip()
+              elif line.startswith("data:"):
+                  events.append((cur_event, json.loads(line[5:].strip())))
+          return events
+    code_notes:
+      - "精准配对 event: 名称与后续 data: JSON 载荷"
+      - "同时验证正常 SSE 推流与 simulate_fault=True 降级链路"
+      - "紧接拉取 /metrics 验证 counter 与 gauge 指标真实自增"
+    speaker_notes: "讲解使用 FastAPI TestClient 的好处：测试运行只需要 0.1 秒，非常适合挂进 CI 流水线。"
+
+  - id: s15_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "跑通 SSE 与指标 → 拆解中间件 → 注入限流故障 → 核对计数 → 变式挑战"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "进入 code/mini_ai_gateway 运行 python3 demo_client.py"
+        verify: "清晰打印正常 SSE 拼接、故障降级 Metrics 及 Prometheus 文本"
+      - step: "Step 2"
+        action: "拆解 trace_id_middleware 与 StreamingResponse 响应头"
+        verify: "理解 X-Trace-ID 透传与 X-Accel-Buffering: no 的作用"
+      - step: "Step 3"
+        action: "通过 simulate_fault=True 制造上游 429 限流事故"
+        verify: "亲眼观察 fallback 计数由 0 跳变为 1 且前端仍收到安全提示"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day04.py -v"
+        verify: "2 个接口与指标全量用例 PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：在 /api/ops/summary 增加按模型名称分组统计调用次数"
+        verify: "补一条 pytest 断言验证不同模型计数准确"
+    speaker_notes: "带练时要求学员特别核对 /metrics 里 fde_gateway_requests_total 2 与 fallbacks_total 1 的精确匹配。"
+
+  - id: s16_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 04 FastAPI 接口自动化测试（test_day04.py）"
+    subtitle: "端到端锁死响应头 TraceID、多事件流顺序与 Prometheus 计数"
+    code_lang: python
+    code: |
+      events = parse_multi_event_sse(resp.text)
+      types = [e for e, _ in events]
+      assert "step" in types and "token" in types and "metrics" in types
+      assert types[-1] == "done"
+
+      prom_text = client.get("/metrics").text
+      assert "fde_gateway_requests_total 2" in prom_text
+      assert "fde_gateway_fallbacks_total 1" in prom_text
+    code_notes:
+      - "验证自定义 X-Trace-ID 正确回显与耗时响应头存在"
+      - "断言 SSE 事件严格包含进度、正文、指标并以 done 收尾"
+      - "断言故障注入后 Prometheus 降级计数器精确递增"
+    speaker_notes: "提示学员在执行多条用例前重置内存 STORE 的测试隔离原则。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关检查"
+    subtitle: "真机执行录屏详见 exports/day04_lab_demo.gif"
+    left_title: "必跑终端验证指令"
+    left_bullets:
+      - "$ python3 demo_client.py（SSE + 降级 + /metrics）"
+      - "$ python3 -m pytest test_day04.py -v（2 passed）"
+      - "选做扩展：uvicorn app:app --reload 浏览器访问 /docs"
+      - "在 day04_interactive.html 互动操作 Trace 瀑布图"
+    right_title: "Day 04 毕业验收标准"
+    right_bullets:
+      - "能说清 REST / WebSocket / SSE 选型边界"
+      - "能指出 EventSource 鉴权局限与 Nginx 缓冲陷阱"
+      - "能独立编写 FastAPI 多事件 SSE 与 Tracing 中间件"
+      - "能看懂并暴露标准 Prometheus /metrics 指标"
+    speaker_notes: "鼓励有余力的学员用 uvicorn 启动本地服务打开 Swagger /docs 亲自体验接口。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 04 总结与 Stage 1 收官综合冲刺预告"
+    subtitle: "四天技术底座已全部集齐，明日 Day 05 迎接 FDE 72 小时客户现场 PoC 极限沙盘！"
+    bullets:
+      - "前后端通信：多事件 SSE + Fetch ReadableStream + 无缓冲反代成为企业标准"
+      - "AIOps 基石：TraceID 穿透全链路，Prometheus 实时监控请求、延迟、降级与 Token 费用"
+      - "工程化闭环：所有关键路径均有自动故障降级与 TestClient 测试护航"
+      - "课后作业：梳理 Day 01~04 四个模块接口，准备明日组合成完整企业 PoC 平台"
+    highlight_box: "Day 05 预告：阶段一综合大考！72小时客户现场极限交付实战——如何应对脏数据、断网内网与高管拷问？"
+    speaker_notes: "收尾预热明天第一阶段结业实战，把全部 5 大岗位串成一次完整演练！"
