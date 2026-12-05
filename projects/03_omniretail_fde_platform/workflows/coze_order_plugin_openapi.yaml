@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: OmniRetail Coze Custom Order & Aftersale Plugin
+  version: 1.0.0
+  description: 提供给扣子（Coze）工作流调用的企业实时订单查验与售后定责插件接口
+servers:
+  - url: https://api.omniretail.internal/api/v1/retail
+paths:
+  /aftersale/evaluate:
+    post:
+      operationId: evaluateAftersaleClaim
+      summary: 基于真实订单与售后红线执行确定性裁决
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, claim_text]
+              properties:
+                order_id:
+                  type: string
+                  description: 电商订单号，如 ORD-20261001
+                claim_text:
+                  type: string
+                  description: 买家退换货或索赔原始描述文本
+      responses:
+        "200":
+          description: 确定性四态裁决结果（含 HITL 与政策条款编号）

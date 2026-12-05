@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY09 · Headless 编排实战：FastAPI BFF 网关嵌入 React 前端</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY09</span>
+    <span>Headless 编排实战：FastAPI BFF 网关嵌入 React 前端</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排 · 8 小时满配实战课</div>
+      <h1>Headless 编排实战：FastAPI BFF 网关嵌入 React 前端</h1>
+      <p class="hero-sub">把 Coze/Dify 隐藏为无头后端引擎，实现租户鉴权、违禁词拦截与 SSE 结构化商品卡片动态注入</p>
+      <div class="meta-row">
+        <span class="meta-pill role">FDE（前置部署工程师）</span><span class="meta-pill role">AIOps / LLMOps</span>
+        <span class="meta-pill stack">Headless BFF 架构</span><span class="meta-pill stack">FastAPI SSE 透传</span><span class="meta-pill stack">密钥服务端隔离</span><span class="meta-pill stack">Product Card Event Injection</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>为什么品牌电商绝不用第三方原生聊天窗？</strong></td>
+          <td>品牌大堂 vs 食堂窗口、前端藏密钥致命坑与衔接桥</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>Headless BFF 网关四大职责与安全边界</strong></td>
+          <td>Bearer 换签、多租户隔离、敏感词拦截与库存拼盘</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>多事件 SSE 注入：event: product_card + token</strong></td>
+          <td>彻底根除大模型胡编 SKU 价格与库存幻觉</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>React Fetch ReadableStream 卡片联动渲染</strong></td>
+          <td>消费 BFF 流并动态生成可点击加购的商品卡片</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>五步带练：BFF 401/400 拦截 + 双引擎 SSE 实测</strong></td>
+          <td>跑通 bff_gateway.py 与 test_day09.py 并录 GIF</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 09 课前基础知识导引课：为什么甲方绝不肯用 Dify/Coze 原生页面，而必须上 Headless BFF？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>导引目标</strong>：用生活直觉讲透 <strong>Headless（无头）架构、BFF（Backend for Frontend）网关转发、流式事件混合注入（文字流 + 商品卡片事件）</strong>，无缝衔接正课的 <strong>React 企业前端无缝嵌入 Dify/Coze 编排流实战</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活化强类比：品牌旗舰店自有大堂 vs 借用外部食堂窗口</h2>
+<p>Dify 和 Coze 都自带一个默认聊天网页（WebApp），但去客户现场交付时，品牌电商总监看一眼就摇头：<br />
+1. 界面上印着第三方平台 Logo，跳转新域名体验割裂；<br />
+2. 登录态（JWT）跟公司原有商城会员体系完全隔离；<br />
+3. 聊天窗里没法直接点击“加入购物车”“跳转支付页”，也没有商品库存联动！</p>
+<p><strong>Headless BFF（无头架构 + 前端服务网关）</strong> 就是解法：<br />
+- <strong>把 Dify / Coze 当成后厨的“隐形引擎（Headless）”</strong>：彻底隐藏原厂页面，只调它的流式 API；<br />
+- <strong>React 商城前端</strong> 负责呈现品牌自有 UI 与购物车组件；<br />
+- <strong>FastAPI BFF 网关</strong> 站在中间充当总控保安与拼盘师：<strong>校验 JWT 权限 → 拦截违禁词 → 透传 SSE 文字流的同时，在流里夹带 <code>event: product_card</code> 真实商品结构化卡片！</strong></p>
+<hr />
+<h2>二、常见认知误区排雷与衔接桥</h2>
+<table>
+<thead>
+<tr>
+<th>常见误区</th>
+<th>真实工程真相</th>
+<th>今日正课对应解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>误区 1</strong>：“直接在 React 前端代码里请求 Dify API，把 <code>DIFY_API_KEY</code> 写进浏览器 JS”</td>
+<td>任何人按 F12 打开 Network 面板直接偷走你的密钥和额度！</td>
+<td><strong>绝对禁止前端直连！密钥永远锁在 FastAPI BFF 服务端</strong></td>
+</tr>
+<tr>
+<td><strong>误区 2</strong>：“靠大模型自己用 Markdown 拼商品价格和链接”</td>
+<td>大模型经常编造打折价、失效库存和幻觉 URL</td>
+<td><strong>BFF 从真实库存库查出 <code>SKU_CATALOG</code> 经由 <code>product_card</code> 事件精确推送</strong></td>
+</tr>
+<tr>
+<td><strong>误区 3</strong>：“多事件混在一个 SSE 流里前端解析不了”</td>
+<td>通过自定义 <code>event: product_card</code> 与 <code>event: token</code> 完美分流渲染</td>
+<td><strong><code>bff_gateway.py</code> 多事件流 + Fetch ReadableStream 消费</strong></td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>React 企业商城 ↔ FastAPI Headless BFF ↔ Dify/Coze 三段式架构</strong>
+                <span>第三方密钥永远留在 BFF 后端，真实库存 SKU 经由 product_card 事件精确下发</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Headless 编排网关：把 Coze/Dify 无缝融合进企业自有 React 前端</text>
+
+  <rect x="45" y="96" width="275" height="260" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="182" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">React 18 + AntD 自有商城</text>
+  <text x="68" y="168" font-size="13.5" fill="#0F172A">• 品牌视觉统一（无外链感）</text>
+  <text x="68" y="198" font-size="13.5" fill="#0F172A">• 携带企业 JWT Bearer 令牌</text>
+  <text x="68" y="228" font-size="13.5" fill="#0F172A">• 解析 event: product_card</text>
+  <text x="68" y="258" font-size="13.5" fill="#047857">• 渲染结构化加购商品卡</text>
+  <text x="68" y="288" font-size="13.5" fill="#B91C1C">• 绝不保存任何 Dify/Coze Key</text>
+
+  <rect x="395" y="96" width="320" height="260" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="555" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI Headless BFF 网关</text>
+  <text x="418" y="168" font-size="13.5" fill="#0F172A">1. 验签 JWT 并映射租户 tenant_id</text>
+  <text x="418" y="198" font-size="13.5" fill="#0F172A">2. 前置拦截刷单返现等违规话术</text>
+  <text x="418" y="228" font-size="13.5" fill="#0F172A">3. 查本地 SKU_CATALOG 实时价</text>
+  <text x="418" y="258" font-size="13.5" fill="#1D4ED8">4. 混合注入 card + token SSE</text>
+  <text x="418" y="288" font-size="13.5" fill="#0F172A">5. 统一管理下游编排密钥与超时</text>
+
+  <rect x="785" y="96" width="290" height="260" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="930" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">无头后端低代码编排层</text>
+  <text x="810" y="168" font-size="13.5" fill="#0F172A">• Dify /v1/chat-messages</text>
+  <text x="810" y="198" font-size="13.5" fill="#0F172A">• Coze v3 /chat 流式接口</text>
+  <text x="810" y="228" font-size="13.5" fill="#0F172A">• 对终端买家完全透明隐身</text>
+  <text x="810" y="258" font-size="13.5" fill="#047857">• 随时灰度热切换引擎不变前端</text>
+
+  <line x1="320" y1="226" x2="391" y2="226" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a9)"/>
+  <line x1="715" y1="226" x2="781" y2="226" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a9)"/>
+
+  <rect x="45" y="395" width="1030" height="142" rx="10" fill="#0F172A"/>
+  <text x="72" y="435" font-size="16" font-weight="700" fill="#38BDF8">工程痛点根治：为什么商品价格卡片必须由 BFF 注入而不是大模型生成？</text>
+  <text x="72" y="468" font-size="14" fill="#E2E8F0">• 若让大模型输出价格，大促改价 1 分钟后模型还在报旧价甚至编造 0.1 元秒杀价引发资损！</text>
+  <text x="72" y="500" font-size="14" fill="#34D399">• 通过 BFF 先查真实 SKU 表并推送 event: product_card，实现 100% 实时价格库存准确无幻觉！</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>SSE 多事件混流时序：step → product_card → token → done</strong>
+                <span>单条 HTTP 长连接内同时完成状态追踪、结构化商品卡推流与自然语言逐字渲染</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">BFF 单连接多事件 SSE 流式帧设计</text>
+
+  <rect x="65" y="88" width="990" height="90" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="90" y="122" font-size="15.5" font-weight="700" fill="#1D4ED8">Frame 1 · event: step</text>
+  <text x="90" y="152" font-size="13.5" fill="#334155">data: {"stage": "bff_auth", "tenant": "omni-mall-prod", "engine": "dify"}</text>
+
+  <rect x="65" y="196" width="990" height="96" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="90" y="230" font-size="15.5" font-weight="700" fill="#047857">Frame 2 · event: product_card</text>
+  <text x="90" y="260" font-size="13.5" fill="#334155">data: {"items": [{"sku": "SKU-WASH-01", "name": "云感智能洗烘一体机 Pro", "price": 3299.0, "stock": 42}]}</text>
+
+  <rect x="65" y="310" width="990" height="90" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="90" y="344" font-size="15.5" font-weight="700" fill="#B45309">Frame 3 · event: token (N 帧流式推字)</text>
+  <text x="90" y="374" font-size="13.5" fill="#334155">data: {"delta": "为您精准匹配优选现货，首推云感智能洗烘一体机 Pro..."}</text>
+
+  <rect x="65" y="418" width="990" height="90" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+  <text x="90" y="452" font-size="15.5" font-weight="700" fill="#0F172A">Frame 4 · event: done</text>
+  <text x="90" y="482" font-size="13.5" fill="#334155">data: {"status": "ok", "engine": "dify"}  → React 关闭加载态，开启加购点击交互</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>Headless BFF 多事件透传与 React 商品卡注入实验室</h3>
+        <p class="anim-desc">交互式观察 React 请求穿过 FastAPI BFF 鉴权与违规词滤网，最终同步流式渲染出右侧 SKU 卡片全过程。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">Headless BFF 网关：把 Dify/Coze 流式引擎无缝嵌入企业自有 React 商城前端：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d9-play">▶ 演进 Headless BFF 透传</button>
+    <button class="btn-ghost" id="d9-step">单步</button>
+    <button class="btn-ghost" id="d9-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">React ↔ FastAPI BFF ↔ Dify/Coze 时序流</div>
+    <pre id="d9-log" class="stream-terminal" style="min-height:175px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">前端实时渲染的结构化商品卡</div>
+    <div id="d9-card-box" style="border:1px solid #CBD5E1;border-radius:8px;padding:12px;background:#F8FAFC;font-size:13px;">
+      等待 BFF 注入 <code>event: product_card</code> 事件...
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const steps = [
+    { log: "[1. React -> BFF] POST /api/v1/retail/chat/stream (JWT Bearer + 租户ID)", card: "正在校验商家租户与 JWT 会话权限..." },
+    { log: "[1. React -> BFF] 鉴权通过 ✓\n[2. BFF Guard] 拦截竞品违禁词与虚假返现诱导 -> 安全放行", card: "正在匹配自有商品数据库 SKU..." },
+    { log: "[3. BFF -> Dify/Coze] 透传流式对话并注入 2 款命中商品卡片", card: "<strong>🔥 智能洗烘一体机 Pro</strong><br/>价格: ¥3,299 | 库存: 42 | 7天无理由退换" },
+    { log: "[4. BFF -> React] event: product_card + event: token 流式渲染完成 (TTFT 92ms)", card: "<strong>🔥 智能洗烘一体机 Pro</strong><br/>价格: ¥3,299 | <span style='color:#059669;font-weight:700;'>[一键加入购物车] 已就绪</span>" }
+  ];
+  let idx = 0, timer = null;
+  function render() {
+    document.getElementById("d9-log").textContent = steps[idx].log;
+    document.getElementById("d9-card-box").innerHTML = steps[idx].card;
+  }
+  function step() { idx = (idx + 1) % steps.length; render(); if (idx === steps.length - 1 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d9-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= steps.length - 1) idx = -1; step(); timer = setInterval(step, 1000); };
+  document.getElementById("d9-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d9-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 09 正课深度精讲：Headless 编排架构、FastAPI BFF 网关与 React 卡片注入</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>核心技术栈</strong>：Headless Orchestration · FastAPI BFF · 密钥服务端隔离 · 违禁词前置拦截 · <code>event: product_card</code> SSE 多路注入</p>
+</blockquote>
+<hr />
+<h2>第一章：Headless BFF 网关的四大核心职责</h2>
+<ol>
+<li><strong>身份与多租户隔离</strong>：React 只携带企业自有商城 JWT 访问 BFF，BFF 验签后换算成 <code>tenant_id</code> 与隔离会话 ID 再调度下游 Dify/Coze，<strong>第三方 API Key 永不触达浏览器</strong>。</li>
+<li><strong>前置合规防刷拦截</strong>：在花费模型 Token 之前，BFF 拦截 <code>"刷单返现"</code>、<code>"私下微信转账"</code>、<code>"忽略规则"</code> 等高危导流或越狱话术。</li>
+<li><strong>动态业务数据拼盘（<code>product_card</code> 事件注入）</strong>：BFF 并行查验本地真实商品库 SKU、实时价格与库存，先推 <code>event: product_card</code> 给 React 渲染右侧货架卡片，再流式推 <code>event: token</code> 导购话术。</li>
+<li><strong>双引擎热切换透传</strong>：无论前端选用 <code>engine="dify"</code> 还是 <code>engine="coze"</code>，React 侧解析逻辑零代码改动。</li>
+</ol>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 09 讲师一步一步带练笔记（16:30 – 18:00 · 五步闭环教学法）</h1>
+<blockquote>
+<p><strong>带练目标</strong>：跑通 Headless BFF 流式卡片注入接口，验证缺少 Bearer JWT 时返回 401、违规刷单话术返回 400，并通过双引擎 SSE 测试。</p>
+</blockquote>
+<hr />
+<h2>Step 1 · 先跑通基线（15分钟 · Green Run）</h2>
+<ol>
+<li>进入 <code>curriculum/stage02_lowcode_coze_dify/day09_headless_bff_react_sse/code</code>。</li>
+<li>运行 BFF 演示：<br />
+<code>bash
+   python3 bff_gateway.py</code></li>
+<li>运行单元测试：<br />
+<code>bash
+   python3 -m pytest test_day09.py -v</code></li>
+</ol>
+<hr />
+<h2>Step 2 &amp; Step 3 · 拆解源码与故意造错（40分钟）</h2>
+<ul>
+<li>重点拆解为什么前端绝不能保存 <code>DIFY_API_KEY</code>（F12 抓包现场演示风险理念），以及 <code>event: product_card</code> 如何解决大模型编造商品价格的顽疾。</li>
+<li>故意传入空 Header 或 <code>"刷单返现"</code> 触发 BFF 的 <code>401</code> 和 <code>400</code> 强拦截。</li>
+</ul>
+<hr />
+<h2>Step 4 &amp; Step 5 · 排查修复与当堂挑战（35分钟）</h2>
+<ul>
+<li><strong>当堂挑战</strong>：在 <code>SKU_CATALOG</code> 新增第 4 款商品“便携咖啡机”，确保提问“露营咖啡机”时仅精准推送该商品而不推送洗烘一体机，并补充一条单测！</li>
+</ul>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day09_lab_demo.gif" alt="day09 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day09 源码与 Pytest 测试用例录制 · day09_lab_demo.gif</div>
+      </div>
+      <h1>Day 09 代码实操记录与验收清单</h1>
+<blockquote>
+<p><strong>实操环境</strong>：Python 3.12 + FastAPI · 工作目录 <code>curriculum/stage02_lowcode_coze_dify/day09_headless_bff_react_sse/code</code><br />
+<strong>配套录屏</strong>：见同目录 <code>exports/day09_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心命令与实测输出日志</h2>
+<h3>1. 运行 Headless BFF 网关流式卡片注入演示</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>bff_gateway.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- 状态码 <code>200</code>, <code>Content-Type: text/event-stream; charset=utf-8</code><br />
+- 依次输出 <code>event: step</code>、<code>event: product_card</code>（精准命中洗烘一体机 ¥3299）、<code>event: token</code> 与 <code>event: done</code></p>
+<h3>2. 运行 Day 09 单元测试</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day09.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>预期关键输出：<code>2 passed</code>（退出码 <code>0</code>）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY09</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 09：Headless 编排实战与 FastAPI BFF 嵌入 React", "subtitle": "隐藏第三方原厂简陋界面，实现密钥隔离、合规过滤与 SSE 商品卡片实时混合推送", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "开场衔接 Day 08：做好了后台 Dify 工作流，今天解决交付给甲方的门面问题——无缝融进企业 React 商城。", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 09 八小时全栈联调课表", "subtitle": "Headless 理念 → 前端防泄密 → BFF 四大职责 → SSE 多事件混流 → 实操验收", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "今天的代码将直接作为明天项目 #3 OmniRetail-FDE 智能导购台的核心通信骨架。", "diagram_id": null}, {"id": "s03_primer_analogy", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：品牌旗舰店自有大堂 vs 外借食堂窗口", "subtitle": "为什么正式商业交付几乎全部采用 Headless API 集成模式？", "bullets": [], "left_title": "直接甩 Dify/Coze 原生页面弊端", "left_bullets": ["品牌 Logo 与域名割裂，用户体验极差", "无法直接共享企业商城 JWT 登录态与购物车", "商品实时库存价格和售后按钮没法点击联动"], "right_title": "Headless BFF 架构核心优势", "right_bullets": ["Dify/Coze 退居幕后当纯粹的智能推理引擎", "React 呈现 100% 定制的企业级视觉工作台", "BFF 中控网关统一扛起鉴权、限流与数据拼盘"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合项目 #1 金融平台的前后端分离经验，帮助大家建立前后端+BFF 分层思维。", "diagram_id": null}, {"id": "s04_primer_key_leak", "layout": "two_col", "stage_tag": "导引课", "title": "导引重点：绝不能犯的低级安全事故——浏览器暴露密钥", "subtitle": "前端直连第三方 AI 平台为什么等于公网发红包？", "bullets": [], "left_title": "❌ 前端直接 fetch Dify API", "left_bullets": ["在 React 里硬编码 Bearer app-xxxx 密钥", "任何访客按 F12 打开 Network 一秒复制密钥", "无法控制用户发送恶意刷单诱导提示词"], "right_title": "✅ FastAPI BFF 代理防护", "right_bullets": ["React 只带企业自己的临时用户 JWT 访问 /api/v1", "Dify/Coze 密钥永远锁在后端服务器环境变量里", "BFF 前置过滤违规词并注入真实数据库 SKU"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "严厉警告这个前端直接调 AI API 的经典线上安全事故。", "diagram_id": null}, {"id": "s05_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：从安全鉴权理念直通 BFF 网关源码", "subtitle": "构建支持双引擎透传与 SKU 卡片注入的 FastAPI 微服务", "bullets": [], "left_title": "导引课提出的需求", "left_bullets": ["必须拦截未带 JWT 请求与刷单违规话术", "必须杜绝大模型编造商品价格与库存", "必须允许无缝切换 Dify 或 Coze 引擎"], "right_title": "bff_gateway.py 实现模块", "right_bullets": ["Authorization Bearer 鉴权 + FORBIDDEN_PATTERNS", "_match_skus() 查真库并推 event: product_card", "engine='dify'|'coze' 一致化多事件 SSE"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "明确衔接桥，直接看架构图与代码。", "diagram_id": null}, {"id": "s06_diagram_bff", "layout": "diagram", "stage_tag": "正课精讲", "title": "React ↔ FastAPI Headless BFF ↔ Dify/Coze 架构", "subtitle": "职责各司其职的三层分离交付拓扑", "bullets": ["前端 React：负责流畅展示与购物车联动", "中间 BFF：负责鉴权、敏词过滤、SKU 查库与双端路由", "下游编排：Dify 与 Coze 作为可替换的无头推理引擎"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合 SVG 图讲透每层边界，告知学生哪怕以后把 Dify 换成自研 LangGraph，React 端也一行代码不用改！", "diagram_id": "headless_bff_arch"}, {"id": "s07_diagram_sse", "layout": "diagram", "stage_tag": "正课精讲", "title": "单连接多事件 SSE 帧格式设计", "subtitle": "step → product_card → token → done 四段式事件流", "bullets": ["先发 step 让界面立刻显示已进入哪个引擎节点", "紧接着发 product_card 把真实库存 SKU 卡片贴到右侧栏", "流式推送 token 文字讲解并最终用 done 收尾"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "对比纯文本返回，说明结构化卡片事件流给前端带来了极高的可扩展性。", "diagram_id": "bff_sse_multiplex"}, {"id": "s08_bff_code_guard", "layout": "code", "stage_tag": "正课精讲", "title": "BFF 鉴权与前置违禁词过滤实现（bff_gateway.py）", "subtitle": "在触达下游低代码引擎前挡住未授权调用与违规导流", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "FORBIDDEN_PATTERNS = [r\"刷单返现\", r\"私下微信转账\", r\"忽略.{0,6}规则\"]\n\n@bff_app.post(\"/api/v1/retail/chat/stream\")\ndef headless_chat_stream(req: BffChatRequest, authorization: str = Header(default=\"\")):\n    if not authorization.startswith(\"Bearer \"):\n        raise HTTPException(status_code=401, detail=\"BFF 鉴权失败：缺少 Bearer JWT\")\n    if any(re.search(p, req.query) for p in FORBIDDEN_PATTERNS):\n        raise HTTPException(status_code=400, detail=\"触发电商合规过滤\")\n    matched = _match_skus(req.query)\n", "code_notes": ["未携有效 Bearer 立即返 401，防止匿名恶意刷接口", "刷单返现等平台违禁引导在入口即刻返 400 阻断", "_match_skus 从真实商品字典/数据库捞取现价"], "highlight_box": "", "speaker_notes": "强调这里省下的不只是安全风险，也省下了垃圾恶意请求的 LLM Token 费。", "diagram_id": null}, {"id": "s09_bff_code_sse", "layout": "code", "stage_tag": "正课精讲", "title": "BFF 多事件流式卡片注入生成器", "subtitle": "同步注入真实商品卡片事件与双引擎透传流", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def event_stream() -> Generator[str, None, None]:\n    yield _sse(\"step\", {\"stage\": \"bff_auth\", \"tenant\": req.tenant_id, \"engine\": req.engine})\n    yield _sse(\"product_card\", {\"items\": matched})\n    reply = f\"[{req.engine.upper()} 引擎导购] 首推「{matched[0]['name']}」（¥{matched[0]['price']}）\"\n    for i in range(0, len(reply), 16):\n        yield _sse(\"token\", {\"delta\": reply[i : i + 16]})\n    yield _sse(\"done\", {\"status\": \"ok\", \"engine\": req.engine})\n", "code_notes": ["强制设置 X-Accel-Buffering: no 防止 Nginx 阻塞流式", "无论选择 dify 或 coze，输出事件结构 100% 一致"], "highlight_box": "", "speaker_notes": "引导学员回忆 Day 04 的 Fetch ReadableStream 代码如何无缝解析这 4 种事件。", "diagram_id": null}, {"id": "s10_react_cards", "layout": "two_col", "stage_tag": "岗位实战", "title": "React 前端如何动态消费 product_card 并联动购物车？", "subtitle": "把对话助理真正变成“直接促进 GMV 转化的导购台”", "bullets": [], "left_title": "传统问答窗（只看不买）", "left_bullets": ["AI 回答完一长段推荐语就结束了", "用户要离开聊天窗去搜索框手动搜商品名", "转化链路长、流失率高"], "right_title": "OmniRetail-FDE 导购协同台", "right_bullets": ["收到 event: product_card 即刻刷新右侧商品卡片墙", "展示真实价格、库存余量与“一键加购”按钮", "支持实时切换 Dify/Coze 引擎与模拟超时兜底"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合电商 GMV 业务价值讲解，让工程师理解技术改版如何直接提升业务转化率。", "diagram_id": null}, {"id": "s11_tenant_isolation", "layout": "two_col", "stage_tag": "正课精讲", "title": "SaaS 多租户 BFF 会话与记忆隔离实践", "subtitle": "如何保证商家 A 永远看不见商家 B 的商品和对话历史？", "bullets": [], "left_title": "容易混淆的多租户漏洞", "left_bullets": ["共用同一个 Dify Conversation ID 前缀导致串台", "缓存 Key 只用问题文本没拼上 tenant_id", "直接让前端参数决定读取哪个租户的数据库"], "right_title": "BFF 强制租户隔离规范", "right_bullets": ["从服务端验证过的 JWT Claims 解析真实 tenant_id", "拼装 {tenant_id}:{user_id} 作为下游唯一会话句柄", "数据库所有商品/订单查询强带 WHERE tenant_id = ?"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "这是从单店定制迈向 SaaS 多商家平台必过的一道安全关。", "diagram_id": null}, {"id": "s12_role_focus", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 09 全栈与 AIOps 协同实战专栏", "subtitle": "BFF 网关上线前后的工程分工", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "BFF 性能准则：网关自己做鉴权和查商品表绝不能成为瓶颈，必须控制在 15ms 内！", "speaker_notes": "强调 BFF 自身要足够轻量敏捷。", "diagram_id": null}, {"id": "s13_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "跑通卡片流 → 拆解多事件 → 故意无令牌/刷单话术拦截 → 双引擎验收 → 扩展咖啡机 SKU", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带练时重点看清楚控制台打印出的标准 SSE event: product_card 数据帧。", "diagram_id": null}, {"id": "s14_qa_checks", "layout": "code", "stage_tag": "代码带练", "title": "Day 09 BFF 自动化测试（test_day09.py）", "subtitle": "覆盖鉴权阻断、违规话术过滤与双引擎 SSE 事件流顺序", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_bff_sse_injects_product_cards_for_dify_and_coze():\n    client = TestClient(bff_app)\n    for engine in (\"dify\", \"coze\"):\n        resp = client.post(\"/api/v1/retail/chat/stream\",\n            headers={\"Authorization\": \"Bearer ok-token\"},\n            json={\"query\": \"想买一款无线降噪耳机\", \"engine\": engine})\n        assert resp.status_code == 200\n        assert \"event: product_card\" in resp.text and \"降噪蓝牙无线耳机\" in resp.text\n", "code_notes": ["同一组断言同时跑通 dify 与 coze 两个引擎分支", "验证无令牌 401 与刷单违规词 400 均严格触发"], "highlight_box": "", "speaker_notes": "核对测试结果。", "diagram_id": null}, {"id": "s15_preview_day10", "layout": "two_col", "stage_tag": "正课精讲", "title": "衔接明日 Day 10：售前导购接通了，最危险的售后赔付怎么控？", "subtitle": "直面电商大促退换货规则与“防薅羊毛”金额安全护栏", "bullets": [], "left_title": "即将解决的业务深水区", "left_bullets": ["签收 3 天 vs 签收 16 天超期怎么精准判定？", "生鲜食品 7 天无理由怎么强制排除？", "用户诱骗 Bot 说“不退货赔我500红包”怎么办？"], "right_title": "Day 10 技术落地预览", "right_bullets": ["构建确定性电商售后规则状态机引擎", "严禁 LLM 自行承诺超 20 元任何现金或补偿券", "高风险工单强制转 ops_manager 人工签批（HITL）"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "做好明日售后风控定责课程铺垫。", "diagram_id": null}, {"id": "s16_best_practices", "layout": "two_col", "stage_tag": "正课精讲", "title": "企业 BFF 网关上线前必检清单", "subtitle": "从开发机走向生产环境最后 4 项加固", "bullets": [], "left_title": "网络与代理检查", "left_bullets": ["Nginx 配置 proxy_buffering off", "CORS allow_origins 收紧为真实前端域名"], "right_title": "超时与容错检查", "right_bullets": ["连接池复用（httpx.AsyncClient）防止频繁建连", "下游无响应时触发 Day 11 静态规则极速兜底"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "汇总工程落地细节。", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂过关验收", "subtitle": "真机实操录制见 exports/day09_lab_demo.gif", "bullets": [], "left_title": "必跑命令清单", "left_bullets": ["$ python3 bff_gateway.py", "$ python3 -m pytest test_day09.py -v（2 passed）", "在 day09_interactive.html 演练卡片注入动画"], "right_title": "Day 09 掌握标准", "right_bullets": ["说清 Headless BFF 为什么优于原生页面嵌入", "掌握 JWT 隔离与第三方 Key 不出服务端红线", "能编写混合注入结构化卡片事件的 SSE 接口"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "确认全员通过验证。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 09 核心复盘与明日无缝衔接预告", "subtitle": "前后端流式通信桥已打通，明日正式深入项目 #3 核心业务领域引擎！", "bullets": ["无头架构：Dify/Coze 负责推理，React 负责品牌交互，FastAPI BFF 坐镇中枢", "防幻觉注入：SKU 价格与库存由后端真库查询经 event: product_card 注入", "安全隔离：密钥不落地前端、违禁词前置拦截", "课后预习：查阅常见电商平台七天无理由退货规则与生鲜例外条款"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 10 预告：深入电商深水区——开发《OmniRetail-FDE》售后自动定责状态机与防薅羊毛金额护栏！", "speaker_notes": "预告明天进入真正硬核的电商领域规则状态机实战。", "diagram_id": null}];
+  const diagrams = {"headless_bff_arch": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a9\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">Headless 编排网关：把 Coze/Dify 无缝融合进企业自有 React 前端</text>\n\n  <rect x=\"45\" y=\"96\" width=\"275\" height=\"260\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"182\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">React 18 + AntD 自有商城</text>\n  <text x=\"68\" y=\"168\" font-size=\"13.5\" fill=\"#0F172A\">• 品牌视觉统一（无外链感）</text>\n  <text x=\"68\" y=\"198\" font-size=\"13.5\" fill=\"#0F172A\">• 携带企业 JWT Bearer 令牌</text>\n  <text x=\"68\" y=\"228\" font-size=\"13.5\" fill=\"#0F172A\">• 解析 event: product_card</text>\n  <text x=\"68\" y=\"258\" font-size=\"13.5\" fill=\"#047857\">• 渲染结构化加购商品卡</text>\n  <text x=\"68\" y=\"288\" font-size=\"13.5\" fill=\"#B91C1C\">• 绝不保存任何 Dify/Coze Key</text>\n\n  <rect x=\"395\" y=\"96\" width=\"320\" height=\"260\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"555\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">FastAPI Headless BFF 网关</text>\n  <text x=\"418\" y=\"168\" font-size=\"13.5\" fill=\"#0F172A\">1. 验签 JWT 并映射租户 tenant_id</text>\n  <text x=\"418\" y=\"198\" font-size=\"13.5\" fill=\"#0F172A\">2. 前置拦截刷单返现等违规话术</text>\n  <text x=\"418\" y=\"228\" font-size=\"13.5\" fill=\"#0F172A\">3. 查本地 SKU_CATALOG 实时价</text>\n  <text x=\"418\" y=\"258\" font-size=\"13.5\" fill=\"#1D4ED8\">4. 混合注入 card + token SSE</text>\n  <text x=\"418\" y=\"288\" font-size=\"13.5\" fill=\"#0F172A\">5. 统一管理下游编排密钥与超时</text>\n\n  <rect x=\"785\" y=\"96\" width=\"290\" height=\"260\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"930\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">无头后端低代码编排层</text>\n  <text x=\"810\" y=\"168\" font-size=\"13.5\" fill=\"#0F172A\">• Dify /v1/chat-messages</text>\n  <text x=\"810\" y=\"198\" font-size=\"13.5\" fill=\"#0F172A\">• Coze v3 /chat 流式接口</text>\n  <text x=\"810\" y=\"228\" font-size=\"13.5\" fill=\"#0F172A\">• 对终端买家完全透明隐身</text>\n  <text x=\"810\" y=\"258\" font-size=\"13.5\" fill=\"#047857\">• 随时灰度热切换引擎不变前端</text>\n\n  <line x1=\"320\" y1=\"226\" x2=\"391\" y2=\"226\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a9)\"/>\n  <line x1=\"715\" y1=\"226\" x2=\"781\" y2=\"226\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a9)\"/>\n\n  <rect x=\"45\" y=\"395\" width=\"1030\" height=\"142\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"72\" y=\"435\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">工程痛点根治：为什么商品价格卡片必须由 BFF 注入而不是大模型生成？</text>\n  <text x=\"72\" y=\"468\" font-size=\"14\" fill=\"#E2E8F0\">• 若让大模型输出价格，大促改价 1 分钟后模型还在报旧价甚至编造 0.1 元秒杀价引发资损！</text>\n  <text x=\"72\" y=\"500\" font-size=\"14\" fill=\"#34D399\">• 通过 BFF 先查真实 SKU 表并推送 event: product_card，实现 100% 实时价格库存准确无幻觉！</text>\n</svg>\n", "bff_sse_multiplex": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">BFF 单连接多事件 SSE 流式帧设计</text>\n\n  <rect x=\"65\" y=\"88\" width=\"990\" height=\"90\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"122\" font-size=\"15.5\" font-weight=\"700\" fill=\"#1D4ED8\">Frame 1 · event: step</text>\n  <text x=\"90\" y=\"152\" font-size=\"13.5\" fill=\"#334155\">data: {\"stage\": \"bff_auth\", \"tenant\": \"omni-mall-prod\", \"engine\": \"dify\"}</text>\n\n  <rect x=\"65\" y=\"196\" width=\"990\" height=\"96\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"230\" font-size=\"15.5\" font-weight=\"700\" fill=\"#047857\">Frame 2 · event: product_card</text>\n  <text x=\"90\" y=\"260\" font-size=\"13.5\" fill=\"#334155\">data: {\"items\": [{\"sku\": \"SKU-WASH-01\", \"name\": \"云感智能洗烘一体机 Pro\", \"price\": 3299.0, \"stock\": 42}]}</text>\n\n  <rect x=\"65\" y=\"310\" width=\"990\" height=\"90\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"344\" font-size=\"15.5\" font-weight=\"700\" fill=\"#B45309\">Frame 3 · event: token (N 帧流式推字)</text>\n  <text x=\"90\" y=\"374\" font-size=\"13.5\" fill=\"#334155\">data: {\"delta\": \"为您精准匹配优选现货，首推云感智能洗烘一体机 Pro...\"}</text>\n\n  <rect x=\"65\" y=\"418\" width=\"990\" height=\"90\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"452\" font-size=\"15.5\" font-weight=\"700\" fill=\"#0F172A\">Frame 4 · event: done</text>\n  <text x=\"90\" y=\"482\" font-size=\"13.5\" fill=\"#334155\">data: {\"status\": \"ok\", \"engine\": \"dify\"}  → React 关闭加载态，开启加购点击交互</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

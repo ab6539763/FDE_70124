@@ -1,22 +1,29 @@
-"""Holistic QA verifier for all multi-format curriculum outputs, portal HTML, GIFs, and tests."""
+"""End-to-End Verification Script for All Deliverable Formats Across Stage 01-02 & Platforms."""
 
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 from PIL import Image
-from playwright.sync_api import sync_playwright
 from pptx import Presentation
-
+from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CHROME_PATH = "/usr/bin/google-chrome"
 
 
-def verify_stage1_exports() -> None:
-    stage1 = REPO_ROOT / "curriculum" / "stage01_foundation_fde_vibecoding"
-    day_dirs = sorted(p for p in stage1.iterdir() if p.is_dir() and p.name.startswith("day0"))
-    assert len(day_dirs) == 5, f"Expected 5 Stage-1 days, found {len(day_dirs)}"
+def verify_all() -> None:
+    stages = [
+        ("stage01_foundation_fde_vibecoding", 5),
+        ("stage02_lowcode_coze_dify", 7),
+    ]
+    day_dirs: list[Path] = []
+    for st_name, expected_cnt in stages:
+        st_dir = REPO_ROOT / "curriculum" / st_name
+        found = sorted(
+            p for p in st_dir.iterdir() if p.is_dir() and p.name.startswith("day") and (p / "exports").is_dir()
+        )
+        assert len(found) == expected_cnt, f"Expected {expected_cnt} days in {st_name}, found {len(found)}"
+        day_dirs.extend(found)
 
     anim_triggers = {
         "day01": ("#d1-step", "#d1-stream-out"),
@@ -24,10 +31,17 @@ def verify_stage1_exports() -> None:
         "day03": ("#d3-step", "#d3-code"),
         "day04": ("#d4-play", "#d4-log"),
         "day05": ("#d5-step", "#d5-log"),
+        "day06": ("#d6-step", "#d6-status"),
+        "day07": ("#d7-step", "#d7-status"),
+        "day08": ("#d8-step", "#d8-code"),
+        "day09": ("#d9-step", "#d9-log"),
+        "day10": ("#d10-step", "#d10-status"),
+        "day11": ("#d11-step", "#d11-log"),
+        "day12": ("#d12-step", "#d12-status"),
     }
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
             executable_path=CHROME_PATH,
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"],
@@ -108,14 +122,19 @@ def verify_stage1_exports() -> None:
         finally:
             browser.close()
 
-    # Verify FinSight-FDE GIF
-    fin_gif = REPO_ROOT / "projects" / "01_finsight_fde_platform" / "exports" / "finsight_platform_demo.gif"
-    with Image.open(fin_gif) as im:
-        n_frames = getattr(im, "n_frames", 1)
-    assert n_frames >= 20 and fin_gif.stat().st_size > 30_000, f"Invalid {fin_gif.name}"
-    print(f"[PASS] FinSight GIF: {fin_gif.name} ({n_frames} frames, {fin_gif.stat().st_size // 1024} KB)")
+    # Verify Enterprise Platform E2E GIFs (#1 FinSight-FDE & #3 OmniRetail-FDE)
+    platform_gifs = [
+        ("FinSight-FDE", REPO_ROOT / "projects" / "01_finsight_fde_platform" / "exports" / "finsight_platform_demo.gif", 20),
+        ("OmniRetail-FDE", REPO_ROOT / "projects" / "03_omniretail_fde_platform" / "exports" / "omniretail_platform_demo.gif", 25),
+    ]
+    for label, gpath, min_frames in platform_gifs:
+        with Image.open(gpath) as im:
+            nf = getattr(im, "n_frames", 1)
+        assert nf >= min_frames and gpath.stat().st_size > 30_000, f"Invalid {gpath}"
+        print(f"[PASS] {label} GIF: {gpath.name} ({nf} frames, {gpath.stat().st_size // 1024} KB)")
+
+    print("ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!")
 
 
 if __name__ == "__main__":
-    verify_stage1_exports()
-    print("ALL REPOSITORY ARTIFACTS PASSED HOLISTIC QA VERIFICATION!")
+    verify_all()

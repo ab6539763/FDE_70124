@@ -1,0 +1,462 @@
+day_number: 8
+day_id: day08
+slug: day08_dify_chatflow_dsl_gitops
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: Dify 企业级私有部署、Chatflow 与 YAML DSL GitOps 治理
+subtitle: 把可视化拖拽流程变成可审计、可回滚、零泄密的纯文本 Git 工程资产
+duration_hours: 8
+roles_covered:
+  - AI 项目管理（AI PMO）
+  - FDE（前置部署工程师）
+tech_stack:
+  - Dify Chatflow & Workflow
+  - YAML DSL Specification
+  - GitOps CI Linter
+  - Env Secret Isolation
+industry_project: 项目 #3 OmniRetail-FDE · 售后 Chatflow DSL 与安全门禁
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "为什么拖拽工作流也需要 Git 版本管理？"
+    focus: "菜谱 vs 工艺图纸、明文密钥泄露与环境迁移衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "Dify Chatflow vs Workflow 与私有化容器要点"
+    focus: "Docker 部署隔离、Code 沙箱与 HTTP 超时容灾"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "拆解 omni_aftersale.yml 与变量引用机制"
+    focus: "environment_variables Secret 占位符与错误降级策略"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "AI PMO GitOps 治理与 CI 静态安全扫描"
+    focus: "dify_dsl_linter.py 阻断明文密钥与无兜底配置"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练：合规基线验收 + 破坏测试 + Pytest"
+    focus: "实操 dify_dsl_linter.py 并录制 GIF"
+
+animation:
+  id: day08_dify_dsl_gitops
+  title: "Dify YAML DSL GitOps 静态审计门禁实验室"
+  description: "单步对比含明文密钥/缺超时的危险 YAML DSL 与规范化修复后的合规 DSL 如何触发/放行 CI 门禁。"
+
+lab_record:
+  cwd: code
+  title: "Day 08 Dify YAML DSL GitOps 合规审计实操"
+  commands:
+    - cmd: "python3 dify_dsl_linter.py"
+      title: "审计 omni_aftersale.yml 合规基线并捕获高危测试样本"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day08.py -v"
+      title: "运行 Day 08 DSL 审计单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: dify_gitops_pipeline
+    title: "Dify 低代码工作流 GitOps Dev → Staging → Prod 治理流水线"
+    caption: "可视化拖拽导出 YAML → CI 自动安全审计 → 环境变量注入 → 内网无痛发布"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Dify 企业级 YAML DSL GitOps 治理闭环</text>
+
+        <rect x="45" y="96" width="220" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="155" y="132" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1D4ED8">1. Dev 画布编辑导出</text>
+        <text x="68" y="166" font-size="13" fill="#334155">• Dify Studio 可视化编排</text>
+        <text x="68" y="192" font-size="13" fill="#334155">• 导出 omni_aftersale.yml</text>
+        <text x="68" y="218" font-size="13" fill="#334155">• 提交 Git PR 触发校验</text>
+
+        <rect x="310" y="96" width="250" height="150" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="435" y="132" text-anchor="middle" font-size="15.5" font-weight="700" fill="#B91C1C">2. DSL Linter 静态卡点</text>
+        <text x="332" y="166" font-size="13" fill="#334155">• 禁明文密钥 (DSL-SEC-01)</text>
+        <text x="332" y="192" font-size="13" fill="#334155">• 检 HTTP 超时 (DSL-OPS-02)</text>
+        <text x="332" y="218" font-size="13" fill="#334155">• 检异常兜底 (DSL-REL-03)</text>
+
+        <rect x="605" y="96" width="215" height="150" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="712" y="132" text-anchor="middle" font-size="15.5" font-weight="700" fill="#B45309">3. Staging 回归</text>
+        <text x="625" y="166" font-size="13" fill="#334155">• 注入测试环境 Secret</text>
+        <text x="625" y="192" font-size="13" fill="#334155">• 跑 AI QA 黄金意图集</text>
+        <text x="625" y="218" font-size="13" fill="#334155">• 验证无回归退化</text>
+
+        <rect x="865" y="96" width="210" height="150" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="970" y="132" text-anchor="middle" font-size="15.5" font-weight="700" fill="#047857">4. Prod 安全投产</text>
+        <text x="885" y="166" font-size="13" fill="#334155">• 注入生产 Vault 密钥</text>
+        <text x="885" y="192" font-size="13" fill="#334155">• 保留历史 Tag 秒回滚</text>
+        <text x="885" y="218" font-size="13" fill="#334155">• 对外暴露 SSE API</text>
+
+        <line x1="265" y1="170" x2="306" y2="170" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a8)"/>
+        <line x1="560" y1="170" x2="601" y2="170" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a8)"/>
+        <line x1="820" y1="170" x2="861" y2="170" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a8)"/>
+
+        <rect x="45" y="295" width="1030" height="240" rx="10" fill="#0F172A"/>
+        <text x="72" y="335" font-size="16" font-weight="700" fill="#38BDF8">对比：不合格 DSL vs 生产级合规 DSL 写法</text>
+        <text x="72" y="375" font-size="14" fill="#F87171">❌ api_key: sk-prod-9876543210  |  timeout: 0  |  无 error_strategy</text>
+        <text x="72" y="410" font-size="14" fill="#34D399">✅ api_key: "{{#env.ERP_API_KEY#}}"  |  timeout: 5.0  |  error_strategy: default_value</text>
+        <text x="72" y="458" font-size="14" fill="#E2E8F0">通过把低代码平台配置文件纳管进 Git + dify_dsl_linter.py，运营既能享受可视化效率，研发也能守住生产安全底线！</text>
+        <text x="72" y="492" font-size="14" fill="#93C5FD">本审计器引擎将直接作为工作台组件集成至项目 #3《OmniRetail-FDE》DSL 治理中心！</text>
+      </svg>
+
+  - id: dify_chatflow_nodes
+    title: "OmniRetail 电商售后 Dify Chatflow 节点拓扑图"
+    caption: "omni_aftersale.yml 五节点安全执行链"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="g8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">omni_aftersale.yml Chatflow DAG 五节点架构解析</text>
+
+        <rect x="45" y="100" width="180" height="120" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="135" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">1. node_start</text>
+        <text x="135" y="170" text-anchor="middle" font-size="13" fill="#334155">入参: query + user_id</text>
+
+        <rect x="255" y="100" width="195" height="120" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="352" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#B45309">2. node_classifier</text>
+        <text x="352" y="170" text-anchor="middle" font-size="13" fill="#334155">退货 / 破损 / 异常赔款</text>
+
+        <rect x="480" y="100" width="210" height="120" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="585" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">3. node_http_erp</text>
+        <text x="585" y="170" text-anchor="middle" font-size="13" fill="#334155">timeout 5s + env秘钥</text>
+
+        <rect x="720" y="100" width="190" height="120" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <text x="815" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#3730A3">4. node_code_rule</text>
+        <text x="815" y="170" text-anchor="middle" font-size="13" fill="#334155">确定性金额与规则校验</text>
+
+        <rect x="938" y="100" width="142" height="120" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+        <text x="1009" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">5. answer</text>
+        <text x="1009" y="170" text-anchor="middle" font-size="13" fill="#334155">SSE 流式吐字</text>
+
+        <line x1="225" y1="160" x2="251" y2="160" stroke="#059669" stroke-width="2.5" marker-end="url(#g8)"/>
+        <line x1="450" y1="160" x2="476" y2="160" stroke="#059669" stroke-width="2.5" marker-end="url(#g8)"/>
+        <line x1="690" y1="160" x2="716" y2="160" stroke="#059669" stroke-width="2.5" marker-end="url(#g8)"/>
+        <line x1="910" y1="160" x2="934" y2="160" stroke="#059669" stroke-width="2.5" marker-end="url(#g8)"/>
+
+        <rect x="45" y="275" width="1035" height="255" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="72" y="315" font-size="16.5" font-weight="700" fill="#0F172A">为什么售后定责核心必须经由 node_code_rule（Python 代码节点）而不是让 LLM 直接算？</text>
+        <text x="72" y="352" font-size="14" fill="#334155">1. 七天无理由时间窗口计算（签收天数 &lt;= 7）与生鲜类目排除属于 100% 确定性商业法规，不允许概率浮动。</text>
+        <text x="72" y="388" font-size="14" fill="#334155">2. 金额赔付涉及真金白银财务出账，必须锁定上限并经由规则代码校验后才允许展示给买家。</text>
+        <text x="72" y="424" font-size="14" fill="#334155">3. 遇异常赔款/恶意差评威胁时，node_code_rule 直接路由给运营主管人工审批（HITL），绝不让 Bot 乱许诺。</text>
+        <text x="72" y="472" font-size="14" font-weight="700" fill="#1D4ED8">明天 Day 09：如何通过 FastAPI Headless BFF 将这套 Dify 流无缝注入到企业 React 前端工作台？</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 08：Dify 私有化部署、Chatflow 与 YAML DSL GitOps"
+    subtitle: "用 Git 版本化治理告别“拖拽黑盒屎山”，把低代码流程图纳入工业级 CI 安全卡点"
+    speaker_notes: "开场衔接 Day 07：昨天做好了 Coze 插件，今天把视角切到企业内网最爱用的 Dify 与其 YAML DSL 治理机制。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 08 八小时教学与治理实战安排"
+    subtitle: "DSL 导引 → Dify Chatflow/Workflow → 环境隔离 → CI Linter 审计器 → 实操验收"
+    speaker_notes: "强调 YAML DSL 是 Dify 最核心的企业治理抓手，今天写出的 dify_dsl_linter.py 将直接集成进平台工作台。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：拍照记菜谱 vs 精密工程图纸（YAML DSL）"
+    subtitle: "为什么只靠点鼠标拖拽保存迟早会在生产环境翻车？"
+    left_title: "纯手工拖拽黑盒的四大痛点"
+    left_bullets:
+      - "不知道上周谁把某节点超时从 5s 改成了 0"
+      - "无法通过 Git Diff 审查 Prompt 和路由变化"
+      - "测试环境调通后，去客户生产内网还要重拖一遍"
+      - "出事故后找不到上个稳定版本瞬间回滚"
+    right_title: "YAML DSL GitOps 工程化收益"
+    right_bullets:
+      - "整张工作流所有节点与参数一键导出为 YAML 文本"
+      - "纳入 Git 分支与 PR Code Review，每次修改可追溯"
+      - "上线前跑静态扫描器自动抓出硬编码密钥"
+      - "跨环境一键导入实现 Dev → Staging → Prod 一致"
+    speaker_notes: "用工程图纸类比讲清楚 YAML DSL 对团队协作的巨大价值。"
+
+  - id: s04_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "低代码 DSL 配置中最致命的 3 大隐患"
+    subtitle: "没有自动化检查的 YAML 文件依然暗藏安全与可用性炸弹"
+    left_title: "常见致命隐患"
+    left_bullets:
+      - "隐患 1：在 HTTP 节点直接填入 sk-prod-xxxx 明文密钥"
+      - "隐患 2：HTTP 或 Code 节点超时设为 0 或 60 秒拖垮网关"
+      - "隐患 3：缺少 error_strategy，上游一抖整个会话报错"
+    right_title: "Dify 生产规范"
+    right_bullets:
+      - "强制使用 {{#env.ERP_API_KEY#}} 环境变量引用密钥"
+      - "所有外部节点硬超时严格卡在 0 < timeout <= 15s"
+      - "强制配置 default_value 或 fail_branch 降级兜底"
+    speaker_notes: "提前剧透这 3 条正是我们一会儿手写 dify_dsl_linter.py 重点狙击的三大规则。"
+
+  - id: s05_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：从治理原则直接编译为 CI Linter 代码"
+    subtitle: "让自动化程序在代码合并前 1 秒替我们把好每一条安全规范"
+    left_title: "导引课确立的治理红线"
+    left_bullets:
+      - "绝不允许明文 API Key 流入 Git 仓库"
+      - "所有外部节点必须具备可控超时"
+      - "所有外部节点必须具备降级异常处理"
+    right_title: "正课落地的核心工程资产"
+    right_bullets:
+      - "omni_aftersale.yml：5 节点电商售后标准 DSL"
+      - "dify_dsl_linter.py：自动校验 SEC/OPS/REL 规则"
+      - "test_day08.py：锁死合规放行与高危阻断边界"
+    speaker_notes: "通过衔接桥进入 Dify 架构深入对比与源码实现。"
+
+  - id: s06_chatflow_vs_workflow
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Dify Chatflow vs Workflow 核心区别与选型"
+    subtitle: "不要选错应用类型导致后续无法支持多轮对话或批量调度"
+    left_title: "Chatflow（对话型编排）"
+    left_bullets:
+      - "内置 conversation_id 多轮历史上下文记忆"
+      - "支持开场白、推荐问题与流式 SSE 逐字响应"
+      - "对外主要接口：POST /v1/chat-messages"
+      - "适用：智能导购、多轮售后定责、知识库问答"
+    right_title: "Workflow（任务自动化流）"
+    right_bullets:
+      - "无对话记忆，每次触发独立运行批处理或表单任务"
+      - "支持迭代节点循环处理上百条商品评价清洗"
+      - "对外主要接口：POST /v1/workflows/run"
+      - "适用：商品卖点批量生成、邮件日报摘要、ETL 清洗"
+    speaker_notes: "讲清楚两者的 API 路径差异，明天 Day 09 BFF 网关主要对接的就是 Chatflow 的 /v1/chat-messages。"
+
+  - id: s07_docker_deploy
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Dify 私有化 Docker 部署核心架构与注意事项"
+    subtitle: "数据不出客户内网机房的部署拓扑要点"
+    left_title: "Dify 核心容器组件"
+    left_bullets:
+      - "api + worker：FastAPI/Flask 业务主服务与 Celery 异步队列"
+      - "web：Next.js 控制台管理前端（仅开放给内部运营）"
+      - "sandbox：独立代码沙箱隔离执行 Python/JS 节点"
+      - "postgres + redis + qdrant：元数据、缓存与向量库"
+    right_title: "FDE 现场部署避坑指南"
+    right_bullets:
+      - "切勿把 Dify Studio 控制台公网裸奔，应限内网 VPN 访问"
+      - "对外用户前端不走 Dify Web，统一走我们自研 BFF API"
+      - "sandbox 容器需限制内存与禁止访问宿主内网敏感端口"
+      - "定期挂载备份 Postgres 卷与应用 DSL 到 Git"
+    speaker_notes: "帮助学员认清 Dify 后台庞大的 8~10 个容器分工及其中 sandbox 安全边界。"
+
+  - id: s08_diagram_gitops
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "Dify YAML DSL GitOps 全生命周期治理流水线"
+    subtitle: "从 Studio 拖拽导出到 Dev → Staging → Prod 安全晋级"
+    diagram_id: dify_gitops_pipeline
+    bullets:
+      - "运营在 Dev 拖完工作流导出 YAML 提交 PR"
+      - "dify_dsl_linter.py 自动拦截硬编码密钥与无超时节点"
+      - "Staging 环境自动注入测试密钥并运行 AI QA 黄金集"
+      - "Prod 环境注入生产 Vault 密钥并保留随时回滚能力"
+    speaker_notes: "结合图解讲透低代码怎样才能像正规代码工程一样做灰度发布和灾难回滚。"
+
+  - id: s09_diagram_nodes
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "omni_aftersale.yml 五节点售后 Chatflow 架构"
+    subtitle: "意图分类 + ERP 查询 + Python 确定性金额核验 + SSE 吐字"
+    diagram_id: dify_chatflow_nodes
+    bullets:
+      - "Start 节点强制收集买家 query 与 user_id 防止越权"
+      - "Classifier 区分 7天退换 / 物流破损 / 恶意异常赔款"
+      - "node_http_erp 配置 5s 超时 + {{#env.ERP_API_KEY#}}"
+      - "node_code_rule 用确定性代码核算退赔，绝不让 LLM 心算"
+    speaker_notes: "重点解析 node_code_rule 在整条链路中的定海神针作用。"
+
+  - id: s10_dsl_yaml_view
+    layout: code
+    stage_tag: "正课精讲"
+    title: "标准合规 Dify Chatflow DSL 核心结构（omni_aftersale.yml）"
+    subtitle: "环境变量引用、超时控制与降级默认值的规范写法"
+    code_lang: yaml
+    code: |
+      workflow:
+        environment_variables:
+          - name: ERP_API_KEY
+            value_type: secret
+        graph:
+          nodes:
+            - id: node_http_erp
+              type: http-request
+              url: https://api.omniretail.internal/plugins/order-check
+              api_key: "{{#env.ERP_API_KEY#}}"
+              timeout: 5.0
+              error_strategy: default_value
+              default_value: '{"fallback": true, "msg": "ERP 暂时繁忙"}'
+    code_notes:
+      - "environment_variables 声明 secret 类型供不同环境动态填入"
+      - "双花括号 {{#env.ERP_API_KEY#}} 彻底杜绝密钥进入 Git 历史"
+      - "error_strategy + default_value 保证外部 ERP 故障时优雅返回"
+    speaker_notes: "要求学员记熟这 13 行配置规范，后续开发项目 #3 DSL 治理工作台直接按此解析。"
+
+  - id: s11_linter_code
+    layout: code
+    stage_tag: "岗位实战"
+    title: "DSL GitOps 静态合规审计器实现（dify_dsl_linter.py）"
+    subtitle: "用 Python PyYAML 自动解析节点并拦截 SEC / OPS / REL 三类高危缺陷"
+    code_lang: python
+    code: |
+      for node in nodes:
+          nid, ntype = str(node.get("id")), str(node.get("type", ""))
+          if ntype in ("http-request", "code"):
+              timeout = float(node.get("timeout") or 0)
+              if timeout <= 0 or timeout > 15:
+                  violations.append(DslViolation("DSL-OPS-02", "HIGH", nid, "超时配置非法"))
+              if not node.get("error_strategy"):
+                  violations.append(DslViolation("DSL-REL-03", "HIGH", nid, "缺少降级策略"))
+          api_key = str(node.get("api_key", ""))
+          if api_key and "{{#env." not in api_key:
+              violations.append(DslViolation("DSL-SEC-01", "HIGH", nid, "未引用 env Secret"))
+    code_notes:
+      - "同时执行全文正则密码扫描（跳过 {{#env. 占位符行）"
+      - "逐节点校验 http-request 与 code 的超时及异常处理"
+      - "返回结构化 high_violations 与 passed 布尔状态供 CI 使用"
+    speaker_notes: "提醒大家这个 Linter 不仅能放在 GitHub Actions，还可以做成网页工具让运营导出 DSL 后一键自检。"
+
+  - id: s12_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 08 AI PMO 与 AIOps 协同治理专栏"
+    subtitle: "如何管好低代码团队，避免几十个流程上线后失控？"
+    role_deliverables:
+      - role: "AI 项目管理 (AI PMO)"
+        artifact: "DSL 变更 PR 规范"
+        detail: "建立低代码流程每周固定快照导出与 Git PR 审核制度，严禁线上直接热改裸奔。"
+      - role: "AIOps / 安全运维"
+        artifact: "dify_dsl_linter CI 卡点"
+        detail: "在流水线强制执行密钥扫描、超时检查与 Secret 注入分离（Dev/Prod 密钥隔离）。"
+      - role: "FDE（前置部署）"
+        artifact: "标准 omni_aftersale.yml"
+        detail: "为客户搭建高可用降级模板工作流，并支持一键跨机房环境导入。"
+    highlight_box: "GitOps 铁律：任何未经 dify_dsl_linter 扫描通过的 YAML 配置文件，一律禁止部署到生产 Dify！"
+    speaker_notes: "阐述 GitOps 理念对中大型企业客户验收的重要心理保障。"
+
+  - id: s13_env_migration
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "多环境迁移（Dev → Staging → Prod）实战手册"
+    subtitle: "怎么确保开发机导出的 YAML 在客户生产机房 1 分钟跑通？"
+    left_title: "常见跨环境迁移踩坑"
+    left_bullets:
+      - "URL 写死了 http://localhost:8000 进生产全连不上"
+      - "知识库 dataset_id 在不同机房 UUID 完全不一致"
+      - "生产与测试共用同一把大模型 Key 导致测试刷爆生产额"
+    right_title: "FDE 标准化迁移清单"
+    right_bullets:
+      - "所有 URL 域名和密钥全部走 {{#env.XXX#}} 变量抽离"
+      - "编写一键初始化脚本在目标环境自动绑定知识库 ID"
+      - "导入后立即运行 AI QA 黄金意图冒烟测试再切流"
+    speaker_notes: "分享真实客户机房迁移最常遇见的 dataset_id 映射坑。"
+
+  - id: s14_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "跑通基线 → 拆解规则 → 埋入明文密钥与0超时造错 → 修复放行 → 孤立节点挑战"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "进入 day08/code 运行 python3 dify_dsl_linter.py"
+        verify: "基线 omni_aftersale.yml 放行，高危样本精准报出 3 类违规"
+      - step: "Step 2"
+        action: "拆解 SECRET_PATTERNS 与节点循环校验逻辑"
+        verify: "理解为什么跳过 {{#env. 行且严查 timeout 与 error_strategy"
+      - step: "Step 3"
+        action: "故意删除 omni_aftersale.yml 某节点的 error_strategy 重跑"
+        verify: "Linter 立刻拦截并打印 DSL-REL-03 HIGH 告警"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day08.py -v"
+        verify: "2 个测试用例 100% PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：新增 DSL-GRAPH-02 检查未连入 edges 的孤立幽灵节点"
+        verify: "补充单测验证幽灵节点被成功检出"
+    speaker_notes: "带领学员亲手体验“先改坏再拦截”的 GitOps 成就感。"
+
+  - id: s15_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 08 DSL 审计测试集（test_day08.py）"
+    subtitle: "自动化验证基线放行与高危缺陷精准归因"
+    code_lang: python
+    code: |
+      def test_clean_omni_aftersale_dsl_passes():
+          yml = Path(__file__).resolve().parent / "omni_aftersale.yml"
+          res = lint_dify_dsl(yml.read_text(encoding="utf-8"))
+          assert res["passed"] is True and res["node_count"] == 5
+
+      def test_insecure_dsl_blocked_by_linter():
+          res = lint_dify_dsl(bad_yaml)
+          ids = {v["rule_id"] for v in res["violations"]}
+          assert res["passed"] is False
+          assert {"DSL-SEC-01", "DSL-OPS-02", "DSL-REL-03"}.issubset(ids)
+    code_notes:
+      - "正向验证项目级基线 omni_aftersale.yml 零违规"
+      - "反向验证同时命中三大安全、性能与可靠性规则编号"
+    speaker_notes: "确认大家跑绿全部测试。"
+
+  - id: s16_omni_preview
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "在项目 #3《OmniRetail-FDE》中的应用位置"
+    subtitle: "今天写的 Linter 将直接成为电商平台第三大工作台引擎！"
+    left_title: "DslGovernance 工作台功能"
+    left_bullets:
+      - "支持运营在网页一键加载标准或高危 Dify YAML"
+      - "实时可视化展示节点拓扑与 SEC/OPS/REL 漏洞清单"
+      - "保存每次合规扫描记录进 SQLite 审计台账"
+    right_title: "与明日 Day 09 的衔接"
+    right_bullets:
+      - "工作流治好以后，怎么把对话界面嵌进企业 React 商城？"
+      - "明天手写 Headless BFF 网关完成鉴权与卡片注入！"
+    speaker_notes: "把单日练习和最终企业平台强关联起来，提升学员全局视野。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关检验"
+    subtitle: "真机实操录屏详见 exports/day08_lab_demo.gif"
+    left_title: "终端验证命令"
+    left_bullets:
+      - "$ python3 dify_dsl_linter.py"
+      - "$ python3 -m pytest test_day08.py -v（2 passed）"
+      - "在 day08_interactive.html 演练 DSL 扫描与修复动画"
+    right_title: "Day 08 掌握标准"
+    right_bullets:
+      - "分清 Chatflow 与 Workflow 接口及场景差异"
+      - "会读会写规范 Dify YAML DSL 与环境变量占位符"
+      - "掌握 DSL GitOps 静态审计器开发与 CI 集成"
+    speaker_notes: "全员检查确认通过。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 08 核心复盘与明日无缝衔接预告"
+    subtitle: "把低代码工作流纳入工程 GitOps 轨道后，明日解决甲方最关心的“前端融合问题”！"
+    bullets:
+      - "结构治理：Dify YAML DSL 让可视化流程具备 Diff、审计与秒级回滚能力"
+      - "安全三件套：环境变量秘钥占位、HTTP 超时上限、异常兜底分支缺一不可"
+      - "工具落地：dify_dsl_linter.py 成为进入生产发布前的自动化安全门禁"
+      - "课后预习：思考电商聊天界面如何在流式文字旁边同步弹出可加购的 SKU 商品卡片"
+    highlight_box: "Day 09 预告：Headless 编排实战！手写 FastAPI BFF 网关透传 Dify/Coze 流式对话，并向 React 前端动态注入商品推荐卡片！"
+    speaker_notes: "收尾预热 Day 09 Headless BFF 与 React 卡片注入。"

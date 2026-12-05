@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY12 · Stage 02 终章复盘：低代码何时向 Pro-Code 平滑迁移与项目</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY12</span>
+    <span>Stage 02 终章复盘：低代码何时向 Pro-Code 平滑迁移与项目</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排 · 8 小时满配实战课</div>
+      <h1>Stage 02 终章复盘：低代码何时向 Pro-Code 平滑迁移与项目</h1>
+      <p class="hero-sub">用五维技术债定量模型破除盲目重写与平台锁定，基于绞杀者模式零停机演进至 FastAPI + LangGraph</p>
+      <div class="meta-row">
+        <span class="meta-pill role">FDE（前置部署工程师）</span><span class="meta-pill role">AI PMO（AI 项目经理）</span><span class="meta-pill role">AI PM（AI 产品经理）</span>
+        <span class="meta-pill stack">低代码迁移评估模型</span><span class="meta-pill stack">Strangler Fig 绞杀者迁移</span><span class="meta-pill stack">Progressive Offloading</span><span class="meta-pill stack">OmniRetail-FDE 企业交付</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>活动板房 vs 半永久工坊 vs 钢筋大厦：低代码的边界</strong></td>
+          <td>破除过度工程与盲目低代码两极陷阱、五大危险触发信号</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>五维技术债定量评估器（migration_assessor.py）</strong></td>
+          <td>KEEP_LOWCODE / HYBRID_BFF_EXTRACT / MIGRATE_TO_PROCODE 三档判定</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>基于 Headless BFF 的绞杀者（Strangler Fig）五步零停机迁出</strong></td>
+          <td>影子流量比对、灰度指针切换与 P95 延时/成本优化测算</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>Stage 02（Day 06–12）复盘 &amp; 项目 #3 全栈交付验收</strong></td>
+          <td>串联 7 天积木落地前后端分离平台与无缝衔接 Stage 03 RAG</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>五步带练：量化跑分 → 阈值推演 → Stage 02 联合测试通关</strong></td>
+          <td>跑通 migration_assessor.py、全阶段 pytest 与课程结业答辩</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 12 课前导引课：Coze / Dify 是“快速原型神器”，还是“长期技术债牢笼”？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>岗位视角</strong>：FDE（前置部署工程师） + AI PMO（AI 项目经理）<br />
+<strong>承上启下</strong>：过去 6 天（Day 06–11）我们不仅用 Coze/Dify 高效搭通原型，还补齐了 GitOps DSL、Headless BFF、售后定责状态机和抗洪 QA 测试。今天是 Stage 02 的收官大课：<strong>用理性的工程标尺判断何时该把热路径从低代码平滑迁入 Pro-Code（FastAPI + LangGraph）！</strong></p>
+</blockquote>
+<hr />
+<h2>一、生活类比：“临时活动板房” vs “模块化半永久工坊” vs “钢筋混凝土大厦”</h2>
+<p>企业上 AI 应用最容易走两个极端：<br />
+- <strong>极端 A（过度工程派）</strong>：连一个只有 300 人使用的内部报销问答机器人，都要立项 3 个月手写微服务 + LangGraph + Kafka。结果业务热度过去，预算烧完，产品经理还没见过第一版界面。<br />
+- <strong>极端 B（低代码万能派）</strong>：把双十一每秒 80 QPS、牵涉 22 层分支判断、带财务事务强一致性的核心售后系统永久堆在 Coze/Dify 网页画布里。结果节点蜘蛛网一样连线，改一个字怕崩溃、多循环一次卡超时、账单按调用条数翻十倍，成了<strong>不敢碰的“平台锁定技术债（Vendor Lock-in）”</strong>。</p>
+<p><strong>资深 FDE 的理性答案是“分层渐进迁移（Progressive Offloading）”</strong>：<br />
+1. 活动促销 / 内部小工具（低并发、节点 <code>&lt;= 6</code>）→ <strong>永久留在 Coze/Dify</strong>，享受极高敏捷红利；<br />
+2. 中等复杂业务（需企业鉴权、防薅、SKU 查库）→ <strong>混合架构（HYBRID_BFF_EXTRACT）</strong>，外层交互和确定性规则留在 FastAPI BFF，语义节点调 Dify；<br />
+3. 核心高并发高状态流（高 QPS <code>&gt;= 20</code>、需循环自检与 DB 事务）→ <strong>平滑迁入 Pro-Code（MIGRATE_TO_PROCODE）</strong>，利用 FastAPI + LangGraph 夺回 100% 延迟与成本掌控权。</p>
+<hr />
+<h2>二、触发迁移的五大危险信号（迁移雷达）</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">信号指标</th>
+<th style="text-align: left;">安全区（保留低代码）</th>
+<th style="text-align: left;">警戒触发阈值（启动评估/剥离）</th>
+<th style="text-align: left;">Pro-Code 收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>DAG 节点连线规模</strong></td>
+<td style="text-align: left;"><code>&lt;= 6</code> 节点清晰可见</td>
+<td style="text-align: left;"><code>&gt; 12</code> 节点出现视觉蜘蛛网</td>
+<td style="text-align: left;">用 Python 模块化函数 + 单测替换画布拖拽</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>大促峰值 QPS</strong></td>
+<td style="text-align: left;"><code>&lt; 5 req/s</code></td>
+<td style="text-align: left;"><code>&gt;= 20 req/s</code> 出现排队延迟</td>
+<td style="text-align: left;">剥离平台额外代理跳转，降低 ~65% P95 延时</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>控制流结构</strong></td>
+<td style="text-align: left;">单向 DAG 无回环</td>
+<td style="text-align: left;">强依赖反思循环重试（Loops）</td>
+<td style="text-align: left;">使用 LangGraph 状态图原生表达环图</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>安全事务要求</strong></td>
+<td style="text-align: left;">只读知识库检索</td>
+<td style="text-align: left;">需结合 RBAC 与资金强事务锁</td>
+<td style="text-align: left;">与企业本地数据库同事务提交/回滚</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>端到端延迟 SLA</strong></td>
+<td style="text-align: left;"><code>&gt; 1000 ms</code> 可接受</td>
+<td style="text-align: left;"><code>&lt;= 250 ms</code>（极速响应诉求）</td>
+<td style="text-align: left;">异步连接池 + 本地兜底，降低 ~42% 平台月费</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>三、无缝衔接正课之桥</h2>
+<div class="codehilite"><pre><span></span><code>  导引课发现的低代码天花板难题                 正课 migration_assessor.py 量化引擎
+  ─────────────────────────                 ───────────────────────────────────────
+  1. 到底算不算复杂度过高？争论无依据    ───►  WorkflowProfile 6 维数字化画像采集
+  2. 什么分值算该迁还是该留？            ───►  debt_score (0–100) 三级决策建议矩阵
+  3. 老板问“迁过去能快多少省多少钱”？    ───►  dify_estimated_p95 vs procode_estimated_p95 &amp; -42% Cost
+</code></pre></div>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>低代码 ↔ 混合 BFF ↔ Pro-Code 五维技术债迁移决策矩阵</strong>
+                <span>用可度量工程指标而非个人好恶决定平台留存还是抽离重写</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze/Dify 低代码向 Pro-Code 渐进式迁移三阶决策体系</text>
+
+  <rect x="45" y="96" width="320" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="205" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">0–34分：KEEP_LOWCODE</text>
+  <text x="70" y="172" font-size="13.5" fill="#0F172A">• 节点数量 &lt;= 6 清晰直白</text>
+  <text x="70" y="202" font-size="13.5" fill="#0F172A">• 峰值并发 QPS &lt; 5 req/s</text>
+  <text x="70" y="232" font-size="13.5" fill="#0F172A">• 无环流、无强资金事务锁</text>
+  <text x="70" y="274" font-size="13.5" font-weight="700" fill="#047857">策略：保留在 Coze/Dify</text>
+  <text x="70" y="302" font-size="13" fill="#475569">严禁过度设计，享受分钟级试错迭代速度！</text>
+
+  <rect x="400" y="96" width="320" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.2"/>
+  <text x="560" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">35–64分：HYBRID_BFF</text>
+  <text x="425" y="172" font-size="13.5" fill="#0F172A">• 中大型零售导购（7~12 节点）</text>
+  <text x="425" y="202" font-size="13.5" fill="#0F172A">• 需要 RBAC、防薅与实时 SKU 卡</text>
+  <text x="425" y="232" font-size="13.5" fill="#0F172A">• 项目 #3 OmniRetail 当前架构</text>
+  <text x="425" y="274" font-size="13.5" font-weight="700" fill="#1D4ED8">策略：BFF 抽离确定性规则</text>
+  <text x="425" y="302" font-size="13" fill="#475569">FastAPI 管鉴权防薅兜底，Dify 管语义，成本 -18%</text>
+
+  <rect x="755" y="96" width="320" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+  <text x="915" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">65–100分：MIGRATE_PROCODE</text>
+  <text x="780" y="172" font-size="13.5" fill="#0F172A">• 超 12 节点且需反思循环回图</text>
+  <text x="780" y="202" font-size="13.5" fill="#0F172A">• 大促高峰 &gt;= 20 QPS 需 async 池</text>
+  <text x="780" y="232" font-size="13.5" fill="#0F172A">• P95 &lt;= 250ms 极端严苛要求</text>
+  <text x="780" y="274" font-size="13.5" font-weight="700" fill="#B45309">策略：绞杀者迁入 LangGraph</text>
+  <text x="780" y="302" font-size="13" fill="#475569">P95 延迟从 1s 降至 ~219ms，平台费用 -42%</text>
+
+  <rect x="45" y="400" width="1030" height="138" rx="10" fill="#0F172A"/>
+  <text x="72" y="438" font-size="16" font-weight="700" fill="#38BDF8">架构师演进准则：先用 Day 09 Headless BFF 解耦前后端，未来任何时刻迁移前端代码均 0 修改！</text>
+  <text x="72" y="472" font-size="14" fill="#E2E8F0">• Stage 02 的价值就是让你快速拿到线上真实反馈；Stage 03–04 即将为你补齐迁入全自研 RAG 与 LangGraph 所需的核武器。</text>
+  <text x="72" y="504" font-size="14" fill="#34D399">• 完整 5 维得分函数详见 migration_assessor.py（经 pytest 验证无误）。</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>基于 Headless BFF 的绞杀者（Strangler Fig）五步零停机迁移流</strong>
+                <span>不动 React 前端商城一像素，在 BFF 内部按租户比例灰度将旧低代码链路切至原生 Pro-Code 状态图</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">零停机绞杀者迁移流水线（Strangler Fig Progressive Offloading）</text>
+
+  <rect x="45" y="102" width="180" height="190" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="135" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">Phase 1 · 锁定门面</text>
+  <text x="64" y="174" font-size="13" fill="#0F172A">React 商城统一切至</text>
+  <text x="64" y="198" font-size="13" fill="#0F172A">/api/v1/retail BFF</text>
+  <text x="64" y="232" font-size="12.5" fill="#047857">✓ 前端彻底解耦</text>
+
+  <rect x="255" y="102" width="180" height="190" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+  <text x="345" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Phase 2 · 抽热路径</text>
+  <text x="274" y="174" font-size="13" fill="#0F172A">用 Python 重写防薅</text>
+  <text x="274" y="198" font-size="13" fill="#0F172A">与售后状态机热节点</text>
+  <text x="274" y="232" font-size="12.5" fill="#047857">✓ 覆盖 pytest 单测</text>
+
+  <rect x="465" y="102" width="180" height="190" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="555" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#B45309">Phase 3 · 影子比对</text>
+  <text x="484" y="174" font-size="13" fill="#0F172A">同一请求并行双跑</text>
+  <text x="484" y="198" font-size="13" fill="#0F172A">Dify 旧路与新 Pro-Code</text>
+  <text x="484" y="232" font-size="12.5" fill="#B45309">✓ 黄金集比对 &gt;=99%</text>
+
+  <rect x="675" y="102" width="180" height="190" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="765" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">Phase 4 · 灰度切流</text>
+  <text x="694" y="174" font-size="13" fill="#0F172A">5% → 50% → 100%</text>
+  <text x="694" y="198" font-size="13" fill="#0F172A">BFF 内部切换路由指针</text>
+  <text x="694" y="232" font-size="12.5" fill="#047857">✓ 秒级回滚安全可控</text>
+
+  <rect x="885" y="102" width="190" height="190" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="980" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">Phase 5 · 收编沉淀</text>
+  <text x="904" y="174" font-size="13" fill="#0F172A">低代码退居运营实验区</text>
+  <text x="904" y="198" font-size="13" fill="#0F172A">核心引擎迁入 LangGraph</text>
+  <text x="904" y="232" font-size="12.5" fill="#1D4ED8">✓ 延时降75% 费用-42%</text>
+
+  <line x1="225" y1="197" x2="251" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+  <line x1="435" y1="197" x2="461" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+  <line x1="645" y1="197" x2="671" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+  <line x1="855" y1="197" x2="881" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+
+  <rect x="45" y="340" width="1030" height="195" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="72" y="382" font-size="16" font-weight="700" fill="#0F172A">Stage 02（56 课时）完美结业并全面衔接后续阶段：</text>
+  <text x="72" y="420" font-size="14" fill="#334155">• 今日同步交付项目 #3《OmniRetail-FDE》前后端分离全栈平台（React 18 + AntD 5 + FastAPI BFF + 5 大业务工作台）。</text>
+  <text x="72" y="456" font-size="14" fill="#334155">• 明日 Day 13 起正式进入 Stage 03《企业级 RAG 高级检索架构（BM25 + Dense + Rerank + GraphRAG + RAGAS）》，打造项目 #4！</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>低代码向 Pro-Code 渐进式绞杀者（Strangler Fig）架构演进台</h3>
+        <p class="anim-desc">交互切换 MVP、混合 BFF 过渡态到 Pro-Code 微服务演进形态，直观对比 P95 延时、月度账单与可控度变化。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">低代码（Coze/Dify）向 Pro-Code（FastAPI 自研引擎）平滑演进决策评估器：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d12-play">▶ 演进迁移三阶段</button>
+    <button class="btn-ghost" id="d12-step">单步</button>
+    <button class="btn-ghost" id="d12-reset">重置</button>
+  </div>
+</div>
+<div class="anim-panel">
+  <div class="panel-title">技术债临界点评估与平滑迁移对比</div>
+  <pre id="d12-status" class="stream-terminal" style="min-height:160px;"></pre>
+</div>
+<script>
+(function(){
+  const stages = [
+    "[Phase A: Day 1-7 低代码快速验证] 业务需求变化快，用 Dify/Coze 拖拽上线，开发耗时省 80%，成本低，快速拿签单。",
+    "[Phase B: 触发迁移信号] 出现复杂多级 RBAC 权限、百万文档 Hybrid RAG、高并发 <200ms 延迟与多轮事务回滚，低代码节点臃肿。",
+    "[Phase C: Pro-Code 平滑迁出] 保持 React 前端与 BFF 接口契约 0 改动！后端将重度节点逐个替换成原生 FastAPI+RAG+Agent 代码：P95 延迟从 1850ms 降至 340ms！"
+  ];
+  let idx = 0, timer = null;
+  function render() { document.getElementById("d12-status").textContent = stages[idx]; }
+  function step() { idx = (idx + 1) % stages.length; render(); if (idx === 2 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d12-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= 2) idx = -1; step(); timer = setInterval(step, 1100); };
+  document.getElementById("d12-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d12-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 12 正课课件：Stage 02 复盘与“低代码向 Pro-Code 平滑迁移”架构实战</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>覆盖角色</strong>：FDE（前置部署工程师）、AI PMO（AI 项目经理）、AI 产品经理（AI PM）<br />
+<strong>阶段收官</strong>：正式交付项目 #3《全渠道零售导购与售后风控智能平台 <code>OmniRetail-FDE</code>》</p>
+</blockquote>
+<hr />
+<h2>一、从盲目排斥到科学量化：五维技术债评估模型（<code>migration_assessor.py</code>）</h2>
+<p>为了告别技术架构会上的“我觉得 Dify 不行 / 我觉得写代码太慢”主观吵架，FDE 必须用量化评分模型评估工作流 <code>WorkflowProfile</code>：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">评估维度</th>
+<th style="text-align: center;">评分权重</th>
+<th style="text-align: left;">核心量化标准</th>
+<th style="text-align: left;">对应迁移动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>编排复杂度 (<code>node_count</code>)</strong></td>
+<td style="text-align: center;"><code>+25 / +10</code></td>
+<td style="text-align: left;"><code>&gt; 12</code> 节点蜘蛛网加 25 分；<code>&gt; 6</code> 加 10 分</td>
+<td style="text-align: left;">拆出复杂分支进入 Python 领域状态机</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>并发吞吐 (<code>avg_qps_peak</code>)</strong></td>
+<td style="text-align: center;"><code>+25 / +10</code></td>
+<td style="text-align: left;"><code>&gt;= 20 QPS</code> 加 25 分；<code>&gt;= 5 QPS</code> 加 10 分</td>
+<td style="text-align: left;">拆出转发损耗进入 FastAPI <code>async</code> 连接池</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>状态循环 (<code>has_cyclic_loops</code>)</strong></td>
+<td style="text-align: center;"><code>+20</code></td>
+<td style="text-align: left;">存在反复校验、工具重查与自我修正回环</td>
+<td style="text-align: left;">采用 LangGraph <code>StateGraph</code> 原生支持有向有环图</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>权限与事务 (<code>needs_strict_rbac_and_tx</code>)</strong></td>
+<td style="text-align: center;"><code>+20</code></td>
+<td style="text-align: left;">强依赖企业内部数据库事务锁或细粒度 RBAC</td>
+<td style="text-align: left;">资金、风控、审批核心逻辑下沉本地可控微服务</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>极限延迟 SLA (<code>target_p95_ms</code>)</strong></td>
+<td style="text-align: center;"><code>+10</code></td>
+<td style="text-align: left;">严格要求 <code>&lt;= 250 ms</code>（大促/高频即时反馈）</td>
+<td style="text-align: left;">热路径使用 BFF 直连与静态兜底规避多跳损耗</td>
+</tr>
+</tbody>
+</table>
+<h3>三档决策判定阈值（<code>debt_score</code> 0–100）</h3>
+<ul>
+<li><strong><code>0 – 34</code> 分 → <code>KEEP_LOWCODE</code></strong>：坚决不折腾代码化！留在 Coze/Dify 用几分钟迭代 Prompt 是最高 ROI。</li>
+<li><strong><code>35 – 64</code> 分 → <code>HYBRID_BFF_EXTRACT</code>（推荐黄金过度态）</strong>：采用我们在 Day 09–11 构建的 <strong><code>OmniRetail-FDE</code> 混合架构</strong>——让 FastAPI BFF 扛下鉴权、防薅、SKU 拼盘、限流和降级；仅让 Dify 担当下游无头语义节点。</li>
+<li><strong><code>65 – 100</code> 分 → <code>MIGRATE_TO_PROCODE</code></strong>：明确触及低代码吞吐、状态循环与财务可控极限，启动 <strong>绞杀者模式（Strangler Fig Pattern）</strong> 分五阶段稳步迁出。</li>
+</ul>
+<hr />
+<h2>二、绞杀者模式（Strangler Fig）：零停机迁出核心节点实战步奏</h2>
+<p>绝对不要搞“停掉 Dify 一夜重写出新系统”的 Big-Bang 冒险重写！因为我们已经在 Day 09 建好了 <strong>FastAPI Headless BFF 网关</strong>，迁移对前端 React 商城是 <strong>100% 透明零感知</strong>的：</p>
+<ol>
+<li><strong>Step 1（网关前置固定）</strong>：React 商城永远只调企业内部 <code>/api/v1/retail/chat/stream</code>，永远不直接连 Dify。</li>
+<li><strong>Step 2（逻辑抽离试跑）</strong>：把最耗钱、最脆弱的节点（比如退款金额判定、多轮参数抽取）写成 <code>aftersale_rules.py</code> 与 Stage 04 要学的 LangGraph 原生代码模块。</li>
+<li><strong>Step 3（Shadow Traffic 影子流量比对）</strong>：同一个用户请求同时过 Dify 旧路与 Pro-Code 新路，AI QA 对比双方结果差异（<code>&gt;=99%</code> 一致且延迟暴降 70%）。</li>
+<li><strong>Step 4（灰度切换开关）</strong>：按租户 ID 从 5% → 50% → 100% 把 BFF 内部路由指针从 HTTP 调 Dify 切成进程内直接调用 Pro-Code Python 协程函数。</li>
+<li><strong>Step 5（下线冗余节点与成本结算）</strong>：低代码平台仅保留给运营人员做营销文案快速实验，核心主链路平台授权费用直降 ~42%，P95 延迟从 ~700ms 降至 ~180ms 级别。</li>
+</ol>
+<hr />
+<h2>三、AI PMO 与项目复盘：Stage 02（7 天）全景串联</h2>
+<p>回顾我们在 <strong>Stage 02（Day 06 – Day 12 · 56 课时）</strong> 亲手搭建并验证的企业工程积木：<br />
+1. <strong>Day 06</strong>：Coze / Dify 技术选型雷达与统一 Python 客户端适配；<br />
+2. <strong>Day 07</strong>：Coze 自定义 FastAPI OpenAPI Plugin 挂载与多轮缺失槽位追问；<br />
+3. <strong>Day 08</strong>：Dify <code>omni_aftersale.yml</code> 导出、GitOps DSL Linter 与明文密钥门禁阻断；<br />
+4. <strong>Day 09</strong>：Headless BFF 网关落地，React 商城 SSE 混合推送 <code>product_card</code> 彻底消灭价格幻觉；<br />
+5. <strong>Day 10</strong>：OmniRetail 电商售后四态状态机与 ¥20 防薅红线 HITL 人机协同审批；<br />
+6. <strong>Day 11</strong>：TokenBucket 限流、<code>&lt;100ms</code> 静态降级兜底与 10 题电商黄金集 AI QA 自动打分；<br />
+7. <strong>Day 12</strong>：低代码向 Pro-Code 迁移评估 &amp; <strong>端到端交付企业级双端分离平台《项目 #3 OmniRetail-FDE》</strong>！</p>
+<blockquote>
+<p><strong>无缝衔接 Stage 03 预告（Day 13 起）</strong>：在《OmniRetail-FDE》中面对几十万字《退换货大法与黑卡会员条例》时，Coze/Dify 内置默认分段切分召回常常不够精准！明天进入 <strong>Stage 03 企业级 RAG 高级检索架构（Day 13 – Day 22）</strong>，用 BM25 + 向量混合检索、Cross-Encoder 重排、GraphRAG 与 RAGAS 实战搭建项目 #4！</p>
+</blockquote>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 12 讲师一步一步带练笔记文档</h1>
+<blockquote>
+<p><strong>授课时段</strong>：16:30 – 18:00（90 分钟）<br />
+<strong>带练目标</strong>：带着学员跑通 <code>migration_assessor.py</code> 迁移量化雷达，完成 Stage 02 全体单元测试回归，并正式串联部署《项目 #3 OmniRetail-FDE》！</p>
+</blockquote>
+<hr />
+<h2>Step 1：执行三类真实企业工作流评估示例</h2>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>curriculum/stage02_lowcode_coze_dify/day12_lowcode_to_procode_migration/code
+python3<span class="w"> </span>migration_assessor.py
+</code></pre></div>
+
+<p><strong>讲师带读输出对比</strong>：<br />
+1. <code>FAQ_Weekend_Activity</code>（4 节点、1.5 QPS、无循环）：<code>debt_score = 0</code>，推荐 <strong><code>KEEP_LOWCODE</code></strong>——告诫学员千万不要过度设计。<br />
+2. <code>OmniRetail_Guide_Hybrid</code>（10 节点、12 QPS、有 RBAC）：<code>debt_score = 40</code>，推荐 <strong><code>HYBRID_BFF_EXTRACT</code></strong>——恰恰印证了我们 Stage 02 搭建的“FastAPI BFF + 无头 Dify”最佳实践！<br />
+3. <code>OmniRetail_Core_Double11</code>（22 节点、80 QPS、有循环、200ms P95）：<code>debt_score = 100</code>，推荐 <strong><code>MIGRATE_TO_PROCODE</code></strong>，预计 P95 从 ~1024ms 暴降至 ~219ms，平台额外账单下降 <code>-42.0%</code>。</p>
+<hr />
+<h2>Step 2：结合《OmniRetail-FDE》项目解释“为什么我们天生能随时平滑迁移？”</h2>
+<p>领着学生打开项目 #3 目录 <code>projects/03_omniretail_fde_platform/</code>：<br />
+- 指出其中的 <code>backend/omni_app/engine/</code> 目录：我们从第一天就没有把代码逻辑写死在浏览器点击里，而是用 Headless BFF 隔开了 React 与 Dify/Coze；今天即使把底层从 Coze 换成自写状态机或 Stage 04 的 LangGraph，前端 React 五大工作台 <strong>不用修改一行 API URL</strong>！</p>
+<hr />
+<h2>Step 3：调整参数推演临界跃迁点（35 分与 65 分阈值）</h2>
+<p>现场引导提问：<br />
+- 如果给一个只有 5 个节点的客服工作流突然加上“严苛的金融财务事务一致性 + 每秒 25 次并发 + 要求 200ms SLA”，<code>debt_score</code> 会瞬间飙升到多少？<br />
+<code>25 (QPS&gt;=20) + 20 (RBAC/TX) + 10 (P95&lt;=250) = 55</code> → 自动进入 <strong><code>HYBRID_BFF_EXTRACT</code></strong>（先把高风险事务和限流抽入 FastAPI BFF，工作流语言节点再按需逐步下沉）。</p>
+<hr />
+<h2>Step 4：运行 Day 12 与 Stage 02 全阶段 Pytest 验收</h2>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day12.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>进一步回到仓库根目录运行整个 Stage 02（Day 06 – Day 12）联合测试：</p>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>curriculum/stage02_lowcode_coze_dify<span class="w"> </span>-v
+</code></pre></div>
+
+<hr />
+<h2>Step 5：课堂结业任务——为本项目《OmniRetail-FDE》输出正式“架构迁移备忘录”</h2>
+<p><strong>交付要求</strong>：<br />
+1. 选定你所在公司或面试拟讲的一个真实 AI 场景，定义其 <code>WorkflowProfile</code> 数据并写入 <code>test_day12.py</code> 新增一条用例。<br />
+2. 思考：若将其拆为 Pro-Code，哪两个 Stage 03 / Stage 04 技术栈工具会立刻派上用场？（引导提前预习 Hybrid RAG 与 LangGraph <code>StateGraph</code>）。</p>
+<hr />
+<h2>高频 FAQ 讲师标准应答</h2>
+<ol>
+<li><strong>Q：面试官问“你既学了 Coze/Dify 又学了 LangGraph/FastAPI，在实际公司里到底怎么选？”怎么答最加分？</strong><br />
+<strong>A</strong>：直接亮出我们今天的“35/65 量化评估矩阵”和“绞杀者渐进迁出架构”！<em>“第 1 周用 Coze/Dify 验证 PMF 跑通业务闭环；一旦发现节点超过 12 个、峰值过 20 QPS 或涉资费防薅，立即先套 FastAPI Headless BFF 把鉴权、SKU 卡与状态机抽到 Pro-Code（混合过渡）；真到超百 QPS 核心交易再把长程循环迁进 LangGraph——让 React 前端全程无感知升级！”</em></li>
+</ol>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day12_lab_demo.gif" alt="day12 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day12 源码与 Pytest 测试用例录制 · day12_lab_demo.gif</div>
+      </div>
+      <h1>Day 12 课堂代码实操记录（Lab Execution Log）</h1>
+<blockquote>
+<p><strong>实操日期</strong>：Day 12（16:30 – 18:00）<br />
+<strong>工作目录</strong>：<code>curriculum/stage02_lowcode_coze_dify/day12_lowcode_to_procode_migration/code</code><br />
+<strong>录屏成品</strong>：<code>../exports/day12_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心交付文件清单</h2>
+<ol>
+<li><a href="file:///home/antigravity/ab6539763/FDE_70124/curriculum/stage02_lowcode_coze_dify/day12_lowcode_to_procode_migration/code/migration_assessor.py"><code>migration_assessor.py</code></a>：基于节点规模、QPS 峰值、有状态循环、RBAC 事务和 P95 延迟的五维低代码技术债量化评估引擎。</li>
+<li><a href="file:///home/antigravity/ab6539763/FDE_70124/curriculum/stage02_lowcode_coze_dify/day12_lowcode_to_procode_migration/code/test_day12.py"><code>test_day12.py</code></a>：Pytest 自动化回归断言（验证轻量场景保留低代码、重型高并发场景明确触发向 Pro-Code 迁移及P95/成本优化量化依据）。</li>
+</ol>
+<hr />
+<h2>二、真机命令执行实录</h2>
+<h3>1. 运行三类企业工作流迁移量化对比</h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python3<span class="w"> </span>migration_assessor.py
+<span class="o">{</span>
+<span class="w">  </span><span class="s2">"workflow_name"</span>:<span class="w"> </span><span class="s2">"FAQ_Weekend_Activity"</span>,
+<span class="w">  </span><span class="s2">"debt_score"</span>:<span class="w"> </span><span class="m">0</span>,
+<span class="w">  </span><span class="s2">"recommendation"</span>:<span class="w"> </span><span class="s2">"KEEP_LOWCODE"</span>,
+<span class="w">  </span><span class="s2">"dify_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">274</span>.8,
+<span class="w">  </span><span class="s2">"procode_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">66</span>.2,
+<span class="w">  </span><span class="s2">"monthly_platform_cost_delta_pct"</span>:<span class="w"> </span><span class="m">0</span>.0
+<span class="o">}</span>
+<span class="o">{</span>
+<span class="w">  </span><span class="s2">"workflow_name"</span>:<span class="w"> </span><span class="s2">"OmniRetail_Guide_Hybrid"</span>,
+<span class="w">  </span><span class="s2">"debt_score"</span>:<span class="w"> </span><span class="m">40</span>,
+<span class="w">  </span><span class="s2">"recommendation"</span>:<span class="w"> </span><span class="s2">"HYBRID_BFF_EXTRACT"</span>,
+<span class="w">  </span><span class="s2">"dify_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">454</span>.0,
+<span class="w">  </span><span class="s2">"procode_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">104</span>.6,
+<span class="w">  </span><span class="s2">"monthly_platform_cost_delta_pct"</span>:<span class="w"> </span>-18.0
+<span class="o">}</span>
+<span class="o">{</span>
+<span class="w">  </span><span class="s2">"workflow_name"</span>:<span class="w"> </span><span class="s2">"OmniRetail_Core_Double11"</span>,
+<span class="w">  </span><span class="s2">"debt_score"</span>:<span class="w"> </span><span class="m">100</span>,
+<span class="w">  </span><span class="s2">"recommendation"</span>:<span class="w"> </span><span class="s2">"MIGRATE_TO_PROCODE"</span>,
+<span class="w">  </span><span class="s2">"dify_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">1024</span>.0,
+<span class="w">  </span><span class="s2">"procode_estimated_p95_ms"</span>:<span class="w"> </span><span class="m">219</span>.0,
+<span class="w">  </span><span class="s2">"monthly_platform_cost_delta_pct"</span>:<span class="w"> </span>-42.0
+<span class="o">}</span>
+</code></pre></div>
+
+<h3>2. 运行 Pytest 验证</h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day12.py<span class="w"> </span>-v
+test_day12.py::test_simple_workflow_stays_in_lowcode<span class="w"> </span>PASSED<span class="w">              </span><span class="o">[</span><span class="w"> </span><span class="m">50</span>%<span class="o">]</span>
+test_day12.py::test_complex_high_qps_workflow_migrates_to_procode<span class="w"> </span>PASSED<span class="w"> </span><span class="o">[</span><span class="m">100</span>%<span class="o">]</span>
+</code></pre></div>
+
+<hr />
+<h2>三、踩坑与阶段总结</h2>
+<ul>
+<li><strong>切忌全盘否定低代码</strong>：<code>KEEP_LOWCODE</code> 是我们特地写进测试断言的一等公民分支，提醒工程师用 80% 敏捷低代码覆盖快速试错业务，把稀缺资深研发人力集中在那 20% 真正值得写 Pro-Code 的核心节点上。</li>
+<li><strong>Stage 02 联合验证全通</strong>：从 Day 06 到 Day 12 全部 7 天的 Python 核心引擎与单测均已零外部依赖在离线 sandbox 中可 100% 复现验证，随时做好向项目 #3 <code>OmniRetail-FDE</code> 汇合上线准备！</li>
+</ul>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY12</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 12：Stage 02 终章复盘与低代码向 Pro-Code 平滑迁移", "subtitle": "用科学评分模型打破技术栈路线之争，完成项目 #3《OmniRetail-FDE》全栈正式交付", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "欢迎来到 Stage 02 的最后一天 Day 12。今天既是一场高阶架构思考课，也是项目 #3 OmniRetail-FDE 的结业验收日。", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 12 八小时架构复盘与交付日安排", "subtitle": "低代码瓶颈认知 → 五维量化评估器 → 绞杀者迁移路径 → 7 天总复习 → 项目 #3 交付", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "节奏安排非常清晰，上午破除技术教条，下午总复盘与项目验收。", "diagram_id": null}, {"id": "s03_primer_analogy", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：活动板房 vs 半永久工坊 vs 钢筋大厦", "subtitle": "为什么最好的建筑师和 FDE 都反对“非此即彼”的架构教条？", "bullets": [], "left_title": "过度工程派误区", "left_bullets": ["300人小工具一上来就建复杂微服务集群", "开发3个月业务风口已经冷却，ROI 严重为负", "小改动都要走发版审批，被产品经理嫌慢"], "right_title": "低代码万能派灾难", "right_bullets": ["22 个分支 + 死循环全堆在网页拖线画布里", "双十一 80 QPS 一来平台代理多跳超时崩溃", "无法写本地单元测试，改个提示词战战兢兢"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "引导学生站在投入产出比 ROI 的全局工程视角看架构。", "diagram_id": null}, {"id": "s04_primer_signals", "layout": "two_col", "stage_tag": "导引课", "title": "导引重点：触发低代码迁移警戒的五大硬核信号", "subtitle": "发现超过 2 条警戒线命中，就该立刻召集 FDE 与 PMO 启动抽离评估", "bullets": [], "left_title": "复杂度与并发信号", "left_bullets": ["画布连线节点超过 12 个形成蜘蛛网", "大促高并发峰值达到 >= 20 QPS", "存在必须多次试错反思的循环节点（Cycles）"], "right_title": "安全与 SLA 极限信号", "right_bullets": ["强绑定企业财务数据库事务与细粒度 RBAC", "业务要求 P95 <= 250ms 毫秒级交互反馈", "平台按消息或 Token 抽成费用暴涨超过自建成本"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "把架构争论转化成白纸黑字的 5 条信号。", "diagram_id": null}, {"id": "s05_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：从工程警戒信号直通量化评分器源码", "subtitle": "用 60 行 Python 给每一个工作流打出一张“是否迁出体检报告单”", "bullets": [], "left_title": "导引课架构诉求", "left_bullets": ["输入节点数、QPS、循环与 SLA 等客观参数", "精准分辨留存、BFF 混合或全量迁出三档", "算出可向管理层汇报的延迟与成本收益数字"], "right_title": "migration_assessor.py 模块", "right_bullets": ["WorkflowProfile 6 维精准建模", "debt_score (0–100) + 3 档清晰建议", "输出 Dify vs Pro-Code P95 对比与 -42% 月成本"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "切入架构矩阵图，展示具体分数线。", "diagram_id": null}, {"id": "s06_diagram_matrix", "layout": "diagram", "stage_tag": "正课精讲", "title": "低代码 ↔ 混合 BFF ↔ Pro-Code 三阶决策矩阵", "subtitle": "0–34 分留低代码，35–64 分混合抽离，65–100 分迁入 Pro-Code", "bullets": ["低于 35 分：KEEP_LOWCODE，保留在 Coze/Dify 极致省事", "35~64 分：HYBRID_BFF_EXTRACT，这正是本项目 OmniRetail-FDE 的现行优雅结构", "65 分以上：MIGRATE_TO_PROCODE，获得 -75% 延时降幅与 -42% 平台月账单节约"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "重点标出项目中 35-64 混合架构的实用性。", "diagram_id": "migration_decision_matrix"}, {"id": "s07_diagram_strangler", "layout": "diagram", "stage_tag": "正课精讲", "title": "零停机绞杀者（Strangler Fig）五步演进流水线", "subtitle": "绝对禁止停服重写！借助 Day 09 的 BFF 实现对商城前端 0 感知逐块替换", "bullets": ["前端始终咬住 /api/v1/retail 门面绝不直连底层变化引擎", "用 Shadow Traffic 双跑比对确保迁出前后业务精度不倒退", "按租户 5%→50%→100% 灰度切换，秒级可回滚"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "告诉学生这是大厂系统演进最标准的架构手法。", "diagram_id": "strangler_fig_rollout"}, {"id": "s08_code_scoring", "layout": "code", "stage_tag": "正课精讲", "title": "代码精讲 1：五维技术债扣分引擎（migration_assessor.py）", "subtitle": "节点复杂度、并发 QPS、循环依赖、事务 RBAC 与极低 P95 诉求联合加权", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "if profile.node_count > 12:\n    score += 25\n    reasons.append(\"阶段1: 将超 12 节点的复杂条件分支与循环拆出至 Python 状态机。\")\nif profile.avg_qps_peak >= 20.0:\n    score += 25\n    reasons.append(\"阶段2: 高 QPS 峰值场景剥离平台转发损耗，迁入 FastAPI async 连接池。\")\nif profile.has_cyclic_loops:\n    score += 20\nif profile.needs_strict_rbac_and_tx:\n    score += 20\nif profile.target_p95_ms <= 250.0:\n    score += 10\n", "code_notes": ["每条扣分都会动态追加一段清晰可执行的技术架构重构计划步骤", "满分 100 封顶，逻辑直白透明度极高，直接附入 PMO 立项文档"], "highlight_box": "", "speaker_notes": "带领学员读懂每项加分的工程意义。", "diagram_id": null}, {"id": "s09_code_roi", "layout": "code", "stage_tag": "正课精讲", "title": "代码精讲 2：可汇报的 P95 延迟与平台月成本测算", "subtitle": "面向技术总监与 PMO 审批预算最有说服力的量化表格", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "dify_p95 = round(180.0 + profile.node_count * 22.0 + profile.avg_qps_peak * 4.5, 1)\nprocode_p95 = round(45.0 + profile.node_count * 5.0 + profile.avg_qps_peak * 0.8, 1)\ncost_delta_pct = round(\n    -42.0 if rec == \"MIGRATE_TO_PROCODE\" else (-18.0 if rec == \"HYBRID_BFF_EXTRACT\" else 0.0), 1\n)\n", "code_notes": ["直观体现低代码按节点逐跳渲染序列化耗时 vs Pro-Code 内存调用速度差", "清晰告知非必要迁出不产生负成本（KEEP_LOWCODE 为 0.0% 折腾代价）"], "highlight_box": "", "speaker_notes": "教会程序员学会用财务账与 SLA 指标去争取架构重构时间。", "diagram_id": null}, {"id": "s10_stage2_recap", "layout": "two_col", "stage_tag": "正课精讲", "title": "Stage 02（Day 06 – Day 12）技术栈七天全景大复盘", "subtitle": "从低代码拖拽起步，一路进化出可灰度、可压测、抗防薅的企业级交付物", "bullets": [], "left_title": "Day 06 ~ Day 09 筑底", "left_bullets": ["Day 06：Coze / Dify 对比评估与双端 API 适配器", "Day 07：FastAPI OpenAPI Plugin 多轮槽位查单", "Day 08：Dify YAML GitOps DSL Linter 安全扫描门禁", "Day 09：Headless BFF + React SSE 商品卡片推流"], "right_title": "Day 10 ~ Day 12 成城", "right_bullets": ["Day 10：OmniRetail 售后四态状态机与 ¥20 防薅 HITL", "Day 11：TokenBucket 限流、<100ms 兜底 & 10 题 QA", "Day 12：低代码迁移雷达 + #3 前后端分离平台交付"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "用这两列清晰勾勒出整个 Stage 02 的知识环环相扣。", "diagram_id": null}, {"id": "s11_pmo_role", "layout": "role_focus", "stage_tag": "岗位实战", "title": "AI PMO & FDE 技术迁移路线图协同规范", "subtitle": "如何在不打断业务日常上新前提下安排迁移排期", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "PMO 管理金律：千万别等到低代码彻底卡死才临时救火重写；分数过 50 分就要把重热点排入下个 Sprint！", "speaker_notes": "对齐 AI PMO 角色职责。", "diagram_id": null}, {"id": "s12_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "三类场景评估 → 解读 BFF 混合架构价值 → 边界跳变推演 → Stage 02 全套 Pytest → 项目#3验收", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带学员一起走完最后冲刺验收。", "diagram_id": null}, {"id": "s13_pytest_code", "layout": "code", "stage_tag": "代码带练", "title": "Day 12 迁移策略双断言测试（test_day12.py）", "subtitle": "既防盲目过渡工程（简单留低代码），也保重型核心系统坚决迁出收益", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_simple_workflow_stays_in_lowcode():\n    res = assess_migration(WorkflowProfile(\"MVP_Promo_Bot\", 4, 500, 1.0, False, False, 1500.0))\n    assert res.recommendation == \"KEEP_LOWCODE\" and res.debt_score < 35\n\ndef test_complex_high_qps_workflow_migrates_to_procode():\n    res = assess_migration(WorkflowProfile(\"Double11_Core_Aftersale\", 20, 200000, 75.0, True, True, 200.0))\n    assert res.recommendation == \"MIGRATE_TO_PROCODE\" and res.debt_score >= 65\n    assert res.procode_estimated_p95_ms < res.dify_estimated_p95_ms * 0.5\n    assert res.monthly_platform_cost_delta_pct < 0\n", "code_notes": ["验证核心系统迁出后预期 P95 延迟至少砍半（< 0.5x）", "验证平台授权费用明显负增长优化"], "highlight_box": "", "speaker_notes": "演示 test_day12 断言通过。", "diagram_id": null}, {"id": "s14_project3_tour", "layout": "two_col", "stage_tag": "岗位实战", "title": "项目 #3《OmniRetail-FDE》全栈五合一工作台导览", "subtitle": "React 18.3 + AntD 5 + TailwindCSS 前后端分离企业级平台成品验收", "bullets": [], "left_title": "消费者与售后核心台", "left_bullets": ["1. 智能导购工作台：BFF SSE 实时注入真库商品卡 + 车购联动", "2. 售后风控审批台：四态状态机裁决 + 防薅红线 HITL 审单", "3. Dify DSL 治理台：一键检查 YAML 版本规范与密钥泄露"], "right_title": "质量与高可用监控台", "right_bullets": ["4. Intent QA 评测室：10 题黄金集自动打分，展示 100% 防薅率", "5. AIOps 运行监控台：TokenBucket 压测、强制降级开关 & Prometheus", "支持导购/运营主管/管理员一键角色切换演示 RBAC"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "对标真实部署目录 03_omniretail_fde_platform 逐页点名。", "diagram_id": null}, {"id": "s15_preview_stage03", "layout": "two_col", "stage_tag": "正课精讲", "title": "下阶段开启：Stage 03 企业级高级 RAG 实战（Day 13–22）", "subtitle": "为什么仅仅靠 Coze/Dify 默认知识库切片，在十万份精准手册前会漏答错答？", "bullets": [], "left_title": "Stage 02 默认低代码 RAG 局限", "left_bullets": ["固定 500 字符切分经常把整张表格或核心法条腰斩", "纯向量检索对特定 SKU 编号（XJ-902）及专有名词漏召", "缺乏 Cross-Encoder 重排、多跳图谱与 RAGAS 量化定位"], "right_title": "Stage 03 即将掌握的硬核武器", "right_bullets": ["BM25 + Dense Vector 混合检索与 RRF 倒排融合", "BGE-Reranker 重排、Contextual Compression 与 GraphRAG", "交付项目 #4：企业级知识库高精检索 RAG 平台！"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "自然承接明天 Day 13 的高级 RAG 课程。", "diagram_id": null}, {"id": "s16_interview_tips", "layout": "two_col", "stage_tag": "岗位实战", "title": "大厂 AI FDE / 架构师面试高频题标准答题模板", "subtitle": "把今天学到的知识压缩成面试官最想听到的 30 秒结构化表达", "bullets": [], "left_title": "高频面试问题", "left_bullets": ["“你们线上用过 Dify/Coze 吗？做着做着遇到过什么痛点怎么破的？”", "“为什么不直接把 Dify 的聊天框用 iframe 嵌进你们商城？”"], "right_title": "标准高分应答口诀", "right_bullets": ["1. 用 Headless BFF 网关隔离开前端交互、JWT 鉴权、防薅与真库 SKU 注入", "2. 建五维技术债雷达，超 35/65 分阈值用绞杀者模式无痛切至自研代码与兜底"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "提供直接可进简历的实操表达。", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与 Stage 02 总结业验收清单", "subtitle": "真实命令行执行录屏见 exports/day12_lab_demo.gif", "bullets": [], "left_title": "今日必跑通过命令", "left_bullets": ["$ python3 migration_assessor.py", "$ python3 -m pytest test_day12.py -v（2 passed）", "$ pytest curriculum/stage02_lowcode_coze_dify -v（全阶段绿）"], "right_title": "Stage 02 结业通行证", "right_bullets": ["手握 Day 06–12 全套 7 天 PPT / PDF / 动画 HTML / 实操 GIF", "掌握 Coze/Dify GitOps、BFF、状态机防薅与限流兜底全链路", "亲手构建并运行验证通过项目 #3《OmniRetail-FDE》全栈平台！"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "确认全班通过全部测试验收。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "阶段收官", "title": "Stage 02 圆满收官！下一站：Stage 03 高级 RAG 实战（Day 13）", "subtitle": "从低代码敏捷原型到可抗双十一的企业全栈 BFF 平台，你的 FDE 武器库已再添核心大将！", "bullets": ["不迷信也不偏激：用 KEEP_LOWCODE / HYBRID_BFF / MIGRATE_PROCODE 五维科学选型", "绞杀者渐进迁出：借由 Headless BFF 网关实现前端 0 感知灰度演进至自研引擎", "双端全栈交付：#3《OmniRetail-FDE》5 大工作台与 E2E 自动化验收集现已交付就绪", "明日预习：思考为什么纯向量匹配找不准精确SKU型号如“RX-780Pro”——迎接 BM25 + 混合 RAG！"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Stage 03 启航预告：Day 13–22 深入文档精解析、BM25+Vector RRF 混合检索、BGE Rerank、GraphRAG 与 RAGAS，构建项目 #4！", "speaker_notes": "热烈祝贺学员完成 Stage 02 共 56 课时的系统实战学习！", "diagram_id": null}];
+  const diagrams = {"migration_decision_matrix": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">Coze/Dify 低代码向 Pro-Code 渐进式迁移三阶决策体系</text>\n\n  <rect x=\"45\" y=\"96\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"205\" y=\"134\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">0–34分：KEEP_LOWCODE</text>\n  <text x=\"70\" y=\"172\" font-size=\"13.5\" fill=\"#0F172A\">• 节点数量 &lt;= 6 清晰直白</text>\n  <text x=\"70\" y=\"202\" font-size=\"13.5\" fill=\"#0F172A\">• 峰值并发 QPS &lt; 5 req/s</text>\n  <text x=\"70\" y=\"232\" font-size=\"13.5\" fill=\"#0F172A\">• 无环流、无强资金事务锁</text>\n  <text x=\"70\" y=\"274\" font-size=\"13.5\" font-weight=\"700\" fill=\"#047857\">策略：保留在 Coze/Dify</text>\n  <text x=\"70\" y=\"302\" font-size=\"13\" fill=\"#475569\">严禁过度设计，享受分钟级试错迭代速度！</text>\n\n  <rect x=\"400\" y=\"96\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2.2\"/>\n  <text x=\"560\" y=\"134\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">35–64分：HYBRID_BFF</text>\n  <text x=\"425\" y=\"172\" font-size=\"13.5\" fill=\"#0F172A\">• 中大型零售导购（7~12 节点）</text>\n  <text x=\"425\" y=\"202\" font-size=\"13.5\" fill=\"#0F172A\">• 需要 RBAC、防薅与实时 SKU 卡</text>\n  <text x=\"425\" y=\"232\" font-size=\"13.5\" fill=\"#0F172A\">• 项目 #3 OmniRetail 当前架构</text>\n  <text x=\"425\" y=\"274\" font-size=\"13.5\" font-weight=\"700\" fill=\"#1D4ED8\">策略：BFF 抽离确定性规则</text>\n  <text x=\"425\" y=\"302\" font-size=\"13\" fill=\"#475569\">FastAPI 管鉴权防薅兜底，Dify 管语义，成本 -18%</text>\n\n  <rect x=\"755\" y=\"96\" width=\"320\" height=\"270\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2.2\"/>\n  <text x=\"915\" y=\"134\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">65–100分：MIGRATE_PROCODE</text>\n  <text x=\"780\" y=\"172\" font-size=\"13.5\" fill=\"#0F172A\">• 超 12 节点且需反思循环回图</text>\n  <text x=\"780\" y=\"202\" font-size=\"13.5\" fill=\"#0F172A\">• 大促高峰 &gt;= 20 QPS 需 async 池</text>\n  <text x=\"780\" y=\"232\" font-size=\"13.5\" fill=\"#0F172A\">• P95 &lt;= 250ms 极端严苛要求</text>\n  <text x=\"780\" y=\"274\" font-size=\"13.5\" font-weight=\"700\" fill=\"#B45309\">策略：绞杀者迁入 LangGraph</text>\n  <text x=\"780\" y=\"302\" font-size=\"13\" fill=\"#475569\">P95 延迟从 1s 降至 ~219ms，平台费用 -42%</text>\n\n  <rect x=\"45\" y=\"400\" width=\"1030\" height=\"138\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"72\" y=\"438\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">架构师演进准则：先用 Day 09 Headless BFF 解耦前后端，未来任何时刻迁移前端代码均 0 修改！</text>\n  <text x=\"72\" y=\"472\" font-size=\"14\" fill=\"#E2E8F0\">• Stage 02 的价值就是让你快速拿到线上真实反馈；Stage 03–04 即将为你补齐迁入全自研 RAG 与 LangGraph 所需的核武器。</text>\n  <text x=\"72\" y=\"504\" font-size=\"14\" fill=\"#34D399\">• 完整 5 维得分函数详见 migration_assessor.py（经 pytest 验证无误）。</text>\n</svg>\n", "strangler_fig_rollout": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a12\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">零停机绞杀者迁移流水线（Strangler Fig Progressive Offloading）</text>\n\n  <rect x=\"45\" y=\"102\" width=\"180\" height=\"190\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"135\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1D4ED8\">Phase 1 · 锁定门面</text>\n  <text x=\"64\" y=\"174\" font-size=\"13\" fill=\"#0F172A\">React 商城统一切至</text>\n  <text x=\"64\" y=\"198\" font-size=\"13\" fill=\"#0F172A\">/api/v1/retail BFF</text>\n  <text x=\"64\" y=\"232\" font-size=\"12.5\" fill=\"#047857\">✓ 前端彻底解耦</text>\n\n  <rect x=\"255\" y=\"102\" width=\"180\" height=\"190\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"345\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0F172A\">Phase 2 · 抽热路径</text>\n  <text x=\"274\" y=\"174\" font-size=\"13\" fill=\"#0F172A\">用 Python 重写防薅</text>\n  <text x=\"274\" y=\"198\" font-size=\"13\" fill=\"#0F172A\">与售后状态机热节点</text>\n  <text x=\"274\" y=\"232\" font-size=\"12.5\" fill=\"#047857\">✓ 覆盖 pytest 单测</text>\n\n  <rect x=\"465\" y=\"102\" width=\"180\" height=\"190\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"555\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#B45309\">Phase 3 · 影子比对</text>\n  <text x=\"484\" y=\"174\" font-size=\"13\" fill=\"#0F172A\">同一请求并行双跑</text>\n  <text x=\"484\" y=\"198\" font-size=\"13\" fill=\"#0F172A\">Dify 旧路与新 Pro-Code</text>\n  <text x=\"484\" y=\"232\" font-size=\"12.5\" fill=\"#B45309\">✓ 黄金集比对 &gt;=99%</text>\n\n  <rect x=\"675\" y=\"102\" width=\"180\" height=\"190\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"765\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#047857\">Phase 4 · 灰度切流</text>\n  <text x=\"694\" y=\"174\" font-size=\"13\" fill=\"#0F172A\">5% → 50% → 100%</text>\n  <text x=\"694\" y=\"198\" font-size=\"13\" fill=\"#0F172A\">BFF 内部切换路由指针</text>\n  <text x=\"694\" y=\"232\" font-size=\"12.5\" fill=\"#047857\">✓ 秒级回滚安全可控</text>\n\n  <rect x=\"885\" y=\"102\" width=\"190\" height=\"190\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"980\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#1D4ED8\">Phase 5 · 收编沉淀</text>\n  <text x=\"904\" y=\"174\" font-size=\"13\" fill=\"#0F172A\">低代码退居运营实验区</text>\n  <text x=\"904\" y=\"198\" font-size=\"13\" fill=\"#0F172A\">核心引擎迁入 LangGraph</text>\n  <text x=\"904\" y=\"232\" font-size=\"12.5\" fill=\"#1D4ED8\">✓ 延时降75% 费用-42%</text>\n\n  <line x1=\"225\" y1=\"197\" x2=\"251\" y2=\"197\" stroke=\"#1D4ED8\" stroke-width=\"2.2\" marker-end=\"url(#a12)\"/>\n  <line x1=\"435\" y1=\"197\" x2=\"461\" y2=\"197\" stroke=\"#1D4ED8\" stroke-width=\"2.2\" marker-end=\"url(#a12)\"/>\n  <line x1=\"645\" y1=\"197\" x2=\"671\" y2=\"197\" stroke=\"#1D4ED8\" stroke-width=\"2.2\" marker-end=\"url(#a12)\"/>\n  <line x1=\"855\" y1=\"197\" x2=\"881\" y2=\"197\" stroke=\"#1D4ED8\" stroke-width=\"2.2\" marker-end=\"url(#a12)\"/>\n\n  <rect x=\"45\" y=\"340\" width=\"1030\" height=\"195\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.5\"/>\n  <text x=\"72\" y=\"382\" font-size=\"16\" font-weight=\"700\" fill=\"#0F172A\">Stage 02（56 课时）完美结业并全面衔接后续阶段：</text>\n  <text x=\"72\" y=\"420\" font-size=\"14\" fill=\"#334155\">• 今日同步交付项目 #3《OmniRetail-FDE》前后端分离全栈平台（React 18 + AntD 5 + FastAPI BFF + 5 大业务工作台）。</text>\n  <text x=\"72\" y=\"456\" font-size=\"14\" fill=\"#334155\">• 明日 Day 13 起正式进入 Stage 03《企业级 RAG 高级检索架构（BM25 + Dense + Rerank + GraphRAG + RAGAS）》，打造项目 #4！</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

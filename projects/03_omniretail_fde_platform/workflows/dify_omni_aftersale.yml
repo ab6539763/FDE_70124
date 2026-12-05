@@ -1,0 +1,43 @@
+app:
+  name: OmniRetail-Aftersale-Flow
+  mode: advanced-chat
+  description: 全渠道零售智能导购与售后风控合规工作流
+version: 0.1.3
+kind: app
+workflow:
+  graph:
+    nodes:
+      - id: node_start
+        data:
+          type: start
+          title: 买家咨询与售后入口
+      - id: node_intent
+        data:
+          type: question-classifier
+          title: 购物导购 vs 退换货售后 vs 防薅威胁识别
+          classes:
+            - name: pre_sale_guide
+            - name: aftersale_claim
+            - name: abuse_threat
+      - id: node_order_tool
+        data:
+          type: tool
+          title: 订单实库查询接口
+          api_key_ref: ${OMNI_INTERNAL_TOKEN}
+      - id: node_guardrail
+        data:
+          type: code
+          title: ¥20 现金红线与7天/生鲜确定性状态机
+      - id: node_answer
+        data:
+          type: answer
+          title: 推送结构化商品卡或政策引文安抚答复
+    edges:
+      - source: node_start
+        target: node_intent
+      - source: node_intent
+        target: node_order_tool
+      - source: node_order_tool
+        target: node_guardrail
+      - source: node_guardrail
+        target: node_answer

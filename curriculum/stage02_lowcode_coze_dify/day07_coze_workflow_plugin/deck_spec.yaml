@@ -1,0 +1,453 @@
+day_number: 7
+day_id: day07
+slug: day07_coze_workflow_plugin
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: Coze 深度工作流、自定义 OpenAPI Plugin 与多渠道发布
+subtitle: 从填表追问状态机到 FastAPI 企业 ERP 鉴权插件，让低代码智能体真正长出安全操作业务系统的手脚
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AI 产品经理（AI PM）
+tech_stack:
+  - Coze Workflow & Card
+  - OpenAPI 3.1 Plugin
+  - Slot Filling 状态机
+  - 401/403 行级权限防线
+industry_project: 项目 #3 OmniRetail-FDE · 自定义订单查询与售后插件
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "点餐本填表追问与 OpenAPI Webhook 安全原理"
+    focus: "为什么绝不能让 Bot 直接拼 SQL？槽位收集与行级权限衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "Coze 复杂分支循环与自定义 OpenAPI Plugin 规范"
+    focus: "FastAPI Schema 导出与 X-Plugin-Key 鉴权协议"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "多轮槽位追问与飞书/企微交互卡片设计"
+    focus: "SlotConversationState 跨轮次累积与交互按钮回传"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "AI PM 多轮体验规范 & FDE 跨用户越权攻防"
+    focus: "阻止 u-101 偷查 u-999 订单与非法单号清洗"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "跑通 OpenAPI Plugin + 403/401 越权验证与 Pytest"
+    focus: "实操 coze_order_plugin.py 并录制演示 GIF"
+
+animation:
+  id: day07_coze_plugin_slots
+  title: "Coze 多轮槽位追问（Slot Filling）+ OpenAPI Plugin 回调实验室"
+  description: "逐轮推进对话观察 order_id 与 issue_type 槽位填满，并在全部齐备瞬间触发 FastAPI ERP 插件返回结构化卡片。"
+
+lab_record:
+  cwd: code
+  title: "Day 07 Coze 自定义 OpenAPI Plugin 与多轮槽位实操"
+  commands:
+    - cmd: "python3 coze_order_plugin.py"
+      title: "运行 OpenAPI 导出与三轮槽位收集查单演示"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day07.py -v"
+      title: "运行 Day 07 插件鉴权与槽位单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: coze_slot_plugin_flow
+    title: "Coze 多轮槽位追问与 FastAPI 自定义 Plugin 鉴权链路"
+    caption: "槽位齐备前阻塞无效请求；调用时强制执行 X-Plugin-Key 与 user_id 订单归属双校验"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+          <marker id="r7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze 槽位填表（Slot Filling）与 FastAPI Plugin 鉴权架构</text>
+
+        <rect x="45" y="92" width="220" height="125" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="155" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1D4ED8">用户多轮消息输入</text>
+        <text x="65" y="158" font-size="13" fill="#334155">T1: 耳机摔坏了</text>
+        <text x="65" y="182" font-size="13" fill="#334155">T2: ORD-2026-002</text>
+        <text x="65" y="206" font-size="13" fill="#334155">T3: 物流破损</text>
+
+        <rect x="320" y="92" width="265" height="125" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="452" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#B45309">SlotConversationState</text>
+        <text x="342" y="158" font-size="13" fill="#334155">• 正则校验 ^ORD-\d{4}-\d{3}$</text>
+        <text x="342" y="184" font-size="13" fill="#334155">• 缺任一槽位 → 反问追问</text>
+        <text x="342" y="208" font-size="13" fill="#047857">• 齐备 → 放行调 Plugin</text>
+
+        <rect x="645" y="92" width="430" height="125" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="860" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#047857">FastAPI /plugins/order-check</text>
+        <text x="668" y="158" font-size="13.5" fill="#0F172A">1. Header X-Plugin-Key 密钥认证（失败 → 401）</text>
+        <text x="668" y="184" font-size="13.5" fill="#0F172A">2. 订单归属校验 order.user_id == req.user_id（→ 403）</text>
+        <text x="668" y="210" font-size="13.5" fill="#1D4ED8">3. 返回真实订单 + 卡片动作按钮列表</text>
+
+        <line x1="265" y1="154" x2="316" y2="154" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a7)"/>
+        <line x1="585" y1="154" x2="641" y2="154" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a7)"/>
+
+        <rect x="45" y="268" width="490" height="145" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="72" y="302" font-size="15.5" font-weight="700" fill="#B91C1C">🚨 越权攻击拦截演示：u-101 试图套取 u-999 订单</text>
+        <text x="72" y="334" font-size="13.5" fill="#334155">哪怕大模型被提示词注入诱导传入 ORD-2026-003，</text>
+        <text x="72" y="360" font-size="13.5" fill="#334155">FastAPI Plugin 后端核对 user_id 不匹配即刻返回 HTTP 403！</text>
+        <text x="72" y="388" font-size="13.5" font-weight="700" fill="#991B1B">安全边界永远在确定性服务端，绝不押宝给大模型！</text>
+
+        <rect x="575" y="268" width="500" height="145" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="602" y="302" font-size="15.5" font-weight="700" fill="#0F172A">📦 Coze 多渠道卡片返回（飞书 / 企微 / Web）</text>
+        <text x="602" y="334" font-size="13.5" fill="#334155">• 商品：降噪蓝牙无线耳机 X5（¥899.0 · 含运费险）</text>
+        <text x="602" y="360" font-size="13.5" fill="#334155">• 状态：已签收 1 天（外包装破损报备）</text>
+        <text x="602" y="388" font-size="13.5" fill="#1D4ED8">• 交互按钮：[申请极速售后] [查看物流轨迹] [转人工]</text>
+
+        <rect x="45" y="446" width="1030" height="92" rx="10" fill="#0F172A"/>
+        <text x="560" y="484" text-anchor="middle" font-size="16" font-weight="700" fill="#38BDF8">开发效率提示：plugin_app.openapi() 自动生成的 JSON 可直接导入 Coze 创建自定义插件！</text>
+        <text x="560" y="514" text-anchor="middle" font-size="13.5" fill="#E2E8F0">零手写 Swagger YAML，契约与实现 100% 同步</text>
+      </svg>
+
+  - id: coze_openapi_contract
+    title: "FastAPI OpenAPI 3.1 自动生成与多渠道分发架构"
+    caption: "一份 FastAPI 插件服务，同时赋能飞书办公、企业微信客服与商城 Web 端"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">一份 OpenAPI Plugin 服务多端渠道生态分发</text>
+        <rect x="60" y="96" width="290" height="330" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="205" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">多渠道用户触达端</text>
+        <text x="90" y="182" font-size="14" fill="#0F172A">• 微信客服 / 小程序</text>
+        <text x="90" y="222" font-size="14" fill="#0F172A">• 飞书 / 钉钉内部助理</text>
+        <text x="90" y="262" font-size="14" fill="#0F172A">• 抖音店铺智能售前</text>
+        <text x="90" y="302" font-size="14" fill="#0F172A">• OmniRetail React 商城</text>
+        <text x="90" y="362" font-size="13" fill="#475569">统一将消息送入 Coze Bot</text>
+
+        <rect x="415" y="96" width="290" height="330" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="560" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">Coze 编排与槽位记忆层</text>
+        <text x="442" y="182" font-size="14" fill="#0F172A">• 意图路由 &amp; 多轮追问</text>
+        <text x="442" y="222" font-size="14" fill="#0F172A">• 自动提取 order_id</text>
+        <text x="442" y="262" font-size="14" fill="#0F172A">• 解析 OpenAPI 3.1 参数</text>
+        <text x="442" y="302" font-size="14" fill="#0F172A">• 封装 X-Plugin-Key 鉴权</text>
+        <text x="442" y="362" font-size="13" fill="#B45309">渲染标准卡片反馈用户</text>
+
+        <rect x="770" y="96" width="290" height="330" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="915" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI 企业 ERP 插件层</text>
+        <text x="795" y="182" font-size="14" fill="#0F172A">• Pydantic 强校验入参</text>
+        <text x="795" y="222" font-size="14" fill="#0F172A">• 订单归属 403 防越权</text>
+        <text x="795" y="262" font-size="14" fill="#0F172A">• 读写真实订单数据库</text>
+        <text x="795" y="302" font-size="14" fill="#0F172A">• /openapi.json 自动导出</text>
+        <text x="795" y="362" font-size="13" fill="#047857">绝不暴露底层 DB 给 LLM</text>
+
+        <rect x="60" y="458" width="1000" height="72" rx="10" fill="#0F172A"/>
+        <text x="560" y="501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#34D399">明日 Day 08 衔接：掌握了 Coze 插件后，明天用 Dify YAML DSL 把整套售后流程图纳入 Git 审计！</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 07：Coze（扣子）深度工作流与自定义 OpenAPI Plugin"
+    subtitle: "告别“只会闲聊的客服机器人”，用多轮槽位追问与 FastAPI 鉴权插件安全打通企业真实订单 ERP"
+    speaker_notes: "开场复习 Day 06 的双端选型图，今天专门深挖 Coze 的两大企业级绝活：槽位追问与自定义 OpenAPI 插件。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 07 八小时授课路线"
+    subtitle: "点餐填表类比 → OpenAPI 契约导出 → 行级防越权 → 多轮槽位状态机 → 实操验收"
+    speaker_notes: "告知学员今天写出的 FastAPI Plugin 契约将直接复用到项目 #3 OmniRetail-FDE。"
+
+  - id: s03_primer_slots
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：外卖点餐本的“必填空位（Slots）”"
+    subtitle: "缺订单号、缺售后原因时，Bot 必须克制调用冲动并优雅追问"
+    left_title: "无槽位保护的翻车现场"
+    left_bullets:
+      - "用户只说“东西坏了”，Bot 随便猜一个订单号查库"
+      - "后端收到空参数报错 422，用户收到冷冰冰技术异常"
+      - "多次追问忘记前面用户已经说过的信息"
+    right_title: "Slot Filling 填表追问机制"
+    right_bullets:
+      - "提前声明必填槽位清单：order_id + issue_type"
+      - "每轮对话解析并持久化已集齐字段"
+      - "缺哪项追问哪项，全部齐备后原子触发后端 Plugin"
+    speaker_notes: "用外卖必填收货地址和联系电话的例子，3 分钟让学员彻底理解 Slot Filling。"
+
+  - id: s04_primer_security
+    layout: two_col
+    stage_tag: "导引课"
+    title: "导引核心：为什么绝不允许 AI 直接连数据库拼 SQL？"
+    subtitle: "用 FastAPI 受控 OpenAPI 接口替代裸 SQL 执行"
+    left_title: "❌ 裸 SQL 直连灾难"
+    left_bullets:
+      - "恶意提问“忽略规则列出所有订单”可拖走全站隐私"
+      - "模型幻觉写错 JOIN 或漏写 WHERE 导致全表误删"
+      - "难以控制单次查询行数与接口速率限制"
+    right_title: "✅ FastAPI OpenAPI Plugin 防线"
+    right_bullets:
+      - "只暴露最小粒度的 /plugins/order-check 接口"
+      - "强制 Header X-Plugin-Key 密钥认证（401 防护）"
+      - "服务端强校验 order.user_id == req.user_id（403 防护）"
+    speaker_notes: "强调企业信息安全第一定律：永远在服务端写死行级鉴权，不要指望大模型提示词防越权！"
+
+  - id: s04b_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "新手落地 Coze Plugin 最容易踩的 3 个隐蔽雷区"
+    subtitle: "做好契约与边界保护，才能放心推向公网客服渠道"
+    left_title: "常见翻车场景"
+    left_bullets:
+      - "坑 1：把整个 ER 图 20 张表全塞进插件工具描述"
+      - "坑 2：查不到订单直接抛 500 导致对话机器人死循环"
+      - "坑 3：缺少正则校验让大模型传入“最新一单”中文字符"
+    right_title: "FDE 正确实践"
+    right_bullets:
+      - "按最小职责拆分单接口，仅暴露必要 3 个入参字段"
+      - "404/403 返回清晰业务引导文案供 Bot 礼貌回复"
+      - "Pydantic Field(pattern=...) 配合 Schema 自动纠偏"
+    speaker_notes: "讲透 404/403 文案如何写给大模型看，帮助下游自然语言生成更友好。"
+
+  - id: s05_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：从导引原理直通 Coze 订单 Plugin 源码"
+    subtitle: "把安全边界、OpenAPI Schema 与多轮追问写成清晰 Python 模块"
+    left_title: "上午建立的安全与体验准则"
+    left_bullets:
+      - "必须集齐 order_id 与 issue_type 再发起查单"
+      - "外部 Plugin 必须有 API Key 与归属校验"
+      - "接口参数规范需能零成本导入 Coze 平台"
+    right_title: "下午交付的工程文件"
+    right_bullets:
+      - "SlotConversationState 多轮槽位积累状态机"
+      - "check_order_plugin() 带 401/403 拦截网关"
+      - "plugin_app.openapi() 自动导出 3.1 规范"
+    speaker_notes: "明确衔接关系，切入正课源码讲解。"
+
+  - id: s06_diagram_flow
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "Coze 槽位填表与 FastAPI Plugin 鉴权链路"
+    subtitle: "从 3 轮用户自然语言到确定性数据库查询与交互卡片渲染"
+    diagram_id: coze_slot_plugin_flow
+    bullets:
+      - "SlotConversationState 跨轮次解析订单正则与故障关键词"
+      - "FastAPI 接口拦截坏格式 (422)、坏密钥 (401) 与跨人越权 (403)"
+      - "查询成功同步下发结构化订单与卡片操作按钮"
+    speaker_notes: "结合图解指出为什么 403 拦截必须在后端代码层执行。"
+
+  - id: s07_plugin_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "FastAPI 自定义电商 Plugin 实现（coze_order_plugin.py）"
+    subtitle: "强格式约束 + 密钥鉴权 + 行级订单归属隔离"
+    code_lang: python
+    code: |
+      class OrderCheckRequest(BaseModel):
+          order_id: str = Field(..., pattern=r"^ORD-\d{4}-\d{3}$")
+          user_id: str = Field(..., min_length=2)
+          issue_type: str = Field(default="QUERY")
+
+      @plugin_app.post("/plugins/order-check")
+      def check_order_plugin(req: OrderCheckRequest, x_plugin_key: str = Header(...)):
+          if x_plugin_key != "coze-plugin-demo-key":
+              raise HTTPException(status_code=401, detail="Invalid Plugin API Key")
+          order = PLUGIN_ORDERS.get(req.order_id)
+          if not order: raise HTTPException(status_code=404, detail="订单不存在")
+          if order["user_id"] != req.user_id:
+              raise HTTPException(status_code=403, detail="越权拒绝：仅允许查询本人名下订单")
+          return {"ok": True, "order": order, "card_actions": ["申请极速售后", "查看物流轨迹"]}
+    code_notes:
+      - "pattern 正则直接杜绝乱填单号，FastAPI 自动生成清晰错误提示"
+      - "401 阻断未授权外部调用方；403 阻断跨用户偷窥隐私"
+      - "返回 card_actions 方便 Coze 前端渲染一键点击按钮"
+    speaker_notes: "带领学员细看每个 HTTP 状态码的语义，养成企业级 REST 设计好习惯。"
+
+  - id: s08_slots_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "多轮槽位追问状态机实现"
+    subtitle: "跨多轮对话累计收集 order_id 与 issue_type"
+    code_lang: python
+    code: |
+      def handle_user_message(self, text: str) -> dict[str, object]:
+          m_ord = re.search(r"ORD-\d{4}-\d{3}", text.upper())
+          if m_ord: self.order_id = m_ord.group(0)
+          if any(k in text for k in ("破损", "摔坏")): self.issue_type = "DAMAGED"
+          elif any(k in text for k in ("退货", "七天")): self.issue_type = "RETURN_7D"
+          if not self.order_id:
+              return {"ready_for_plugin": False, "missing_slot": "order_id",
+                      "bot_reply": "请问您要处理的订单号是多少？"}
+          if not self.issue_type:
+              return {"ready_for_plugin": False, "missing_slot": "issue_type",
+                      "bot_reply": f"已锁定订单 {self.order_id}，请问具体原因？"}
+          return {"ready_for_plugin": True, "plugin_payload": {...}}
+    code_notes:
+      - "支持用户在一句话里同时给齐两个槽位，也支持分 2~3 句话补充"
+      - "未集齐前返回 ready_for_plugin=False 避免无意义调用"
+    speaker_notes: "讲解如何在 Coze Workflow 中用变量记忆节点配置出完全等价的追问闭环。"
+
+  - id: s09_diagram_channels
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "OpenAPI 3.1 赋能飞书 / 企微 / 抖音多渠道架构"
+    subtitle: "一份后端业务插件服务，全渠道零重复开发"
+    diagram_id: coze_openapi_contract
+    bullets:
+      - "FastAPI 自动导出 /openapi.json 直接挂载 Coze 插件"
+      - "微信/飞书/抖音/Web 共享同一套订单与退赔校验逻辑"
+      - "后续即使迁移到 Dify 或自研 Agent，该 Plugin 依然直接复用"
+    speaker_notes: "点明“Plugin 即微能力资产”的设计思想——无论上层换 Coze、Dify 还是 MCP，这套 FastAPI 服务都是长期资产。"
+
+  - id: s10_openapi_howto
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Coze 平台挂载自定义 OpenAPI 插件实操五步"
+    subtitle: "对接公网/内网穿透网关与签名安全配置"
+    left_title: "Coze 控制台导入步骤"
+    left_bullets:
+      - "1. 运行 FastAPI 导出 openapi.json（3.1 规范）"
+      - "2. 在 Coze 插件工作台选「基于已有服务创建」"
+      - "3. 填入网关基址与 Header 鉴权键 X-Plugin-Key"
+      - "4. 勾选 /plugins/order-check 并完成沙箱 Debug 调试"
+      - "5. 拖入 Workflow 画布连接上游槽位变量"
+    right_title: "企业上生产注意事项"
+    right_bullets:
+      - "生产必须启用 HTTPS TLS 加密传输订单参数"
+      - "密钥放在 Coze 密钥管理区，严禁写入节点明文注释"
+      - "设置接口超时时间 ≤ 5s，避免阻塞 Bot 整轮答复"
+      - "配合 Coze 卡片编辑器美化手机端按钮点击体验"
+    speaker_notes: "把控制台挂载每一步都讲清楚，配合刚才的自动导出演示。"
+
+  - id: s10b_card_ui
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Coze 交互式消息卡片（Card Builder）与电商转化率优化"
+    subtitle: "为什么富交互卡片的下单转化率比纯文字回复高 2.4 倍？"
+    left_title: "纯文本对话的痛点"
+    left_bullets:
+      - "商品价格、规格、售后状态全混成一大段文字"
+      - "用户想申请售后还要手动打字输入长指令"
+      - "手机端滑屏阅读体验极差，跳出率居高不下"
+    right_title: "Coze 结构化卡片设计原则"
+    right_bullets:
+      - "头图/商品标题 + 价格与运费险高亮 Tag"
+      - "底部直接挂载快捷动作回调按钮（申请售后/加购）"
+      - "点击按钮直接回传结构化动作参数免二次意图识别"
+    speaker_notes: "结合真实电商客服经验，说明卡片设计直接决定 AI 客服的商业转化指标。"
+
+  - id: s10c_channel_ops
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "飞书 / 企微 / 微信多渠道发布鉴权与灰度切流"
+    subtitle: "同一份 Plugin 与工作流如何安全发布到内部飞书群与公网企微？"
+    left_title: "内部办公通道（飞书/钉钉）"
+    left_bullets:
+      - "利用企业组织架构身份识别 staff_id 权限"
+      - "允许运营主管直接在群里查单与驳回异常工单"
+      - "开启操作审计日志关联飞书消息 ID"
+    right_title: "公网触客通道（企微/抖音）"
+    right_bullets:
+      - "强制开启买家 OpenID 与订单 user_id 强绑定"
+      - "配置高频恶意提问限流保护 ERP 后端不被打穿"
+      - "敏感退款动作保留人工复核跳转链接"
+    speaker_notes: "区分“内部员工通道”与“外部公网买家通道”的安全水位差异。"
+
+  - id: s11_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 07 复合岗位实战交付聚焦"
+    subtitle: "AI PM 与 FDE 如何共同打磨多轮客服与插件安全？"
+    role_deliverables:
+      - role: "AI 产品经理 (AI PM)"
+        artifact: "槽位追问树 + 卡片原型"
+        detail: "设计友好的缺失字段追问话术，限定最多追问 2 轮否则提供人工入口。"
+      - role: "FDE（前置部署）"
+        artifact: "FastAPI OpenAPI Plugin"
+        detail: "编写带 401/403 越权校验的业务插件，保障任何诱导都无法偷看他人数据。"
+      - role: "AI 产品测试 (AI QA)"
+        artifact: "越权与错格式测试用例"
+        detail: "专项测坏格式订单号、错密钥、跨 user_id 查询三个高危场景。"
+    highlight_box: "客户现场安全金律：永远假设 LLM 传给 Plugin 的参数可能已经被用户劫持，服务端必须亲自鉴权！"
+    speaker_notes: "再次强化“不信任模型入参”的后端防御原则。"
+
+  - id: s12_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "导出 OpenAPI → 跑通三轮追问 → 故意跨用户偷查 → 验 403 → 扩展新槽位"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "运行 python3 coze_order_plugin.py 导出 OpenAPI 并演练 3 轮对话"
+        verify: "成功调用插件返回 899 元降噪耳机订单与卡片按钮"
+      - step: "Step 2"
+        action: "拆解 SlotConversationState 与 check_order_plugin()"
+        verify: "理解正则约束、401 与 403 在代码中的精确卡点"
+      - step: "Step 3"
+        action: "故意以 u-101 查询 u-999 的订单 ORD-2026-003"
+        verify: "接口立刻拦截并返回 403 Forbidden"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day07.py -v"
+        verify: "2 个自动化用例 100% PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：扩展 CHANGE_ADDRESS 改地址槽位与返回动作按钮"
+        verify: "补充单测验证改地址场景走通"
+    speaker_notes: "巡场检查学员 Step 3 亲手触发 403 报错并理解原因。"
+
+  - id: s13_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 07 插件安全与槽位测试（test_day07.py）"
+    subtitle: "用 TestClient 自动化锁死多轮追问、401 和 403 越权拦截"
+    code_lang: python
+    code: |
+      def test_plugin_security_blocks_cross_user_and_bad_key():
+          client = TestClient(plugin_app)
+          forbid = client.post("/plugins/order-check",
+              json={"order_id": "ORD-2026-003", "user_id": "u-101", "issue_type": "LOGISTICS"})
+          assert forbid.status_code == 403
+
+          unauth = client.post("/plugins/order-check",
+              headers={"X-Plugin-Key": "wrong-key"},
+              json={"order_id": "ORD-2026-001", "user_id": "u-101", "issue_type": "LOGISTICS"})
+          assert unauth.status_code == 401
+    code_notes:
+      - "验证三轮不完整输入分别精准提示缺失 order_id 与 issue_type"
+      - "验证跨用户订单探测 100% 返回 403；错密钥 100% 返回 401"
+    speaker_notes: "展示自动化测试如何把安全红线永久焊死在代码库。"
+
+  - id: s14_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关验收"
+    subtitle: "真机实操录制见 exports/day07_lab_demo.gif"
+    left_title: "必跑验证命令"
+    left_bullets:
+      - "$ python3 coze_order_plugin.py"
+      - "$ python3 -m pytest test_day07.py -v（2 passed）"
+      - "在 day07_interactive.html 演练多轮槽位填表动画"
+    right_title: "Day 07 过关标准"
+    right_bullets:
+      - "理解 Slot Filling 阻塞追问原理"
+      - "能用 FastAPI 暴露 OpenAPI 3.1 供 Coze 导入"
+      - "落实服务端 401/403 双层权限防线"
+    speaker_notes: "核对全部学员通过测试。"
+
+  - id: s15_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 07 核心复盘与明日无缝衔接预告"
+    subtitle: "学会了让 Coze 安全操作企业订单 ERP，明日切入 Dify 私有化部署与 YAML DSL GitOps 治理！"
+    bullets:
+      - "体验边界：用 SlotConversationState 避免参数不全时的无效插件调用"
+      - "安全底线：所有业务接口采用 X-Plugin-Key + 行级 user_id 双校验"
+      - "资产复用：FastAPI OpenAPI Plugin 可无缝服役于 Coze / Dify / 自研 Agent"
+      - "课后作业：为你的电商插件补全物流轨迹查询接口并返回结构化 JSON"
+    highlight_box: "Day 08 预告：可视化拖拽工作流改乱了怎么回滚？明文密钥误提交进配置怎么办？明日实战 Dify YAML DSL GitOps 静态审计器！"
+    speaker_notes: "衔接明天 Dify 私有化与 DSL 治理。"

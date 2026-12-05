@@ -103,15 +103,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile FDE curriculum days to PPTX/PDF/HTML/GIF.")
     parser.add_argument("--day", type=int, nargs="*", help="Day numbers to compile (e.g. --day 1 2)")
     parser.add_argument("--all-stage1", action="store_true", help="Build and verify Day 01 through Day 05")
+    parser.add_argument("--all-stage2", action="store_true", help="Build and verify Day 06 through Day 12")
     args = parser.parse_args(argv)
 
     days: list[int] = []
     if args.all_stage1:
         days = [1, 2, 3, 4, 5]
+    elif args.all_stage2:
+        days = [6, 7, 8, 9, 10, 11, 12]
     elif args.day:
         days = args.day
     else:
-        parser.error("Provide --day <N> or --all-stage1")
+        parser.error("Provide --day <N>, --all-stage1, or --all-stage2")
 
     for d in days:
         build_single_day(d)

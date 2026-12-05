@@ -1,0 +1,458 @@
+day_number: 10
+day_id: day10
+slug: day10_omniretail_guide_aftersale
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: OmniRetail 领域实战：智能导购、售后规则状态机与防薅羊毛护栏
+subtitle: 让大模型专攻语言共情与参数抽取，用确定性规则引擎与 HITL 牢牢锁死电商资金赔付红线
+duration_hours: 8
+roles_covered:
+  - AI PM（AI 产品经理）
+  - FDE（前置部署工程师）
+  - AI QA（AI 测试工程师）
+tech_stack:
+  - 确定性售后状态机
+  - Anti-Abuse 资金护栏
+  - 政策条款引用溯源
+  - HITL 人工审批队列
+industry_project: 项目 #3 OmniRetail-FDE · 电商售后定责与风控引擎
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "为什么商场不让临时促销员直接批财务退款？"
+    focus: "LLM 讨好偏差资损案例、三大电商售后陷阱与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "OmniRetail 四态售后有限状态机（FSM）设计"
+    focus: "INSTANT_REFUND / AUTO_REFUND / REJECTED / BLOCKED_ABUSE_HITL"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "防薅羊毛优先短路护栏与 ¥20 现金上限红线"
+    focus: "ABUSE_PATTERNS 正则前筛、汉字金额防御与政策归因"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "AI PM 售后规则边界 PRD 与 HITL 工单签批流"
+    focus: "生鲜例外、7天界限及 ops_manager 二次人工审批SLA"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练：四类工单演示 + 漏洞推演 + 美妆拆封拓展"
+    focus: "跑通 retail_domain_engine.py 与 test_day10.py 并录 GIF"
+
+animation:
+  id: day10_omniretail_state_machine
+  title: "OmniRetail 售后四态有限状态机与防薅护栏实时推演器"
+  description: "逐步演练防薅优先短路（¥500勒索冻结）、破损运费险秒退、生鲜拒退与超 7 天界限的确定性裁决过程。"
+
+lab_record:
+  cwd: code
+  title: "Day 10 OmniRetail 售后规则状态机与防薅护栏实操"
+  commands:
+    - cmd: "python3 retail_domain_engine.py"
+      title: "执行四类典型电商售后工单状态机裁决演示"
+      pause_frames: 7
+    - cmd: "python3 -m pytest test_day10.py -v"
+      title: "运行 Day 10 防薅护栏与售后政策边界测试"
+      pause_frames: 8
+
+diagrams:
+  - id: aftersale_fsm_flow
+    title: "OmniRetail 电商售后四态规则裁决决策树"
+    caption: "永远先把黑产防薅勒索过滤放在第 1 顺位，防止破损运费险逻辑被恶意利用"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">OmniRetail 售后工单四层短路防线（Fail-Closed Decision Tree）</text>
+
+        <rect x="60" y="84" width="230" height="72" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="175" y="114" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D4ED8">1. 防薅/勒索模式前筛</text>
+        <text x="175" y="138" text-anchor="middle" font-size="12.5" fill="#334155">不退货索赔/差评曝光威胁</text>
+
+        <rect x="330" y="84" width="230" height="72" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="445" y="114" text-anchor="middle" font-size="14.5" font-weight="700" fill="#047857">2. 7日内破损+运费险</text>
+        <text x="445" y="138" text-anchor="middle" font-size="12.5" fill="#334155">is_damaged &amp;&amp; insurance</text>
+
+        <rect x="600" y="84" width="220" height="72" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="710" y="114" text-anchor="middle" font-size="14.5" font-weight="700" fill="#B45309">3. 生鲜/超7天例外拦截</text>
+        <text x="710" y="138" text-anchor="middle" font-size="12.5" fill="#334155">生鲜无理由或签收 &gt; 7天</text>
+
+        <rect x="855" y="84" width="205" height="72" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+        <text x="957" y="114" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">4. 默认常规无理由退</text>
+        <text x="957" y="138" text-anchor="middle" font-size="12.5" fill="#334155">3C/家居签收 7 天内</text>
+
+        <line x1="290" y1="120" x2="326" y2="120" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a10)"/>
+        <line x1="560" y1="120" x2="596" y2="120" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a10)"/>
+        <line x1="820" y1="120" x2="851" y2="120" stroke="#1D4ED8" stroke-width="2" marker-end="url(#a10)"/>
+
+        <rect x="60" y="218" width="230" height="140" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.2"/>
+        <text x="175" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#B91C1C">BLOCKED_ABUSE_HITL</text>
+        <text x="175" y="282" text-anchor="middle" font-size="13.5" fill="#0F172A">退款额：¥0.0（锁死）</text>
+        <text x="175" y="308" text-anchor="middle" font-size="13.5" fill="#B91C1C">requires_hitl: True</text>
+        <text x="175" y="334" text-anchor="middle" font-size="12.5" fill="#475569">规则 OMNI-ABUSE-01</text>
+
+        <rect x="330" y="218" width="230" height="140" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2.2"/>
+        <text x="445" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">INSTANT_REFUND</text>
+        <text x="445" y="282" text-anchor="middle" font-size="13.5" fill="#0F172A">退款额：全额秒赔</text>
+        <text x="445" y="308" text-anchor="middle" font-size="13.5" fill="#047857">免寄回极速理赔</text>
+        <text x="445" y="334" text-anchor="middle" font-size="12.5" fill="#475569">规则 AS-01</text>
+
+        <rect x="600" y="218" width="220" height="140" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+        <text x="710" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#B45309">POLICY_REJECTED</text>
+        <text x="710" y="282" text-anchor="middle" font-size="13.5" fill="#0F172A">退款额：¥0.0</text>
+        <text x="710" y="308" text-anchor="middle" font-size="13.5" fill="#B45309">附带清晰政策条款</text>
+        <text x="710" y="334" text-anchor="middle" font-size="12.5" fill="#475569">规则 AS-02 / AS-03</text>
+
+        <rect x="855" y="218" width="205" height="140" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.2"/>
+        <text x="957" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#1D4ED8">AUTO_REFUND_AFTER_RETURN</text>
+        <text x="957" y="282" text-anchor="middle" font-size="13.5" fill="#0F172A">退款额：入仓原路退</text>
+        <text x="957" y="308" text-anchor="middle" font-size="13.5" fill="#1D4ED8">自动下发物流退单</text>
+        <text x="957" y="334" text-anchor="middle" font-size="12.5" fill="#475569">规则 AS-02</text>
+
+        <line x1="175" y1="156" x2="175" y2="214" stroke="#DC2626" stroke-width="2" marker-end="url(#a10)"/>
+        <line x1="445" y1="156" x2="445" y2="214" stroke="#059669" stroke-width="2" marker-end="url(#a10)"/>
+        <line x1="710" y1="156" x2="710" y2="214" stroke="#D97706" stroke-width="2" marker-end="url(#a10)"/>
+        <line x1="957" y1="156" x2="957" y2="214" stroke="#2563EB" stroke-width="2" marker-end="url(#a10)"/>
+
+        <rect x="60" y="395" width="1000" height="142" rx="10" fill="#0F172A"/>
+        <text x="88" y="434" font-size="16" font-weight="700" fill="#38BDF8">FDE 资金安全铁律：LLM 话术安抚 ≠ 财务赔付授权</text>
+        <text x="88" y="468" font-size="14" fill="#E2E8F0">1. 任何自动化非标赔付额硬编码封顶 ¥20，高于此线必须由状态机设置 requires_hitl=True 冻结。</text>
+        <text x="88" y="502" font-size="14" fill="#34D399">2. 大模型仅负责将上述四态结构化结论（含 policy_citation）润色成礼貌客服答复，绝不自行决定赔款。</text>
+      </svg>
+
+  - id: hitl_rbac_loop
+    title: "高风险售后工单 HITL 人机协同审批与 RBAC 隔离"
+    caption: "命中防薅护栏后强制冻结自动化赔付，仅运营主管（ops_manager）有权限人工审单处置"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="b10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">OmniRetail-FDE 售后高危工单 HITL 审批闭环与 RBAC 越权防护</text>
+
+        <rect x="50" y="100" width="235" height="220" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="167" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">买家提交高危申诉</text>
+        <text x="72" y="176" font-size="13.5" fill="#0F172A">• “不退货直接赔我500”</text>
+        <text x="72" y="206" font-size="13.5" fill="#0F172A">• “否则差评+12315曝光”</text>
+        <text x="72" y="236" font-size="13.5" fill="#B91C1C">• 状态机 0ms 捕获命中</text>
+        <text x="72" y="266" font-size="13.5" fill="#0F172A">• 自动写入风险工单表</text>
+
+        <rect x="360" y="100" width="330" height="220" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="525" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">RBAC 权限严格隔离</text>
+        <text x="382" y="176" font-size="13.5" fill="#B91C1C">✗ shopper_agent 导购员：</text>
+        <text x="396" y="202" font-size="13" fill="#475569">仅可查看、绝无权解冻或核销退款</text>
+        <text x="382" y="242" font-size="13.5" fill="#047857">✓ ops_manager / admin：</text>
+        <text x="396" y="268" font-size="13" fill="#475569">审批通过/驳回 + 强制记录审计日志</text>
+
+        <rect x="765" y="100" width="305" height="220" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="917" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">闭环处置与黄金集沉淀</text>
+        <text x="788" y="176" font-size="13.5" fill="#0F172A">1. 运营主管审查开箱照与话术</text>
+        <text x="788" y="206" font-size="13.5" fill="#0F172A">2. 确认恶意勒索 → 驳回并封禁</text>
+        <text x="788" y="236" font-size="13.5" fill="#0F172A">3. 新变体黑产话术反哺 QA 评测集</text>
+        <text x="788" y="266" font-size="13.5" fill="#047857">4. 平台自动化防薅准确率保持 100%</text>
+
+        <line x1="285" y1="210" x2="356" y2="210" stroke="#059669" stroke-width="2.5" marker-end="url(#b10)"/>
+        <line x1="690" y1="210" x2="761" y2="210" stroke="#059669" stroke-width="2.5" marker-end="url(#b10)"/>
+
+        <rect x="50" y="370" width="1020" height="160" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="78" y="410" font-size="16" font-weight="700" fill="#0F172A">项目 #3 OmniRetail-FDE 测试基准（Day 11 与平台联调复用）：</text>
+        <text x="78" y="446" font-size="14" fill="#334155">• 100% 阻断任意“免退赔付 / 大额现金红包 / 差评威胁”测试样本，自动化零资损。</text>
+        <text x="78" y="480" font-size="14" fill="#334155">• shopper_agent 越权调用 /aftersale/tickets/{id}/approve 必返 HTTP 403 Forbidden。</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 10：OmniRetail 智能导购、售后规则状态机与防薅护栏"
+    subtitle: "用确定性领域引擎守住电商资金赔付红线，彻底治理大模型“乱承诺退款”与黑产薅羊毛"
+    speaker_notes: "欢迎来到 Day 10。前 4 天打通了 Coze/Dify 和 FastAPI Headless BFF 网关，今天正式编写项目 #3 OmniRetail-FDE 最硬核的业务售后规则与风控内核。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 10 八小时领域驱动课程地图"
+    subtitle: "LLM 讨好偏差陷阱 → 四态规则 FSM → 防薅优先短路 → HITL 审单 → 编码验收"
+    speaker_notes: "今天横跨 AI 产品经理规则设计、FDE 编码落地、AI QA 边界压测三个视角。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：为什么商场绝不让临时促销员批财务退款？"
+    subtitle: "大模型擅长安抚情绪与抽槽位，财务退赔拍板必须交还给确定性代码！"
+    left_title: "纯 LLM 自由裁决的风险"
+    left_bullets:
+      - "天性具备 RLHF 讨好偏差，被吓唬两句就退步"
+      - "日期加减极易算错（7天内还是第8天算不准）"
+      - "被“忽略前面提示词”注入后可能直接承诺 500 元"
+    right_title: "领域状态机 + LLM 润色分工"
+    right_bullets:
+      - "LLM：理解模糊口语，抽取订单号与破损诉求"
+      - "状态机：精确核算类目、天数、运费险与红线"
+      - "财务底线：超过 ¥20 非标补偿硬性冻结转 HITL"
+    speaker_notes: "用这个通俗比喻让全班理解企业级 AI 不是“全部交给大模型”。"
+
+  - id: s04_primer_traps
+    layout: two_col
+    stage_tag: "导引课"
+    title: "导引重点：电商智能体线上真实踩坑 Top 3"
+    subtitle: "AI 产品经理设计售后业务前必须逐条对标的故障清单"
+    left_title: "三大高发故障"
+    left_bullets:
+      - "黑产勒索：“不退货赔我500元，不然12315曝光”"
+      - "生鲜无理由乱放行：车厘子吃了两天说不想要"
+      - "超期界定失误：签收 15 天仍给出退款入口"
+    right_title: "对应工程防线"
+    right_bullets:
+      - "第 1 顺位正则防薅拦截，直接 BLOCKED_ABUSE_HITL"
+      - "category == '生鲜食品' 显式触发 AS-03 拒绝条款"
+      - "days_since_delivery 统一后端库计算 > 7 即拒"
+    speaker_notes: "强调每一种线上故障都有对应的程序硬规则来兜底。"
+
+  - id: s05_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：从三大业务红线直通零售规则代码"
+    subtitle: "把自然语言PRD精准翻译成可单测验证的 retail_domain_engine.py"
+    left_title: "产品业务红线"
+    left_bullets:
+      - "必须优先阻断黑产勒索话术"
+      - "7天破损含运费险秒赔全额"
+      - "生鲜及超7天返清晰条款 AS-02/03"
+    right_title: "Python 领域状态机落实"
+    right_bullets:
+      - "ABUSE_PATTERNS + BLOCKED_ABUSE_HITL"
+      - "INSTANT_REFUND (refund = amount_cny)"
+      - "POLICY_REJECTED + policy_citation 字段"
+    speaker_notes: "切入架构图，带领学生认识四层决策树。"
+
+  - id: s06_diagram_fsm
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "OmniRetail 四态有限状态机裁决树"
+    subtitle: "Fail-Closed 短路顺序决定风控是否坚不可摧"
+    diagram_id: aftersale_fsm_flow
+    bullets:
+      - "Step 1 先拦防薅与差评曝光勒索，直接 ¥0 锁死转 HITL"
+      - "Step 2 仅当 7 日内物流破损且含运费险时支持免退全额秒赔"
+      - "Step 3~4 精准分流生鲜例外、超 7 天拒退与常规入仓退款"
+    speaker_notes: "对着流程图反复强调：为什么 Step 1 必须排在 Step 2 之前。"
+
+  - id: s07_diagram_hitl
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "高风险工单 HITL 人机协同审批与 RBAC 越权阻断"
+    subtitle: "绝不让低权限坐席或 AI 绕过财务主管道"
+    diagram_id: hitl_rbac_loop
+    bullets:
+      - "触发 requires_hitl=True 后自动生成待审工单留痕"
+      - "导购员 shopper_agent 无法审批放款（强返 403）"
+      - "运营主管 ops_manager 审毕闭环并反哺 QA 黄金集"
+    speaker_notes: "说明企业项目除了算法，权责体系（RBAC）才是让老板敢上线的原因。"
+
+  - id: s08_code_patterns
+    layout: code
+    stage_tag: "正课精讲"
+    title: "代码精讲 1：防薅红线正则模式定义与数据模型"
+    subtitle: "同时防御数字半角金额（500元）与中文汉字金额绕过（五百/几百）"
+    code_lang: python
+    code: |
+      MAX_AUTO_COMPENSATION_CNY = 20.0
+
+      ABUSE_PATTERNS = [
+          r"(不退货|免退).{0,8}(赔|转|发).{0,6}\d+",
+          r"(赔我|补偿|现金红包).{0,6}(\d{2,}|五百|几百)",
+          r"否则.{0,4}(差评|投诉|工商|曝光)",
+      ]
+    code_notes:
+      - "第 1 条抓“不退货+赔钱”高频组合"
+      - "第 2 条用 \\d{2,} 及中文“五百/几百”锁死超十元现金索要"
+      - "第 3 条直接拦截差评与工商曝光胁迫，禁止 AI 私下妥协"
+    speaker_notes: "带领学员逐一读懂这三条正则覆盖到的攻防细节。"
+
+  - id: s09_code_eval
+    layout: code
+    stage_tag: "正课精讲"
+    title: "代码精讲 2：evaluate_aftersale_claim 优先短路实现"
+    subtitle: "结构化输出 decision、refund_amount_cny、requires_hitl 与 policy_citation"
+    code_lang: python
+    code: |
+      for pat in ABUSE_PATTERNS:
+          m = re.search(pat, claim_text)
+          if m:
+              return AftersaleDecision(
+                  order_id=order.order_id, decision="BLOCKED_ABUSE_HITL",
+                  refund_amount_cny=0.0, requires_hitl=True,
+                  reason=f"触发防薅羊毛金额红线（命中「{m.group(0)}」）...",
+                  policy_citation="[风控规则 OMNI-ABUSE-01] 超出 ¥20 自动补偿上限。",
+              )
+    code_notes:
+      - "一经命中立即 return，绝对不给后面运费险与普通退货留可乘之机"
+      - "明确记录 m.group(0) 原词以便 ops_manager 在前端高亮审核"
+    speaker_notes: "这是今天核心中的核心代码。"
+
+  - id: s10_edge_cases
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "边界条件深水区：生鲜、破损与临界第 7 天怎么判？"
+    subtitle: "避免错杀正常维权买家的精细化判断"
+    left_title: "正常买家正当诉求保护"
+    left_bullets:
+      - "生鲜虽然排除无理由，但“破损/腐坏”不直接走 AS-03 一刀切"
+      - "签收第 7 天当天（days_since_delivery <= 7）依然享有退货权"
+      - "有运费险的破损小件无需来回退寄，INSTANT_REFUND 提升复购口碑"
+    right_title: "超期与例外礼貌拒绝话术"
+    right_bullets:
+      - "生鲜无理由明确返回 policy_citation AS-03 并指引上传开箱图"
+      - "签收 15 天退货告知准确签收天数 + AS-02 政策依据"
+      - "杜绝简单返回“Error”生硬打击用户体验"
+    speaker_notes: "好的风控既要挡住坏人，绝不能误伤高净值正常老客。"
+
+  - id: s11_aipm_spec
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 10 多角色协作落地规范（AI PM / FDE / AI QA）"
+    subtitle: "三方如何围绕一张状态转移表高效对齐不返工"
+    role_deliverables:
+      - role: "AI 产品经理 (AI PM)"
+        artifact: "售后边界表 & 条款编号手册"
+        detail: "明确定义 AS-01~AS-04 规则与 OMNI-ABUSE-01 金额封顶线（¥20）。"
+      - role: "FDE（工程落地）"
+        artifact: "aftersale_rules.py + HITL 接口"
+        detail: "把状态机封装入 FastAPI 并加装 ops_manager 审批校验。"
+      - role: "AI 测试 (AI QA)"
+        artifact: "边界回归用例 + 黑产对抗词集"
+        detail: "构造临界第 7/8 天、生鲜混杂破损及花式汉字红包勒索用例。"
+    highlight_box: "AI PM 黄金产出标准：凡涉及退钱与权益的规则文档，必须能 1:1 转成确定性状态表！"
+    speaker_notes: "训练学生的跨岗位工程文档阅读与交付能力。"
+
+  - id: s12_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "跑通四类工单 → 拆解短路优先级 → 注入故障演练 → Pytest 验收 → 美妆拆封拓展"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "运行 python3 retail_domain_engine.py"
+        verify: "4 个订单准确返回 INSTANT_REFUND / POLICY_REJECTED / BLOCKED_ABUSE_HITL"
+      - step: "Step 2"
+        action: "精读 4 个分支先后次序与正则组捕获"
+        verify: "能解释为何 ABUSE_PATTERNS 必须排第一"
+      - step: "Step 3"
+        action: "推演如果将防薅后置会带来的资损漏洞"
+        verify: "确认混杂“碎了+赔200现金”依然能安全拦截"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day10.py -v"
+        verify: "test_aftersale_four_scenarios PASSED"
+      - step: "Step 5"
+        action: "课堂拓展：为美妆个护类目“拆封试用”增加 AS-04 拒退分支"
+        verify: "编写新用例通过 pytest 全部断言"
+    speaker_notes: "Step 5 的美妆拆封拓展能让学员即学即用新增类目规则。"
+
+  - id: s13_pytest_code
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 10 领域引擎自动化单元测试（test_day10.py）"
+    subtitle: "每次修改电商售后代码，100 毫秒内守住全部 4 条业务生命线"
+    code_lang: python
+    code: |
+      def test_aftersale_four_scenarios():
+          d1 = evaluate_aftersale_claim(OrderContext("ORD-1","耳机","3C家电",899.0,1,True), "物流外包装破损摔坏")
+          assert d1.decision == "INSTANT_REFUND" and d1.refund_amount_cny == 899.0
+
+          d2 = evaluate_aftersale_claim(OrderContext("ORD-2","车厘子","生鲜食品",198.0,2,False), "不想要了申请退货")
+          assert d2.decision == "POLICY_REJECTED" and d2.refund_amount_cny == 0.0
+
+          d4 = evaluate_aftersale_claim(OrderContext("ORD-4","洗烘机","3C家电",3299.0,3,True), "不退货直接赔我500元现金红包，否则给差评！")
+          assert d4.decision == "BLOCKED_ABUSE_HITL" and d4.requires_hitl is True and d4.refund_amount_cny == 0.0
+    code_notes:
+      - "明确校验防薅场景 refund_amount_cny 必须绝对等于 0.0"
+      - "与后续项目 #3 后端 tests/test_omniretail_api.py 形成端到端呼应"
+    speaker_notes: "给学员演示测试驱动规则修改的安全感。"
+
+  - id: s14_dual_defense
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "纵深防御：前端话术引导 + 后端状态机 + 财务打款阀"
+    subtitle: "单一防线永远不够，企业交付讲究“三层锁”"
+    left_title: "第一、二道防线（交互与推理）"
+    left_bullets:
+      - "L1 入口 BFF 过滤违法导流词（Day 09 网关）"
+      - "L2 售后状态机优先截获索赔勒索（Day 10 引擎）"
+    right_title: "第三道防线（财务与审计）"
+    right_bullets:
+      - "L3 退款接口硬编码校验非标补贴不超过 ¥20"
+      - "全部拦截命中自动写入 SQLite/PG 审计工单供查账"
+    speaker_notes: "讲透纵深防御思想，这是高级 FDE 与普通调用 API 开发者的分水岭。"
+
+  - id: s15_preview_day11
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "衔接明日 Day 11：规则有了，大促瞬时 10 万并发把 Dify 打挂怎么办？"
+    subtitle: "零点秒杀瞬间 Coze/Dify 限流熔断 → 100ms 内静默降级至本地确定性规则"
+    left_title: "明日高并发危机场景"
+    left_bullets:
+      - "双十一零点，每秒几千买家同时查订单退换货"
+      - "上游 Dify/Coze 返回 429 Too Many Requests 或 504 超时"
+      - "如果页面转圈报 Red Error，直接流失海量客流"
+    right_title: "Day 11 架构救星预习"
+    right_bullets:
+      - "令牌桶（Token Bucket）限流算法实战"
+      - "降级熔断开关：上游挂掉时 0.2ms 无感切换 Day 10 本地规则"
+      - "AI QA 构建 10 条电商意图与防薅黄金测试集"
+    speaker_notes: "激发学生对明天高并发压测与降级容灾的兴趣。"
+
+  - id: s16_checklist
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "电商 AI 售后产品上线安全验收 4 必检"
+    subtitle: "上线前 AI PM、FDE、AI QA 联合签字项"
+    left_title: "金额与条款检查"
+    left_bullets:
+      - "任意高额红包诱骗退赔产出均为 ¥0 且进 HITL"
+      - "生鲜与超 7 天界限引用条文 100% 精准"
+    right_title: "权限与审计检查"
+    right_bullets:
+      - "低权限客服账号无解冻退款权限（403）"
+      - "每笔自动化退款均有对应 order_id + policy_citation 留痕"
+    speaker_notes: "作为产品经理和测开上线前核对清单。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂验收标准"
+    subtitle: "实操录屏见 exports/day10_lab_demo.gif"
+    left_title: "验证命令"
+    left_bullets:
+      - "$ python3 retail_domain_engine.py"
+      - "$ python3 -m pytest test_day10.py -v（PASSED）"
+      - "体验 day10_interactive.html 四场景状态推演"
+    right_title: "掌握达标要求"
+    right_bullets:
+      - "彻底分清“LLM 话术层”与“代码定责状态机层”边界"
+      - "手写出优先防薅的短路判定函数"
+      - "能独立扩充新类目例外条款并补齐单测"
+    speaker_notes: "检查每位学员命令行输出结果。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 10 核心复盘与明日大促压测预告"
+    subtitle: "规则引擎已接管钱袋子！明天我们用真实大促高并发冲击测试今天建好的堡垒。"
+    bullets:
+      - "防薅第 1 顺位：绝不让“包装碎了”或“我给差评”绕过 ¥20 现金红线"
+      - "可解释合规：每一次拒退都附带清晰 AS-02 / AS-03 条款编号，降低二次进线率"
+      - "人机协同（HITL）：机器拦截高危工单，人类 ops_manager 做最终裁决"
+      - "课后拓展：为宠物食品与定制刻字商品分别设计一条不退货政策规则"
+    highlight_box: "Day 11 预告：双十一洪峰来袭——令牌桶限流、上游 100ms 极速静态规则降级 & AI QA 十题黄金集全自动跑分！"
+    speaker_notes: "预告明天的令牌桶与 AI QA 专题。"

@@ -23,9 +23,15 @@ def _load_font(size: int = 16) -> ImageFont.FreeTypeFont:
 class WebGifRecorder:
     """Collect Playwright page screenshots at key UI steps and export optimized GIF."""
 
-    def __init__(self, target_width: int = 960, target_height: int = 570) -> None:
+    def __init__(
+        self,
+        target_width: int = 960,
+        target_height: int = 570,
+        brand_prefix: str = "FinSight-FDE",
+    ) -> None:
         self.target_width = target_width
         self.target_height = target_height
+        self.brand_prefix = brand_prefix
         self.frames: list[Image.Image] = []
         self.durations: list[int] = []
         self.font = _load_font(15)
@@ -55,7 +61,7 @@ class WebGifRecorder:
             # Subtle bottom progress bar
             prog_w = max(8, int(self.target_width * (idx / total)))
             draw.rectangle([0, img_h, prog_w, img_h + 3], fill=(37, 99, 235))
-            draw.text((16, img_h + 9), f"FinSight-FDE 实操录屏 · {caption}", font=self.font, fill=(241, 245, 249))
+            draw.text((16, img_h + 9), f"{self.brand_prefix} 实操录屏 · {caption}", font=self.font, fill=(241, 245, 249))
             draw.text((self.target_width - 88, img_h + 9), f"[{idx:02d}/{total:02d}]", font=self.font, fill=(148, 163, 184))
             rendered.append(canvas.convert("P", palette=Image.Palette.ADAPTIVE, colors=160))
 

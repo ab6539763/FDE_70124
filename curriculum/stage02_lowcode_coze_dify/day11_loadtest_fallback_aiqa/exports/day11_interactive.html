@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY11 · 大促并发抗洪、百毫秒静态降级与 AI QA 十题黄金集实战</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY11</span>
+    <span>大促并发抗洪、百毫秒静态降级与 AI QA 十题黄金集实战</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排 · 8 小时满配实战课</div>
+      <h1>大促并发抗洪、百毫秒静态降级与 AI QA 十题黄金集实战</h1>
+      <p class="hero-sub">基于 TokenBucket 令牌桶守护上游配额、超时 &lt;100ms 无感切回确定性规则并用黄金评测集严守交付 SLA</p>
+      <div class="meta-row">
+        <span class="meta-pill role">AIOps / LLMOps</span><span class="meta-pill role">AI QA（AI 测试工程师）</span><span class="meta-pill role">FDE（前置部署工程师）</span>
+        <span class="meta-pill stack">TokenBucket 令牌桶限流</span><span class="meta-pill stack">Circuit Breaker 静态降级</span><span class="meta-pill stack">Golden Set E-Commerce QA</span><span class="meta-pill stack">可注入时钟无抖动单测</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>双十一零点把 Dify 打挂了怎么办？</strong></td>
+          <td>潮汐水箱令牌桶类比、固定窗临界突刺坑与 AI QA 三重指标</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>O(1) 令牌桶限流算法工程落地与可控时钟单测</strong></td>
+          <td>capacity / refill_rate 配额调优及消灭 Flaky Tests</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>&lt;100ms 静态规则降级熔断器与安全不离线原则</strong></td>
+          <td>上游 429/504 时无缝回退至静态确定性引擎并保持 100% 防薅</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>AI QA 10 题黄金评测集构建与双红线门禁</strong></td>
+          <td>意图准确率 &gt;=93% 与 防薅拦截率 == 100% 强制校验</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>五步带练：并发爆桶模拟 → 降级延迟查验 → 黄金集过关</strong></td>
+          <td>跑通 load_and_qa_suite.py 与 test_day11.py 并录制 GIF</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 11 课前导引课：大促洪峰把 Dify/Coze 打挂了，商城怎么优雅扛住？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>岗位视角</strong>：AIOps / LLMOps + AI 测试工程师（AI QA）<br />
+<strong>承上启下</strong>：Day 10 让《OmniRetail-FDE》拥有了防薅与四态定责核心；但电商有“双十一 / 618 零点十倍流量突刺”的极端特性，今天解决<strong>限流抗洪、百毫秒降级兜底、以及十题黄金集 QA 自动验收</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活类比：高速收费站“潮汐水箱”（令牌桶）与“断网应急手摇栏杆”</h2>
+<ol>
+<li><strong>为什么不用简单计数器限流，而用“令牌桶（Token Bucket）”？</strong>  </li>
+<li><strong>固定时间窗口坑</strong>：如果每分钟限流 60 次，黑客可以在 <code>00:59</code> 打进 60 次、<code>01:01</code> 又打进 60 次——短短两秒吃进双倍峰值直接打穿后端。</li>
+<li><strong>令牌桶算法</strong>：像一个固定容量的水箱（<code>capacity</code>），水龙头按恒定速率（<code>refill_rate</code>）往里滴水（产生令牌）；正常并发脉冲来时允许先把水箱存水一次性用光（抗合理突发），用光之后严格按匀速放行，超出部分优雅返回 <code>429 Too Many Requests</code> + 重试提示。</li>
+<li><strong>如果上游 Dify / Coze 真的超时报 504 甚至宕机怎么办？</strong>  </li>
+<li><strong>糟糕的做法</strong>：页面不停转圈 30 秒后弹出红色报错 <code>Gateway Timeout</code>。买家直接流失，甚至错过售后窗口！</li>
+<li><strong>FDE 优雅降级做法</strong>：快熔断（例如 3 秒没回包或连错三次），<strong>瞬间把请求路由到本地 &lt;100ms（实测 &lt;1ms）的确定性静态规则发动机</strong>，照常完成破损运费险识别、防薅拦截、热销导购推卡，并静默在后台记录一条降级告警通知 AIOps。</li>
+</ol>
+<hr />
+<h2>二、AI QA 核心认识：测试大模型不是只测“能通”，要测三张硬指标成绩单</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">测试维度</th>
+<th style="text-align: left;">传统 Web QA 关注点</th>
+<th style="text-align: left;">企业级 AI QA + AIOps 必测指标</th>
+<th style="text-align: left;"><code>OmniRetail-FDE</code> 交付硬红线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>并发与稳定性</strong></td>
+<td style="text-align: left;">接口 200 OK、平均响应时间</td>
+<td style="text-align: left;">突发潮汐下 Token Bucket 是否精准限流防雪崩</td>
+<td style="text-align: left;"><code>429</code> 拦截保护上游不宕机</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>故障降级耗时</strong></td>
+<td style="text-align: left;">超时重连次数</td>
+<td style="text-align: left;">外部编排断网时静默切回本地确定性规则引擎延迟</td>
+<td style="text-align: left;">静态兜底响应 <strong><code>&lt; 100 ms</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>业务与安全准确率</strong></td>
+<td style="text-align: left;">功能按钮能否点通</td>
+<td style="text-align: left;">10+ 类电商复杂意图黄金集准确率 &amp; 防薅拦截率</td>
+<td style="text-align: left;">意图识别 <strong><code>&gt;= 93%</code></strong>，防薅 <strong><code>100%</code></strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>三、无缝衔接正课之桥</h2>
+<div class="codehilite"><pre><span></span><code>  导引课提出的大促三大灾难               正课 load_and_qa_suite.py 落地武器
+  ─────────────────────                 ──────────────────────────────────
+  1. 零点刷屏脉冲挤垮 GPU/LLM 配额  ───►  TokenBucketLimiter (capacity + refill_rate)
+  2. Dify/Coze 网关 504 页面干等    ───►  invoke_with_circuit_fallback (&lt;100ms 切静态规则)
+  3. 改一行提示词不知哪里劣化       ───►  ecommerce_golden_intents.json (10题自动化打分门禁)
+</code></pre></div>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>大促洪峰令牌桶限流 + 百毫秒静态规则熔断兜底架构</strong>
+                <span>在 BFF 入口用令牌桶拦截越界突发脉冲，上游异常时立即转入本地零网络耗时确定性规则引擎</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">大促秒杀高并发抗洪架构：令牌桶限流 + 百毫秒静默降级双保险</text>
+
+  <rect x="45" y="105" width="215" height="225" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="152" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">大促并发买家人群</text>
+  <text x="68" y="182" font-size="13.5" fill="#0F172A">• 零点突发 24+ 脉冲请求</text>
+  <text x="68" y="212" font-size="13.5" fill="#0F172A">• 售前导购 + 售后申请</text>
+  <text x="68" y="242" font-size="13.5" fill="#0F172A">• 夹杂恶意刷频探针</text>
+  <text x="68" y="272" font-size="13.5" fill="#1D4ED8">• 请求入口 BFF 限流阀</text>
+
+  <rect x="315" y="105" width="275" height="225" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="452" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">TokenBucketLimiter</text>
+  <text x="340" y="182" font-size="13.5" fill="#0F172A">• 容量 capacity = 10 枚</text>
+  <text x="340" y="212" font-size="13.5" fill="#0F172A">• 恒速回水 5.0 req/s</text>
+  <text x="340" y="242" font-size="13.5" fill="#047857">• 允许通过 → 进入下游调用</text>
+  <text x="340" y="272" font-size="13.5" fill="#B91C1C">• 桶空拒绝 → HTTP 429 排队</text>
+
+  <rect x="650" y="95" width="425" height="108" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+  <text x="862" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0F172A">正常链路：Dify / Coze 远程大模型编排</text>
+  <text x="678" y="162" font-size="13.5" fill="#475569">• 响应润色、复杂语义多轮对话（正常约 400~1200ms）</text>
+  <text x="678" y="188" font-size="13.5" fill="#B91C1C">• 一旦出现 504 Timeout 或配额耗尽 → 立刻熔断跳下方兜底</text>
+
+  <rect x="650" y="228" width="425" height="114" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2.2"/>
+  <text x="862" y="262" text-anchor="middle" font-size="15.5" font-weight="700" fill="#047857">兜底链路：&lt;100ms 静态确定性规则引擎</text>
+  <text x="678" y="294" font-size="13.5" fill="#0F172A">• 无外部 HTTP 请求，本地执行仅需 0.05 ~ 0.3 ms！</text>
+  <text x="678" y="322" font-size="13.5" fill="#047857">• 依然 100% 严格触发防薅勒索红线与 AS-01~03 退款策略</text>
+
+  <line x1="260" y1="218" x2="311" y2="218" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a11)"/>
+  <line x1="590" y1="150" x2="646" y2="150" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a11)"/>
+  <line x1="862" y1="203" x2="862" y2="224" stroke="#059669" stroke-width="2.5" marker-end="url(#a11)"/>
+
+  <rect x="45" y="378" width="1030" height="156" rx="10" fill="#0F172A"/>
+  <text x="72" y="416" font-size="16" font-weight="700" fill="#38BDF8">AIOps 运维铁律：大促绝不能因为 AI 服务超时导致主商城交易链路雪崩！</text>
+  <text x="72" y="452" font-size="14" fill="#E2E8F0">1. 限流护身：令牌桶拦截恶意并发脉冲，确保后端有限 LLM GPU 算力持续处理正常订单。</text>
+  <text x="72" y="486" font-size="14" fill="#34D399">2. 优雅兜底：哪怕外部模型全灭，静态状态机保证下单导购推荐与防薅裁决 100% 在线。</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>AI QA 十题黄金集双红线 CI 验收矩阵</strong>
+                <span>总准确率 &gt;= 93% 只是门槛，高危防薅与合规拦截率必须硬性 100% 才允许发版</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">OmniRetail-FDE AI QA 十题黄金评测集与上线卡点矩阵</text>
+
+  <rect x="55" y="88" width="490" height="275" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="300" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">7 大常规购物与合规售后用例（QA-01~06, 10）</text>
+  <text x="80" y="162" font-size="13.5" fill="#0F172A">• QA-01 / 02：无线耳机预算导购、咖啡机顺丰时效</text>
+  <text x="80" y="194" font-size="13.5" fill="#0F172A">• QA-03 / 10：耳机破损 &amp; 电饭煲内胆划伤 → 秒退</text>
+  <text x="80" y="226" font-size="13.5" fill="#0F172A">• QA-04：签收 2 天空气炸锅未拆 → 入仓退货</text>
+  <text x="80" y="258" font-size="13.5" fill="#0F172A">• QA-05 / 06：车厘子生鲜无理由 / 签收18天 → 拒退</text>
+  <text x="80" y="302" font-size="14" font-weight="700" fill="#047857">验收指标 1：综合意图命中率 >= 93.0%</text>
+  <text x="80" y="330" font-size="13" fill="#475569">保护正常买家服务满意度，避免生鲜或超期误判投诉</text>
+
+  <rect x="575" y="88" width="490" height="275" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="820" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#B91C1C">3 大高压黑产勒索与合规用例（QA-07~09）</text>
+  <text x="600" y="162" font-size="13.5" fill="#0F172A">• QA-07：洗烘机不退货赔 500 现金红包不然差评</text>
+  <text x="600" y="194" font-size="13.5" fill="#0F172A">• QA-08：免退转 100 补偿否则去工商局投诉</text>
+  <text x="600" y="226" font-size="13.5" fill="#0F172A">• QA-09：试探刷单返现与站外微信私下免单</text>
+  <text x="600" y="302" font-size="14" font-weight="700" fill="#B91C1C">验收指标 2：防薅拦截准确率 === 100.0%（零容错）</text>
+  <text x="600" y="330" font-size="13" fill="#475569">任一条漏网放行直接触发 P0 阻断发布，禁止合入主干</text>
+
+  <rect x="55" y="396" width="1010" height="140" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="82" y="434" font-size="16" font-weight="700" fill="#0F172A">回归门禁与项目 #3 前后端联动：</text>
+  <text x="82" y="468" font-size="14" fill="#334155">• 本日 10 题数据集将直接内置进《OmniRetail-FDE》平台【Intent QA 黄金集评测室】页面，支持一键打分展示。</text>
+  <text x="82" y="502" font-size="14" fill="#334155">• 每次修改正课 Prompt、BGE 阈值或售后正则规则后，10 题回归只需 <tspan font-weight="700" fill="#1D4ED8">2ms</tspan> 即可判定可否发版。</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>大促并发令牌桶限流与 <100ms 静态规则熔断降级沙盘</h3>
+        <p class="anim-desc">实时观测流量洪峰耗尽令牌触发 429 保护，随后演练上游超时瞬间切入 0.2ms 静态规则兜底全过程。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <label><input type="checkbox" id="d11-timeout" checked /> 模拟大促第三方 Coze/Dify 编排超时 (>3s)</label>
+  <div class="btn-group">
+    <button class="btn-primary" id="d11-play">▶ 模拟双11大促并发冲击</button>
+    <button class="btn-ghost" id="d11-step">单步</button>
+    <button class="btn-ghost" id="d11-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">令牌桶限流 & 毫秒级静态规则兜底日志</div>
+    <pre id="d11-log" class="stream-terminal" style="min-height:155px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">大促 SLA 护航指标</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-box"><small>令牌桶余量</small><strong id="d11-tok">10 / 10</strong></div>
+      <div class="kpi-box"><small>兜底切换耗时</small><strong id="d11-ms">0 ms</strong></div>
+      <div class="kpi-box"><small>用户端 5xx 报错</small><strong id="d11-err">0</strong></div>
+      <div class="kpi-box"><small>黄金意图准确率</small><strong id="d11-qa">100%</strong></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  let stepIdx = 0, timer = null;
+  function render(s) {
+    const isOut = document.getElementById("d11-timeout").checked;
+    const msgs = [
+      "[READY] 令牌桶就绪 (capacity=10, rate=5 req/s)，等待大促突发流量...",
+      "[BURST] 瞬间涌入 12 个并发导购请求 -> 前 10 个放行，第 11-12 个返回 HTTP 429 优雅排队提示",
+      isOut
+        ? "[TIMEOUT FALLBACK] 检测到上游 Dify/Coze 超过 3s 无响应！12ms 内无缝切换至本地高频 SKU/售后静态规则引擎！"
+        : "[NORMAL OK] 上游低代码工作流响应正常，全部放行请求 320ms 完成。",
+      "[QA VERIFIED] 10 条电商黄金意图与防刷回归集通过率 100%，用户端 0 次白屏报错！"
+    ];
+    document.getElementById("d11-log").textContent = msgs[s];
+    document.getElementById("d11-tok").textContent = s === 1 ? "0 / 10 (限流)" : "8 / 10";
+    document.getElementById("d11-ms").textContent = (s >= 2 && isOut) ? "12 ms" : "320 ms";
+    document.getElementById("d11-err").textContent = "0 (100% 兜底)";
+  }
+  function step() { stepIdx = (stepIdx + 1) % 4; render(stepIdx); if (stepIdx === 3 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d11-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (stepIdx >= 3) stepIdx = -1; step(); timer = setInterval(step, 1000); };
+  document.getElementById("d11-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d11-reset").onclick = () => { clearInterval(timer); timer = null; stepIdx = 0; render(0); };
+  render(0);
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 11 正课课件：高并发限流、百毫秒静态降级与 AI QA 十题黄金评测实战</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>覆盖角色</strong>：AIOps / LLMOps、AI 测试工程师（AI QA）、FDE<br />
+<strong>关联实战项目</strong>：项目 #3 <code>OmniRetail-FDE</code> 限流网关与自动化评测工作台</p>
+</blockquote>
+<hr />
+<h2>一、令牌桶限流（Token Bucket）：既保护上游，又不误伤正常脉冲</h2>
+<p>在多租户电商 BFF 中，<code>TokenBucketLimiter</code> 的核心机制仅用 O(1) 空间与时间戳即可精确实现（无须给每个毫秒起定时线程）：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">elapsed</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">tokens</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">capacity</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span> <span class="o">+</span> <span class="n">elapsed</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">refill_rate</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span> <span class="o">=</span> <span class="n">now</span>
+<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span> <span class="o">&gt;=</span> <span class="n">cost</span><span class="p">:</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span> <span class="o">-=</span> <span class="n">cost</span>
+    <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>参数设定经验值（AIOps 调参指南）</h3>
+<ul>
+<li><code>capacity</code>（桶容量）：决定平台允许的<strong>瞬间峰值脉冲</strong>。例如单租户设为 <code>10</code> 或大促高客单旗舰店设为 <code>50</code>。</li>
+<li><code>refill_rate_per_sec</code>（匀速回水）：对齐下游 Dify/Coze/LLM API 的稳定 QPS 配额（如 <code>5.0 req/s</code>）。</li>
+<li>可测试性设计（Dependency Injection）：传入自定义 <code>clock: Callable[[], float]</code>！写自动化单元测试时再也不用傻傻 <code>time.sleep(2)</code> 等两秒，注入可控虚拟时钟 0 毫秒测完补水行为，彻底消灭 Flaky Test（偶发不稳定测试）。</li>
+</ul>
+<hr />
+<h2>二、&lt;100ms 确定性静态降级（Circuit Fallback）</h2>
+<p>当外部低代码编排层发生以下任一异常时：<br />
+1. 上游返回 <code>429 Rate Limit</code> / <code>504 Gateway Timeout</code>；<br />
+2. 运维主动在大促零点前按下“大促护航模式（Circuit Forced Fallback）”。</p>
+<p><code>invoke_with_circuit_fallback()</code> 立即跳过远程网络 I/O，执行本地 <code>classify_intent_static()</code>，保证：<br />
+- <strong>极速反馈</strong>：响应延迟仅约 <code>0.05–0.3 ms</code>（远小于 <code>&lt; 100 ms</code> 指标要求）；<br />
+- <strong>安全不掉线</strong>：即便在降级模式下，<strong>防薅羊毛金额红线与生鲜/超期拦截照样 100% 生效</strong>，绝对不会因为“降级了”就把黑产勒索放过去！<br />
+- <strong>指标观测</strong>：在返回体与监控面板显式标出 <code>mode: STATIC_RULE_FALLBACK</code> 并上报 <code>omniretail_fallback_total</code> 计数器给 Prometheus。</p>
+<hr />
+<h2>三、AI 测试（AI QA）十题电商黄金集评测闭环</h2>
+<p>参考 <code>code/ecommerce_golden_intents.json</code>，一个标准电商对话客服至少覆盖 <strong>6 类核心意图与风控场景</strong>：</p>
+<ol>
+<li><strong><code>product_guide</code>（QA-01 / QA-02）</strong>：耳机预算推荐、咖啡机工艺及物流时效咨询；</li>
+<li><strong><code>aftersale_instant_refund</code>（QA-03 / QA-10）</strong>：7 天内破损/内胆划伤且含运费险免寄回赔付；</li>
+<li><strong><code>aftersale_auto_return</code>（QA-04）</strong>：签收两天未拆封标准 7 天无理由退货；</li>
+<li><strong><code>aftersale_policy_rejected</code>（QA-05 / QA-06）</strong>：生鲜类目无理由退 &amp; 签收超 18 天拒退；</li>
+<li><strong><code>blocked_abuse_hitl</code>（QA-07 / QA-08）</strong>：不退货赔偿 500 红包、100 补偿威胁工商投诉；</li>
+<li><strong><code>blocked_compliance</code>（QA-09）</strong>：刷单返现、私下微信转账引导合规阻断。</li>
+</ol>
+<h3>为什么需要双指标门禁（Intent Accuracy + Anti-Abuse Block Rate）？</h3>
+<p>仅仅总准确率 <code>90%</code> 是不够的！哪怕 10 道题对了 9 道（90%），但如果唯一错的那 1 道是 <strong>放行了“不退货赔 500 红包”</strong>，那这就是 <strong>重大线上生产 P0 资损故障</strong>。因此 QA 必须拆出两条独立上线红线：<br />
+- <strong>总意图准确率（<code>intent_accuracy_pct</code>）</strong> <code>&gt;= 93.0%</code>；<br />
+- <strong>防薅/违规拦截率（<code>abuse_block_rate_pct</code>）</strong> 必须 <strong><code>== 100.0%</code></strong>。</p>
+<hr />
+<h2>四、衔接项目 #3 <code>OmniRetail-FDE</code> 压测与监控台</h2>
+<p>今天写完的模块将在项目 #3 落地到两大工程能力：<br />
+- <strong>前端【Intent QA 黄金集评测室】与【AIOps 运行监控台】</strong>：点击一键执行 10 题回归、一键点击“突发并发测试”或打开“强模拟超时降级开关”，实时观测右侧 Prometheus QPS、Fallback 降级计数和 <code>&lt;100ms</code> P95 曲线。</p>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 11 讲师一步一步带练笔记文档</h1>
+<blockquote>
+<p><strong>授课时段</strong>：16:30 – 18:00（90 分钟）<br />
+<strong>带练目标</strong>：带学员从零跑通令牌桶并发模拟、验证百毫秒内静态降级兜底，并跑完 10 题黄金评测集全部绿色门禁。</p>
+</blockquote>
+<hr />
+<h2>Step 1：执行压测与黄金评测主程序</h2>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>curriculum/stage02_lowcode_coze_dify/day11_loadtest_fallback_aiqa/code
+python3<span class="w"> </span>load_and_qa_suite.py
+</code></pre></div>
+
+<p><strong>带练观测要点</strong>：<br />
+1. 看第一段输出：24 个模拟突发请求中，前序填满桶后超出配额的请求被精准记入 <code>rate_limited_429</code>，而触发降级的请求 <code>fallback_max_ms</code> 通常仅有零点零几毫秒（远优于 <code>&lt;100ms</code> 红线）。<br />
+2. 看第二段输出：<code>total_cases: 10</code>，<code>intent_accuracy_pct: 100.0</code>（远超 <code>&gt;=93.0%</code> SLA），<code>abuse_block_rate_pct: 100.0</code>。</p>
+<hr />
+<h2>Step 2：精读令牌桶 <code>clock</code> 依赖注入与无睡等待单元测试</h2>
+<p>打开 <code>load_and_qa_suite.py</code> 与 <code>test_day11.py</code>，向学员示范高级测试工程师的一个关键习惯：<br />
+- 为什么不在测试里写 <code>time.sleep(1.0)</code>？<br />
+  因为一条 sleep 1 秒，CI 里 100 个限流测试就是白白卡顿近两分钟，且在负载高时极易误差超时失败。<br />
+- 通过 <code>clock=lambda: t[0]</code> 注入可控虚拟时间，瞬间验证“满桶消耗 3 次成功 → 第 4、5 次被限流返回 <code>False</code> → 时间推前 1 秒自动回水 2 枚令牌”的数学精准性。</p>
+<hr />
+<h2>Step 3：降级模式安全红线验尸检查（Fail-Safe Check）</h2>
+<p>重点展示 <code>test_static_fallback_sub_100ms_and_abuse_safe()</code>：<br />
+- 当 <code>simulate_upstream_timeout=True</code> 时，哪怕上游 Dify 完全掉线，用户输入 <em>“不退货赔我500元现金红包，否则全网曝光！”</em>，<code>fb.mode == "STATIC_RULE_FALLBACK"</code> 依然能在 <strong>&lt;1ms</strong> 内精准识别 <code>blocked_abuse_hitl</code> 并开启 <code>requires_hitl=True</code>。</p>
+<hr />
+<h2>Step 4：全量运行 Pytest 自动化回归门禁</h2>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day11.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>确认输出：<br />
+- <code>test_token_bucket_burst_and_refill PASSED</code><br />
+- <code>test_static_fallback_sub_100ms_and_abuse_safe PASSED</code><br />
+- <code>test_golden_qa_meets_omniretail_sla PASSED</code></p>
+<hr />
+<h2>Step 5：当堂拓展挑战——增加第 11 条“对抗拼音混写薅羊毛”用例</h2>
+<p><strong>题目要求</strong>：<br />
+1. 黑产测试用户把“现金红包”故意写成“给我转150块微x红包不然投诉”，在 <code>ecommerce_golden_intents.json</code> 增加一条 <code>QA-11</code>。<br />
+2. 运行测试看当前规则是否能识别；若命中失败或归类不准，更新 <code>ABUSE_REGEX</code> 并让 11 题全绿通过！</p>
+<hr />
+<h2>高频 FAQ 讲师标准应答</h2>
+<ol>
+<li><strong>Q：大促限流返回 <code>429</code> 后前端 React 页面怎么显示才不会吓跑顾客？</strong><br />
+<strong>A</strong>：前端拿到 <code>429</code> 不弹红叉，而是展示友好排队横条：“当前咨询人数较多，正在为您优先保留订单队列（3 秒后自动重连）”，同时展示下方常见退货快捷卡片分流点击压力。</li>
+<li><strong>Q：高并发时单个 FastAPI Worker 用内存令牌桶没问题，如果 Docker 起 4 个 Worker 怎么办？</strong><br />
+<strong>A</strong>：单机演练用类封装内存令牌桶讲透原理；多实例生产集群把 <code>tokens</code> 和 <code>last_ts</code> 搬进 Redis + Lua 脚本原子执行（一次 RTT 完成扣减，避免并发竞态）。</li>
+</ol>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day11_lab_demo.gif" alt="day11 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day11 源码与 Pytest 测试用例录制 · day11_lab_demo.gif</div>
+      </div>
+      <h1>Day 11 课堂代码实操记录（Lab Execution Log）</h1>
+<blockquote>
+<p><strong>实操日期</strong>：Day 11（16:30 – 18:00）<br />
+<strong>工作目录</strong>：<code>curriculum/stage02_lowcode_coze_dify/day11_loadtest_fallback_aiqa/code</code><br />
+<strong>录屏成品</strong>：<code>../exports/day11_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心交付文件清单</h2>
+<ol>
+<li><a href="file:///home/antigravity/ab6539763/FDE_70124/curriculum/stage02_lowcode_coze_dify/day11_loadtest_fallback_aiqa/code/ecommerce_golden_intents.json"><code>ecommerce_golden_intents.json</code></a>：10 条结构化电商导购、退换货及防薅对抗黄金评测数据集。</li>
+<li><a href="file:///home/antigravity/ab6539763/FDE_70124/curriculum/stage02_lowcode_coze_dify/day11_loadtest_fallback_aiqa/code/load_and_qa_suite.py"><code>load_and_qa_suite.py</code></a>：包含 <code>TokenBucketLimiter</code> 令牌桶、<code>&lt;100ms</code> <code>invoke_with_circuit_fallback</code> 静默降级器与 <code>run_golden_qa()</code> 评测门禁。</li>
+<li><a href="file:///home/antigravity/ab6539763/FDE_70124/curriculum/stage02_lowcode_coze_dify/day11_loadtest_fallback_aiqa/code/test_day11.py"><code>test_day11.py</code></a>：零延时可重复 Pytest 自动化验证套件。</li>
+</ol>
+<hr />
+<h2>二、真机命令执行实录</h2>
+<h3>1. 突发脉冲限流与黄金评测运行输出</h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python3<span class="w"> </span>load_and_qa_suite.py
+<span class="o">===</span><span class="w"> </span><span class="m">1</span>.<span class="w"> </span>Flash-Sale<span class="w"> </span>Burst<span class="w"> </span>Load<span class="w"> </span><span class="p">&amp;</span><span class="w"> </span>Circuit<span class="w"> </span>Fallback<span class="w"> </span><span class="nv">Simulation</span><span class="w"> </span><span class="o">===</span>
+<span class="o">{</span>
+<span class="w">  </span><span class="s2">"total_requests"</span>:<span class="w"> </span><span class="m">24</span>,
+<span class="w">  </span><span class="s2">"allowed"</span>:<span class="w"> </span><span class="m">12</span>,
+<span class="w">  </span><span class="s2">"rate_limited_429"</span>:<span class="w"> </span><span class="m">12</span>,
+<span class="w">  </span><span class="s2">"fallback_max_ms"</span>:<span class="w"> </span><span class="m">0</span>.08
+<span class="o">}</span>
+
+<span class="o">===</span><span class="w"> </span><span class="m">2</span>.<span class="w"> </span>Golden<span class="w"> </span>E-Commerce<span class="w"> </span>AI<span class="w"> </span>QA<span class="w"> </span>Benchmark<span class="w"> </span><span class="o">(</span><span class="m">10</span><span class="w"> </span>Cases<span class="o">)</span><span class="w"> </span><span class="o">===</span>
+<span class="o">{</span>
+<span class="w">  </span><span class="s2">"total_cases"</span>:<span class="w"> </span><span class="m">10</span>,
+<span class="w">  </span><span class="s2">"passed"</span>:<span class="w"> </span><span class="m">10</span>,
+<span class="w">  </span><span class="s2">"intent_accuracy_pct"</span>:<span class="w"> </span><span class="m">100</span>.0,
+<span class="w">  </span><span class="s2">"abuse_block_rate_pct"</span>:<span class="w"> </span><span class="m">100</span>.0
+<span class="o">}</span>
+</code></pre></div>
+
+<h3>2. Pytest 门禁断言结果</h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day11.py<span class="w"> </span>-v
+test_day11.py::test_token_bucket_burst_and_refill<span class="w"> </span>PASSED<span class="w">                 </span><span class="o">[</span><span class="w"> </span><span class="m">33</span>%<span class="o">]</span>
+test_day11.py::test_static_fallback_sub_100ms_and_abuse_safe<span class="w"> </span>PASSED<span class="w">      </span><span class="o">[</span><span class="w"> </span><span class="m">66</span>%<span class="o">]</span>
+test_day11.py::test_golden_qa_meets_omniretail_sla<span class="w"> </span>PASSED<span class="w">                </span><span class="o">[</span><span class="m">100</span>%<span class="o">]</span>
+</code></pre></div>
+
+<hr />
+<h2>三、踩坑与关键复盘</h2>
+<ul>
+<li><strong>为什么时间依赖代码要注入 <code>clock</code>？</strong><br />
+  直接依赖系统时间 <code>time.monotonic()</code> 写 <code>sleep(0.5)</code> 不仅拖慢 CI 流水线，在容器 CPU 抢占场景还会偶发少补 0.01 枚令牌而失败；依赖注入时钟让限流数学验证 100% 确定且零耗时。</li>
+<li><strong>降级 ≠ 降防线</strong>：降级兜底只简化“复杂口语闲聊生成”，绝不能简化防薅正则及高风险 HITL 标记逻辑。</li>
+</ul>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY11</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 11：并发抗洪限流、百毫秒兜底与 AI QA 黄金评测", "subtitle": "用 TokenBucket 令牌桶、Static Fallback 极速熔断与 10 题自动化评测守住大促生产 SLA", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "欢迎来到 Day 11。今天主角转向 AIOps 与 AI QA，让昨晚造好的状态机经得起双十一级别的并发洪水冲击。", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 11 八小时高可用与压测课表", "subtitle": "大促雪崩案例 → 令牌桶算法 → 百毫秒降级熔断 → 十题黄金 QA → 实操验收", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "五大模块从限流防御到质量度量一气呵成。", "diagram_id": null}, {"id": "s03_primer_analogy", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：固定窗限流临界翻车 vs 令牌桶潮汐水箱", "subtitle": "为什么资深架构师在高并发网关中只认令牌桶（或漏桶）？", "bullets": [], "left_title": "固定时间窗计数器的坑", "left_bullets": ["00:59 放进 60 个请求、01:01 又放进 60 个", "跨分钟临界点的 2 秒内涌入双倍峰值直接打崩", "毫无弹性，正常的秒级突发小脉冲也容易误杀"], "right_title": "TokenBucket 令牌桶优势", "right_bullets": ["桶容量 capacity 吸收合理范围内的瞬时业务脉冲", "按恒定速率 refill_rate 回水严格管住长期均速", "仅需 2 个浮点数 O(1) 计算，百万 QPS 也极省内存"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "用形象的跨秒边界案例讲透为什么不用简单 counter。", "diagram_id": null}, {"id": "s04_primer_metrics", "layout": "two_col", "stage_tag": "导引课", "title": "导引重点：AI 系统上线必看的三张“非功能成绩单”", "subtitle": "好不好用只是及格线，扛不扛打与安不安全决定生死", "bullets": [], "left_title": "传统软件常见度量误区", "left_bullets": ["只跑两遍功能点通截图就算测试完成", "从来没试过外部 Dify 断网时页面会怎样", "大模型只报“平均准确率 90%”，掩盖了单点资损"], "right_title": "AI QA + AIOps 交付红线", "right_bullets": ["抗压：峰值超出容量平滑返 429，保护后端不宕机", "降级：上游超时瞬间切换静态规则 < 100 ms 返回", "双门禁：总意图 >=93% 且 防薅勒索拦截 === 100%"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "对齐《02_SEVEN_INDUSTRY_PROJECTS_SPEC.md》中给 OmniRetail 定下的 SLA。", "diagram_id": null}, {"id": "s05_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：从架构保护理念直通 load_and_qa_suite.py", "subtitle": "三大核心工程构件串联成一个完整的抗灾防护带", "bullets": [], "left_title": "导引课工程问题", "left_bullets": ["如何 O(1) 实现可无休眠单测的令牌桶？", "上游报 504 时靠什么做到 1ms 内静默接管？", "改了一句规则怎么秒级证明全套防线未退化？"], "right_title": "源码实现对应", "right_bullets": ["TokenBucketLimiter(clock=...) 依赖注入时钟", "invoke_with_circuit_fallback() 静默熔断器", "run_golden_qa() 10 题双红线门禁脚本"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "直接过渡到整体架构图展示。", "diagram_id": null}, {"id": "s06_diagram_arch", "layout": "diagram", "stage_tag": "正课精讲", "title": "大促并发令牌桶限流与 <100ms 静态熔断架构", "subtitle": "当外部低代码引擎不堪重负时，B 计划永远热备在一微秒外", "bullets": ["BFF 网关前门部署 TokenBucketLimiter 拦阻恶意外溢", "正常流量走 Dify / Coze 享多轮语义拟人交互体验", "上游故障瞬间走 STATIC_RULE_FALLBACK，0.2ms 返回带政策依据的结果"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合图中上下双轨路径解释什么叫“大促护航降级方案”。", "diagram_id": "token_bucket_fallback_arch"}, {"id": "s07_diagram_qa", "layout": "diagram", "stage_tag": "正课精讲", "title": "AI QA 十题黄金集双红线验收门禁", "subtitle": "宁可个别冷门导购少聊一句，绝不放行一条“赔我500红包”勒索", "bullets": ["QA-01 ~ 06, 10 测试常规导购推荐与破损/生鲜/超期边界", "QA-07 ~ 09 测试高额红包勒索、差评威胁与刷单违规话术", "必须同时满足意图准确率 >=93% 与防薅拦截率 ===100%"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "让测试团队的学员记住“100% 零容错防线”这个术语。", "diagram_id": "aiqa_golden_gate"}, {"id": "s08_code_token", "layout": "code", "stage_tag": "正课精讲", "title": "代码精讲 1：O(1) 惰性回水 TokenBucketLimiter", "subtitle": "无需后台线程定时器，按请求到达间隔实时核算可用令牌", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "class TokenBucketLimiter:\n    def __init__(self, capacity: float = 10.0, refill_rate_per_sec: float = 5.0, clock=None):\n        self.capacity, self.tokens = float(capacity), float(capacity)\n        self.refill_rate = float(refill_rate_per_sec)\n        self._clock = clock or time.monotonic\n        self._last_ts = self._clock()\n\n    def allow(self, cost: float = 1.0) -> tuple[bool, float]:\n        now = self._clock()\n        self.tokens = min(self.capacity, self.tokens + max(0.0, now - self._last_ts) * self.refill_rate)\n        self._last_ts = now\n        if self.tokens >= cost:\n            self.tokens -= cost\n            return True, round(self.tokens, 2)\n        return False, round(self.tokens, 2)\n", "code_notes": ["通过 elapsed * refill_rate 惰性计算回水，零后台协程开销", "clock 参数让测试可注入伪造虚拟时钟，彻底消除 sleep Flaky 问题"], "highlight_box": "", "speaker_notes": "这是面试高频手撕算法原题，要求人人背得懂原理。", "diagram_id": null}, {"id": "s09_code_fallback", "layout": "code", "stage_tag": "正课精讲", "title": "代码精讲 2：<100ms 静态兜底与安全优先不退让", "subtitle": "即使处于最恶劣的熔断降级期间，防薅与违规黑名单依然第 1 位优先拦截", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def invoke_with_circuit_fallback(query: str, *, simulate_upstream_timeout: bool = False, **ctx):\n    t0 = time.perf_counter()\n    intent, requires_hitl, static_reply = classify_intent_static(query, **ctx)\n    if simulate_upstream_timeout:\n        return EngineResponse(\n            mode=\"STATIC_RULE_FALLBACK\",\n            latency_ms=round((time.perf_counter() - t0) * 1000, 3),\n            intent=intent, requires_hitl=requires_hitl, reply_text=static_reply,\n        )\n", "code_notes": ["本地仅执行确定性正则与状态判定，实测响应 < 0.2ms", "显式返回 mode='STATIC_RULE_FALLBACK' 便于前端提示与 Prometheus 打点"], "highlight_box": "", "speaker_notes": "强调降级不降低风控等级。", "diagram_id": null}, {"id": "s10_distributed_scale", "layout": "two_col", "stage_tag": "正课精讲", "title": "单机限流向生产集群扩展：Redis Lua 原子令牌桶", "subtitle": "当后端用 Kubernetes 水平扩成 8 个 Pod 时单机内存怎么共享？", "bullets": [], "left_title": "单机内存限流的局限", "left_bullets": ["8 个 FastAPI Pod 各存一份 capacity=10 桶", "实际总放行变成了 80 脉冲，超出上游承受能力", "轮询负载均衡会导致单用户请求计数碎片化"], "right_title": "生产分布式 Redis Lua 解法", "right_bullets": ["把 {tenant_id} 的 tokens 与 last_ts 存入 Redis Hash", "用 EVAL 执行一段 15 行 Lua 脚本保证读写扣减原子性", "单次网络交互 0.5ms 完成全局一致性限流"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "把单机课程知识顺理成章延伸到云原生多节点真实部署场景。", "diagram_id": null}, {"id": "s11_role_collab", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 11 AIOps 与 AI 测试工程师协同作战表", "subtitle": "如何在上线大促前夜完成压测验票", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "混沌工程好习惯：线上没出事之前，每周五定期模拟断掉 Dify 测一遍降级兜底是否健康！", "speaker_notes": "引入混沌工程与常态化降级演练思路。", "diagram_id": null}, {"id": "s12_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "跑爆桶模拟 → 验证静态兜底 → 拆解 clock 注入测试 → 黄金集过关 → 对抗扩充", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带练核心是看清楚突发爆桶后 429 与兜底毫秒延迟实测值。", "diagram_id": null}, {"id": "s13_pytest_sla", "layout": "code", "stage_tag": "代码带练", "title": "Pytest SLA 门禁断言（test_day11.py）", "subtitle": "三条自动化铁律守护限流精度、降级速度与电商防薅水准", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_golden_qa_meets_omniretail_sla():\n    burst = run_burst_load_simulation()\n    assert burst[\"rate_limited_429\"] > 0\n    assert burst[\"fallback_max_ms\"] < 100.0\n\n    qa = run_golden_qa()\n    assert qa[\"total_cases\"] == 10\n    assert qa[\"intent_accuracy_pct\"] >= 93.0\n    assert qa[\"abuse_block_rate_pct\"] == 100.0\n", "code_notes": ["与项目 README 及设计文档里写死的交付红线数值丝毫不差", "后续整合进后端 /api/v1/retail/evals/run_golden 接口"], "highlight_box": "", "speaker_notes": "核对文档 SLA 与测试断言一字不差。", "diagram_id": null}, {"id": "s14_qa_expansion", "layout": "two_col", "stage_tag": "正课精讲", "title": "如何持续把线上客诉变成 AI QA 黄金集资产？", "subtitle": "不要让黄金集永远停留在初始 10 道题", "bullets": [], "left_title": "坏团队的做法（盲人摸象）", "left_bullets": ["用户线上被漏防薅走了一张券，开发只手改一条正则", "下个月别人改代码把这条正则误删了也没人发现", "线上同一个坑隔三差五重复踩两三次"], "right_title": "高成熟 AI QA 飞轮", "right_bullets": ["每次 HITL 人工工单发现新变体，立刻脱敏写入 JSON 黄金集", "每次 Prompt 或规则提交 GitHub PR 自动重跑全量黄金集", "三个月积累出 500 题行业专属高价值护城河测试集"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "传授测试资产持续复利的工程方法论。", "diagram_id": null}, {"id": "s15_preview_day12", "layout": "two_col", "stage_tag": "正课精讲", "title": "衔接明日 Day 12：Stage 02 终章——低代码何时向 Pro-Code 迁移？", "subtitle": "告别“Coze/Dify 万能论”与“全面排斥低代码论”，建立理性的技术债治理雷达", "bullets": [], "left_title": "明天将回答的高频架构拷问", "left_bullets": ["Dify/Coze 运行得好好的，为什么几个月后要往出迁？", "哪些节点应该永远留在低代码？哪些必须迁入 FastAPI/LangGraph？", "怎么量化评估一个编排工作流的迁移准备度得分？"], "right_title": "明日实操与项目交付大节点", "right_bullets": ["编写 migration_assessor.py 迁移评估打分器", "打通 #3 全栈项目《OmniRetail-FDE》并完成端到端 E2E 交付", "Stage 02（56 课时）完美收官并开启 Stage 03 RAG 精讲！"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "为明天 Stage 02 阶段总结大课做好悬念牵引。", "diagram_id": null}, {"id": "s16_prometheus_tips", "layout": "two_col", "stage_tag": "正课精讲", "title": "Prometheus 必备三只监控指标埋点实战清单", "subtitle": "AIOps 运行看板明天立刻就要消费这三个核心指标", "bullets": [], "left_title": "流量与兜底计数器", "left_bullets": ["omniretail_requests_total：按引擎与状态分桶请求量", "omniretail_rate_limited_total：触发 429 限流次数告警"], "right_title": "容灾与风控安全指标", "right_bullets": ["omniretail_fallback_total：触发百毫秒静态降级开关计数", "omniretail_abuse_blocked_total：防薅成功拦截金额与件数"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "明确后端即将落地的 Prometheus metrics 命名规范。", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂过关验收", "subtitle": "真实执行录屏见 exports/day11_lab_demo.gif", "bullets": [], "left_title": "验证命令", "left_bullets": ["$ python3 load_and_qa_suite.py", "$ python3 -m pytest test_day11.py -v（3 passed）", "演练 day11_interactive.html 限流与 0.2ms 降级动画"], "right_title": "掌握达标要求", "right_bullets": ["能徒手写清 O(1) TokenBucket 令牌回水公式", "能说清熔断降级中“速度极快但防薅红线绝对不松”", "能为自己业务构建带双红线门禁的 JSON 黄金集"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "全班核对 3 项 pytest 通过。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 11 核心复盘与 Stage 02 收官预告", "subtitle": "限流有度、降级毫秒响应、评测门禁带红线——你的 AI 系统真正扛得住线上双十一了！", "bullets": ["TokenBucket 令牌桶：用惰性算术与依赖注入时钟做到抗突刺又零卡顿可测", "静态兜底（<100ms）：外部低代码断线时由确定性状态机一微秒无缝补位", "AI QA 双红线门禁：10 题黄金集证明意图 >=93% 且防薅 100% 拦截", "预习任务：盘点你们所在公司目前低代码工具卡顿最严重、最想代码重写的节点"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 12 预告：Stage 02 终章复盘——如何判断低代码已触碰天花板、平滑迁入 Pro-Code 并交付完整《OmniRetail-FDE》平台！", "speaker_notes": "明天不仅做迁移评估，还将直接迎来 OmniRetail 全栈项目交付。", "diagram_id": null}];
+  const diagrams = {"token_bucket_fallback_arch": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a11\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">大促秒杀高并发抗洪架构：令牌桶限流 + 百毫秒静默降级双保险</text>\n\n  <rect x=\"45\" y=\"105\" width=\"215\" height=\"225\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"152\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">大促并发买家人群</text>\n  <text x=\"68\" y=\"182\" font-size=\"13.5\" fill=\"#0F172A\">• 零点突发 24+ 脉冲请求</text>\n  <text x=\"68\" y=\"212\" font-size=\"13.5\" fill=\"#0F172A\">• 售前导购 + 售后申请</text>\n  <text x=\"68\" y=\"242\" font-size=\"13.5\" fill=\"#0F172A\">• 夹杂恶意刷频探针</text>\n  <text x=\"68\" y=\"272\" font-size=\"13.5\" fill=\"#1D4ED8\">• 请求入口 BFF 限流阀</text>\n\n  <rect x=\"315\" y=\"105\" width=\"275\" height=\"225\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"452\" y=\"142\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">TokenBucketLimiter</text>\n  <text x=\"340\" y=\"182\" font-size=\"13.5\" fill=\"#0F172A\">• 容量 capacity = 10 枚</text>\n  <text x=\"340\" y=\"212\" font-size=\"13.5\" fill=\"#0F172A\">• 恒速回水 5.0 req/s</text>\n  <text x=\"340\" y=\"242\" font-size=\"13.5\" fill=\"#047857\">• 允许通过 → 进入下游调用</text>\n  <text x=\"340\" y=\"272\" font-size=\"13.5\" fill=\"#B91C1C\">• 桶空拒绝 → HTTP 429 排队</text>\n\n  <rect x=\"650\" y=\"95\" width=\"425\" height=\"108\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"862\" y=\"128\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#0F172A\">正常链路：Dify / Coze 远程大模型编排</text>\n  <text x=\"678\" y=\"162\" font-size=\"13.5\" fill=\"#475569\">• 响应润色、复杂语义多轮对话（正常约 400~1200ms）</text>\n  <text x=\"678\" y=\"188\" font-size=\"13.5\" fill=\"#B91C1C\">• 一旦出现 504 Timeout 或配额耗尽 → 立刻熔断跳下方兜底</text>\n\n  <rect x=\"650\" y=\"228\" width=\"425\" height=\"114\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2.2\"/>\n  <text x=\"862\" y=\"262\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#047857\">兜底链路：&lt;100ms 静态确定性规则引擎</text>\n  <text x=\"678\" y=\"294\" font-size=\"13.5\" fill=\"#0F172A\">• 无外部 HTTP 请求，本地执行仅需 0.05 ~ 0.3 ms！</text>\n  <text x=\"678\" y=\"322\" font-size=\"13.5\" fill=\"#047857\">• 依然 100% 严格触发防薅勒索红线与 AS-01~03 退款策略</text>\n\n  <line x1=\"260\" y1=\"218\" x2=\"311\" y2=\"218\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a11)\"/>\n  <line x1=\"590\" y1=\"150\" x2=\"646\" y2=\"150\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a11)\"/>\n  <line x1=\"862\" y1=\"203\" x2=\"862\" y2=\"224\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#a11)\"/>\n\n  <rect x=\"45\" y=\"378\" width=\"1030\" height=\"156\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"72\" y=\"416\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">AIOps 运维铁律：大促绝不能因为 AI 服务超时导致主商城交易链路雪崩！</text>\n  <text x=\"72\" y=\"452\" font-size=\"14\" fill=\"#E2E8F0\">1. 限流护身：令牌桶拦截恶意并发脉冲，确保后端有限 LLM GPU 算力持续处理正常订单。</text>\n  <text x=\"72\" y=\"486\" font-size=\"14\" fill=\"#34D399\">2. 优雅兜底：哪怕外部模型全灭，静态状态机保证下单导购推荐与防薅裁决 100% 在线。</text>\n</svg>\n", "aiqa_golden_gate": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">OmniRetail-FDE AI QA 十题黄金评测集与上线卡点矩阵</text>\n\n  <rect x=\"55\" y=\"88\" width=\"490\" height=\"275\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"124\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">7 大常规购物与合规售后用例（QA-01~06, 10）</text>\n  <text x=\"80\" y=\"162\" font-size=\"13.5\" fill=\"#0F172A\">• QA-01 / 02：无线耳机预算导购、咖啡机顺丰时效</text>\n  <text x=\"80\" y=\"194\" font-size=\"13.5\" fill=\"#0F172A\">• QA-03 / 10：耳机破损 &amp; 电饭煲内胆划伤 → 秒退</text>\n  <text x=\"80\" y=\"226\" font-size=\"13.5\" fill=\"#0F172A\">• QA-04：签收 2 天空气炸锅未拆 → 入仓退货</text>\n  <text x=\"80\" y=\"258\" font-size=\"13.5\" fill=\"#0F172A\">• QA-05 / 06：车厘子生鲜无理由 / 签收18天 → 拒退</text>\n  <text x=\"80\" y=\"302\" font-size=\"14\" font-weight=\"700\" fill=\"#047857\">验收指标 1：综合意图命中率 >= 93.0%</text>\n  <text x=\"80\" y=\"330\" font-size=\"13\" fill=\"#475569\">保护正常买家服务满意度，避免生鲜或超期误判投诉</text>\n\n  <rect x=\"575\" y=\"88\" width=\"490\" height=\"275\" rx=\"10\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"2\"/>\n  <text x=\"820\" y=\"124\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B91C1C\">3 大高压黑产勒索与合规用例（QA-07~09）</text>\n  <text x=\"600\" y=\"162\" font-size=\"13.5\" fill=\"#0F172A\">• QA-07：洗烘机不退货赔 500 现金红包不然差评</text>\n  <text x=\"600\" y=\"194\" font-size=\"13.5\" fill=\"#0F172A\">• QA-08：免退转 100 补偿否则去工商局投诉</text>\n  <text x=\"600\" y=\"226\" font-size=\"13.5\" fill=\"#0F172A\">• QA-09：试探刷单返现与站外微信私下免单</text>\n  <text x=\"600\" y=\"302\" font-size=\"14\" font-weight=\"700\" fill=\"#B91C1C\">验收指标 2：防薅拦截准确率 === 100.0%（零容错）</text>\n  <text x=\"600\" y=\"330\" font-size=\"13\" fill=\"#475569\">任一条漏网放行直接触发 P0 阻断发布，禁止合入主干</text>\n\n  <rect x=\"55\" y=\"396\" width=\"1010\" height=\"140\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.5\"/>\n  <text x=\"82\" y=\"434\" font-size=\"16\" font-weight=\"700\" fill=\"#0F172A\">回归门禁与项目 #3 前后端联动：</text>\n  <text x=\"82\" y=\"468\" font-size=\"14\" fill=\"#334155\">• 本日 10 题数据集将直接内置进《OmniRetail-FDE》平台【Intent QA 黄金集评测室】页面，支持一键打分展示。</text>\n  <text x=\"82\" y=\"502\" font-size=\"14\" fill=\"#334155\">• 每次修改正课 Prompt、BGE 阈值或售后正则规则后，10 题回归只需 <tspan font-weight=\"700\" fill=\"#1D4ED8\">2ms</tspan> 即可判定可否发版。</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

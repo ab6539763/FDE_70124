@@ -1,0 +1,452 @@
+day_number: 6
+day_id: day06
+slug: day06_coze_dify_architecture
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: 低代码 AI 编排范式与 Coze（扣子）+ Dify 核心架构对比
+subtitle: 从有向无环图 DAG 出发，掌握企业 PoC 敏捷选型树、双引擎统一适配与零售电商 #3 OmniRetail-FDE 启动
+duration_hours: 8
+roles_covered:
+  - AI 产品经理（AI PM）
+  - FDE（前置部署工程师）
+tech_stack:
+  - Coze（扣子）Bot & Workflow
+  - Dify Chatflow & Docker
+  - DAG 有向无环图
+  - Unified Adapter
+industry_project: 项目 #3 OmniRetail-FDE 零售电商全链路智能体平台（破冰启航）
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "预制集装箱 vs 摩天大楼与 DAG 工作流直觉"
+    focus: "低代码与 Pro-Code 经济边界、有向无环图变量流转与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "Coze（扣子）vs Dify 五维架构深度对比"
+    focus: "部署主权、Chatflow/Workflow、Plugin/Tool、渠道发布与 DSL"
+  - time: "13:30–15:00"
+    phase: "岗位实战"
+    topic: "AI PM / FDE 技术选型决策树与防锁定抽象"
+    focus: "recommend_orchestration() 与 UnifiedLowCodeClient 设计"
+  - time: "15:10–16:30"
+    phase: "正课精讲"
+    topic: "项目 #3 OmniRetail-FDE 电商业务痛点与双编排拆解"
+    focus: "导购推荐 + 物流查件 + 售后定责三段式全链路蓝图"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "运行 Coze/Dify 统一客户端 + 场景选型测试"
+    focus: "跑通 coze_dify_client.py 与 test_day06.py 并录制 GIF"
+
+animation:
+  id: day06_coze_dify_dag
+  title: "Coze vs Dify DAG 工作流节点编排对比实验室"
+  description: "切换 Dify 私有 Chatflow 与 Coze 扣子渠道工作流模式，单步演进观察节点流转轨迹与企业选型指标差异。"
+
+lab_record:
+  cwd: code
+  title: "Day 06 Coze + Dify 双端统一适配器与选型评估实操"
+  commands:
+    - cmd: "python3 coze_dify_client.py"
+      title: "运行 Coze/Dify 双引擎统一适配调用与选型评分"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day06.py -v"
+      title: "运行 Day 06 自动化单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: coze_vs_dify_arch
+    title: "Coze（扣子）与 Dify 架构生态位及统一适配层全景图"
+    caption: "通过 UnifiedLowCodeClient 屏蔽底层厂商差异，防止单一低代码平台锁定"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze（扣子）+ Dify 双平台架构对比与 Unified 适配器层</text>
+
+        <rect x="45" y="76" width="1030" height="78" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="560" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">企业统一业务网关层（UnifiedLowCodeClient / Headless BFF）</text>
+        <text x="560" y="136" text-anchor="middle" font-size="13.5" fill="#334155">统一入参 (query, user_id, engine) → 统一出参 EngineResponse (intent, chunks, dsl_node_trace)</text>
+
+        <rect x="45" y="196" width="490" height="230" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="290" y="230" text-anchor="middle" font-size="17" font-weight="700" fill="#B45309">Coze（扣子）生态编排引擎</text>
+        <text x="72" y="264" font-size="13.5" fill="#0F172A">• 定位：SaaS 云端极速孵化 + 飞书/企微/抖音多渠道直连</text>
+        <text x="72" y="294" font-size="13.5" fill="#0F172A">• 能力：Bot 记忆表 + Workflow + OpenAPI 自定义插件</text>
+        <text x="72" y="324" font-size="13.5" fill="#0F172A">• 交互：原生支持结构化卡片消息与多轮槽位追问</text>
+        <text x="72" y="354" font-size="13.5" fill="#047857">• 适用：公网电商导购、营销获客与 48h 极速 PoC 验证</text>
+        <text x="72" y="384" font-size="13.5" fill="#B91C1C">• 注意：重资产/涉密订单必须脱敏或改用私有 Dify</text>
+
+        <rect x="585" y="196" width="490" height="230" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="830" y="230" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">Dify 企业私有化编排引擎</text>
+        <text x="612" y="264" font-size="13.5" fill="#0F172A">• 定位：Apache/开源许可 + Docker Compose 内网数据不出域</text>
+        <text x="612" y="294" font-size="13.5" fill="#0F172A">• 能力：Chatflow / Workflow + Python Code 沙箱 + 知识库</text>
+        <text x="612" y="324" font-size="13.5" fill="#0F172A">• 治理：完整支持导出 YAML DSL 纳入 Git PR 版本审计</text>
+        <text x="612" y="354" font-size="13.5" fill="#047857">• 适用：企业中台售后、内网客服、Headless 嵌入 React</text>
+        <text x="612" y="384" font-size="13.5" fill="#1D4ED8">• 契约：/v1/chat-messages 原生输出标准 SSE 流</text>
+
+        <line x1="290" y1="154" x2="290" y2="192" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a6)"/>
+        <line x1="830" y1="154" x2="830" y2="192" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a6)"/>
+
+        <rect x="45" y="454" width="1030" height="86" rx="10" fill="#0F172A"/>
+        <text x="560" y="490" text-anchor="middle" font-size="16" font-weight="700" fill="#38BDF8">底层业务支撑：FastAPI 自定义 OpenAPI Plugin &amp; 领域 ERP（商品 SKU / 真实订单 / 规则定责）</text>
+        <text x="560" y="518" text-anchor="middle" font-size="13.5" fill="#E2E8F0">记住：无论是 Coze 还是 Dify，核心商业逻辑和数据库读写永远牢牢掌握在我们自己写的 FastAPI 后端手里！</text>
+      </svg>
+
+  - id: lowcode_procode_tree
+    title: "FDE 技术架构决策树：Coze vs Dify vs Pro-Code FastAPI"
+    caption: "用工期窗口、渠道生态、数据不出域和行级权限四个客观开关定版方案"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="g6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">FDE 客户项目技术选型决策树（拒绝拍脑袋技术崇拜）</text>
+
+        <rect x="340" y="80" width="440" height="74" rx="10" fill="#0F172A"/>
+        <text x="560" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#F8FAFC">Q1：是否需要行级 ABAC 密级隔离或长程事务回滚？</text>
+        <text x="560" y="138" text-anchor="middle" font-size="13" fill="#93C5FD">（例如：政企涉密公文 / 金融风控 / 复杂 Multi-Agent）</text>
+
+        <rect x="45" y="218" width="320" height="120" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <text x="205" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#3730A3">YES → Pro-Code 自研栈</text>
+        <text x="205" y="282" text-anchor="middle" font-size="13.5" fill="#334155">FastAPI + LangGraph +</text>
+        <text x="205" y="308" text-anchor="middle" font-size="13.5" fill="#334155">Hybrid RAG + 5层 Harness</text>
+
+        <rect x="520" y="218" width="480" height="84" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="760" y="254" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1D4ED8">NO → Q2：是否要求内网 Docker 私有化不出域？</text>
+        <text x="760" y="282" text-anchor="middle" font-size="13" fill="#475569">或客户已有自研 React 中台需嵌入 Headless API</text>
+
+        <rect x="415" y="365" width="310" height="120" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="570" y="398" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">YES → Dify 私有化 + BFF</text>
+        <text x="570" y="428" text-anchor="middle" font-size="13.5" fill="#334155">Docker 内网部署 + YAML GitOps</text>
+        <text x="570" y="454" text-anchor="middle" font-size="13.5" fill="#334155">无缝注入自有 React 前端工作台</text>
+
+        <rect x="765" y="365" width="310" height="120" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="920" y="398" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">NO → Coze（扣子）+ Plugin</text>
+        <text x="920" y="428" text-anchor="middle" font-size="13.5" fill="#334155">48h~7d 极速发布飞书/企微/抖音</text>
+        <text x="920" y="454" text-anchor="middle" font-size="13.5" fill="#334155">自定义 FastAPI OpenAPI 对接 ERP</text>
+
+        <line x1="440" y1="154" x2="220" y2="214" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+        <line x1="680" y1="154" x2="750" y2="214" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+        <line x1="650" y1="302" x2="575" y2="361" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+        <line x1="860" y1="302" x2="915" y2="361" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+
+        <rect x="45" y="505" width="1030" height="48" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="560" y="535" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">项目 #3《OmniRetail-FDE 零售电商平台》将实战 Coze + Dify 双编排自由切换与无缝嵌入！</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 06：Coze（扣子）+ Dify 低代码编排架构与选型"
+    subtitle: "Stage 02 开启：为什么 FDE 既要精通纯代码，也要善用 Coze/Dify 打赢 7 天极速 PoC 战？"
+    speaker_notes: "欢迎进入Stage 02！今天正式开启低代码编排与零售电商平台OmniRetail-FDE实战周。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 06 八小时教学路线与交付物"
+    subtitle: "DAG 原理导引 → Coze vs Dify 对比 → 选型决策树 → 双端适配器 → 电商平台蓝图"
+    speaker_notes: "向学员说明本周 7 天将从原理、插件、DSL、Headless BFF 一路打穿并最终交付完整的项目 #3 OmniRetail-FDE。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：装配式集装箱房 vs 钢筋水泥摩天大楼"
+    subtitle: "破解“低代码没用”与“纯拖拽能解决一切”两大极端偏见"
+    left_title: "纯代码 Pro-Code 的商业局限"
+    left_bullets:
+      - "业务方只给 5 天看可交互原型，手写全套状态机来不及"
+      - "运营总监每天改欢迎语和退货话术，不能每次找研发发版"
+      - "早期试错期代码改造成本高，容易做重做死"
+    right_title: "Coze / Dify 低代码核心价值"
+    right_bullets:
+      - "可视化 DAG 积木把通用检索与分类节点标准化"
+      - "2~4 小时即可搭通可点击、可测试的端到端工作流"
+      - "业务逻辑与后端数据接口解耦，核心 ERP 仍用 FastAPI"
+    speaker_notes: "结合工期成本现实解释“快慢权衡”，建立成熟的架构师商业思维。"
+
+  - id: s04_primer_dag
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引核心：DAG（有向无环图）变量流转机制"
+    subtitle: "所有可视化 AI 编排平台底层的共同数学骨架"
+    left_title: "DAG 工作流基本组成"
+    left_bullets:
+      - "节点（Node）：Start / LLM / Classifier / RAG / HTTP / Code"
+      - "有向连线（Edge）：把上游输出变量 {{intent}} 传给下游"
+      - "无环约束（Acyclic）：保证单轮问答在有限步骤内确定收尾"
+      - "条件分支（If-Else）：依据分类结果走导购或售后链路"
+    right_title: "与自由循环 Agent 的边界"
+    right_bullets:
+      - "Chatflow DAG 路径高度可控、延迟稳、Token 花费可预期"
+      - "适合 SOP 明确的导购咨询、售后查单、表单搜集"
+      - "开放探索与长程自主容错才交给 Stage 4-5 LangGraph/Harness"
+    speaker_notes: "讲清楚为什么企业生产里 70% 客服场景反而更喜欢可控的 DAG 工作流而不是完全放飞的 ReAct。"
+
+  - id: s05_primer_pitfalls
+    layout: two_col
+    stage_tag: "导引课"
+    title: "低代码 AI 落地的 3 个致命反模式"
+    subtitle: "避开玩具级拖拽误区，直奔企业工程实践"
+    left_title: "新手常犯错误"
+    left_bullets:
+      - "误区 1：把核心退款金额计算直接交给大模型节点心算"
+      - "误区 2：只在平台网页端拖流程图，从来不备份 DSL"
+      - "误区 3：以为客户愿意直接用 Dify/Coze 自带简陋页面"
+    right_title: "FDE 正确解法"
+    right_bullets:
+      - "金额、库存、权限全留在 FastAPI 自定义 Plugin 确定性执行"
+      - "开启 YAML DSL GitOps 版本管理与 CI 安全合规扫描"
+      - "通过 FastAPI Headless BFF 无缝嵌入自有 React 企业前端"
+    speaker_notes: "这三条恰好对应接下来 Day 07/08/09 三天的正课主题，提前勾起学习期待。"
+
+  - id: s06_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：导引思考如何落地到今日架构与源码？"
+    subtitle: "构建面向接口的双平台统一客户端与客观选型树"
+    left_title: "上午建立的核心认知"
+    left_bullets:
+      - "Coze 强在渠道生态，Dify 强在私有内网与 DSL"
+      - "项目必须根据周期、隐私与权限约束科学选型"
+      - "绝对不能让业务系统被单一低代码厂商锁定"
+    right_title: "下午落地的工程代码"
+    right_bullets:
+      - "recommend_orchestration() 客观决策评分模型"
+      - "UnifiedLowCodeClient 统一封装 Dify 与 Coze 调用"
+      - "OmniRetail-FDE 电商全链路架构正式启航"
+    speaker_notes: "通过衔接桥自然过渡到正课的双平台五维解剖。"
+
+  - id: s07_arch_diagram
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "Coze（扣子）+ Dify 架构全景与 Unified 适配层"
+    subtitle: "面向接口编程，随时在 Coze SaaS 与 Dify 私有节点间自由切换"
+    diagram_id: coze_vs_dify_arch
+    bullets:
+      - "上层业务只认识 UnifiedLowCodeClient 统一出参契约"
+      - "Coze 负责快速打通企微/飞书与卡片交互触达"
+      - "Dify 负责私有化内网部署、YAML GitOps 与标准 SSE"
+      - "底层 ERP 商品库与订单校验永远掌握在 FastAPI 手中"
+    speaker_notes: "结合 SVG 图让学员记住三层夹心结构：前端 React -> 统一 BFF 适配层 -> Coze/Dify -> FastAPI ERP 插件。"
+
+  - id: s08_coze_deep
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Coze（扣子）核心架构能力拆解"
+    subtitle: "Bot、Workflow、Plugin、Memory Table 与多渠道生态"
+    left_title: "核心组件体系"
+    left_bullets:
+      - "Bot 与人设：System Prompt + 变量记忆 + 快捷指令"
+      - "Workflow 画布：支持意图判断、循环批处理与卡片模板"
+      - "Plugin 插件：可把任意 OpenAPI 3.1 服务一键注册为工具"
+      - "Database Memory：内置结构化表存储用户购物车偏好"
+    right_title: "企业集成路径与注意红线"
+    right_bullets:
+      - "Coze v3 Chat API 支持流式 SSE 与对话上下文保持"
+      - "一键发布至飞书、企业微信、微信公众号、抖音客服"
+      - "红线：敏感金融/医疗/身份证绝不可直接裸传公网 SaaS"
+      - "红线：自定义插件接口必须带 Bearer Token 鉴权"
+    speaker_notes: "重点讲解 Coze 的卡片交互优势与数据出域限制。"
+
+  - id: s09_dify_deep
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Dify 企业级私有化与 Chatflow/Workflow 拆解"
+    subtitle: "中大型企业落地低代码的首选开源底座"
+    left_title: "核心能力亮点"
+    left_bullets:
+      - "Docker Compose 一键部署进客户内网隔离环境"
+      - "Chatflow（多轮记忆会话）vs Workflow（单次自动化流）"
+      - "内置 HTTP Request、Python Code 沙箱与多模型路由"
+      - "原生支持导入导出整套工作流的 YAML DSL 文件"
+    right_title: "企业工程改造重点"
+    right_bullets:
+      - "原生 WebUI 无法满足复杂电商购物车与 RBAC 权限"
+      - "生产环境必须走 /v1/chat-messages API + Headless BFF"
+      - "把导出的 YAML DSL 放进 Git 仓库做 PR 审查和密钥扫描"
+      - "关键接口必须配置超时熔断防止上游卡死整条对话流"
+    speaker_notes: "讲透为什么中大型政企与传统零售集团更青睐 Dify——数据完全留在本地机房，且能纳入 Git 版本控制。"
+
+  - id: s10_tree_diagram
+    layout: diagram
+    stage_tag: "岗位实战"
+    title: "FDE + AI PM 选型决策树（Coze vs Dify vs Pro-Code）"
+    subtitle: "用 4 个客观业务约束条件在 5 分钟内敲定最优技术栈"
+    diagram_id: lowcode_procode_tree
+    bullets:
+      - "第一问：需行级 ABAC 权限或长程回滚？是 → Pro-Code"
+      - "第二问：需内网数据不出域或嵌入自有 React？是 → Dify"
+      - "第三问：48h~7d 抢占企微/飞书/抖音触达？是 → Coze"
+      - "高阶心法：先用 Coze/Dify 跑通业务闭环，再按需迁出核心节点"
+    speaker_notes: "带着学员把昨天刚写的金融平台、今天的电商平台、以及政企平台分别代入这棵决策树走一遍。"
+
+  - id: s11_adapter_code
+    layout: code
+    stage_tag: "正课精讲"
+    title: "双端统一适配器实现（coze_dify_client.py）"
+    subtitle: "屏蔽 Dify 与 Coze 返回结构差异，统一输出 EngineResponse"
+    code_lang: python
+    code: |
+      @dataclass
+      class EngineResponse:
+          engine: EngineType
+          conversation_id: str
+          intent: str
+          answer_chunks: list[str]
+          latency_ms: float
+          dsl_node_trace: list[str]
+
+      class UnifiedLowCodeClient:
+          def invoke(self, engine: EngineType, query: str, user_id: str = "u-retail-01") -> EngineResponse:
+              if engine == "dify":
+                  return self._invoke_dify_sim(query, user_id)
+              return self._invoke_coze_sim(query, user_id)
+    code_notes:
+      - "不管底层走 Dify 还是 Coze，上层 BFF 拿到的结构完全一致"
+      - "保留 dsl_node_trace 节点轨迹，方便 AIOps 排障观测耗时瓶颈"
+      - "支持按场景、渠道或故障情况实时动态切换引擎"
+    speaker_notes: "强调这就是软件工程中经典的 Adapter（适配器）模式在 AI 编排网关里的实战应用。"
+
+  - id: s12_decision_code
+    layout: code
+    stage_tag: "岗位实战"
+    title: "AI PM / FDE 选型决策引擎源码"
+    subtitle: "将架构选型原则写进可单测的 Python 逻辑"
+    code_lang: python
+    code: |
+      def recommend_orchestration(cfg: ArchitectureDecisionInput) -> dict[str, object]:
+          if cfg.need_row_level_abac or (cfg.need_private_airgap and cfg.delivery_window_days >= 14):
+              choice = "Pro-Code (FastAPI + LangGraph + Hybrid RAG)"
+          elif cfg.need_private_airgap or not cfg.need_wechat_feishu_native:
+              choice = "Dify 私有化部署 + Headless BFF"
+          else:
+              choice = "Coze（扣子）+ 自定义 OpenAPI Plugin"
+          return {"scenario": cfg.scenario, "recommended_stack": choice}
+    code_notes:
+      - "将工期窗口、渠道属性、内网隔离与行级权限四项指标参数化"
+      - "避免团队内部关于技术栈选型的无休止主观争论"
+    speaker_notes: "带学员核对三个真实场景代入后的推荐输出，直观又具说服力。"
+
+  - id: s13_omniretail_preview
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "项目 #3《OmniRetail-FDE 零售电商智能体平台》7 天蓝图"
+    subtitle: "用前后端分离企业标准完整落地零售全链路 AI 平台"
+    left_title: "业务全链路三大场景"
+    left_bullets:
+      - "售前智能导购：按预算/场景匹配 SKU 并推结构化商品卡"
+      - "售中订单与物流查件：调用自定义 Plugin 查真实数据库"
+      - "售后极速定责与防刷：7 天退换/破损赔付/防薅羊毛拦截"
+    right_title: "技术架构五大工作台"
+    right_bullets:
+      - "1. 电商导购 Copilot（支持 Dify/Coze 实时热切换）"
+      - "2. 售后自动定责与运营主管 HITL 审批工作台"
+      - "3. Dify YAML DSL GitOps 安全审计中心"
+      - "4 & 5. 10 场景意图 QA 评测台 + AIOps 限流兜底大盘"
+    speaker_notes: "明确接下来 Day 07–12 的每一天都是在为这座平台添砖加瓦，最终像项目 #1 一样跑通全链路 Playwright E2E 验收！"
+
+  - id: s14_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 06 FDE 与 AI PM 在低代码阶段的协同职责"
+    subtitle: "为什么低代码项目最考验 AI PM 与 FDE 的边界划分？"
+    role_deliverables:
+      - role: "AI 产品经理 (AI PM)"
+        artifact: "低代码流程原型 + 场景选型书"
+        detail: "用 Coze/Dify 迅速验证业务转化率与对话体验，核算 SaaS vs 私有算力成本。"
+      - role: "AI 项目管理 (AI PMO)"
+        artifact: "7天 PoC 排期 & 迁移门槛"
+        detail: "严格限定低代码只用于敏捷窗口期，提前签下技术债迁出与数据安全边界。"
+      - role: "FDE（前置部署）"
+        artifact: "Unified 适配器 + ERP 插件"
+        detail: "牢牢握住 FastAPI 后端业务接口与 BFF 网关，不被低代码平台绑定架构。"
+    highlight_box: "架构金律：低代码负责“敏捷流程编排”，FastAPI 负责“真实数据读写、安全鉴权与算术规则”！"
+    speaker_notes: "强化各岗位分工意识，防止出现产品经理直接在平台里乱写硬编码逻辑的混乱局面。"
+
+  - id: s15_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "跑通双端调用 → 拆解适配器 → 模拟法务禁公网故障 → 切换私有引擎 → 变式挑战"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "进入 day06/code 运行 python3 coze_dify_client.py"
+        verify: "成功打印 Dify/Coze 双链路节点轨迹与 3 大场景选型结论"
+      - step: "Step 2"
+        action: "拆解 EngineResponse 归一化数据结构与决策树条件顺序"
+        verify: "全员理解面向接口封装防止供应商锁定的原理"
+      - step: "Step 3"
+        action: "模拟法务紧急叫停公网 SaaS，将调用参数一键切换至 dify"
+        verify: "接口返回结构保持 100% 兼容，业务端无需改动"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day06.py -v"
+        verify: "2 个单元测试 100% PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：增加月调用量 > 500 万次自动推荐 Pro-Code 逻辑"
+        verify: "补充第 3 条单测断言并通过"
+    speaker_notes: "带领学员动手完成 Step 5 改造，巩固决策树编程直觉。"
+
+  - id: s16_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 06 自动化测试契约（test_day06.py）"
+    subtitle: "锁死双端适配输出一致性与选型决策分支"
+    code_lang: python
+    code: |
+      def test_unified_client_dify_and_coze():
+          client = UnifiedLowCodeClient()
+          d = client.invoke("dify", "破损退货怎么处理？")
+          assert d.engine == "dify" and d.intent == "售后定责"
+          c = client.invoke("coze", "查询订单物流信息")
+          assert c.engine == "coze" and "OpenAPIPlugin(order_check)" in c.dsl_node_trace
+
+      def test_architecture_decision_tree():
+          assert "Coze" in recommend_orchestration(...)["recommended_stack"]
+          assert "Dify" in recommend_orchestration(...)["recommended_stack"]
+          assert "Pro-Code" in recommend_orchestration(...)["recommended_stack"]
+    code_notes:
+      - "断言 Dify 与 Coze 返回结构均满足统一 EngineResponse 字段"
+      - "断言三类典型业务场景分别精确命中 Coze / Dify / Pro-Code"
+    speaker_notes: "核对测试运行细节。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关检验"
+    subtitle: "真机实操录屏详见 exports/day06_lab_demo.gif"
+    left_title: "终端验证命令"
+    left_bullets:
+      - "$ python3 coze_dify_client.py"
+      - "$ python3 -m pytest test_day06.py -v（2 passed）"
+      - "在 day06_interactive.html 切换 Coze/Dify 动画流"
+    right_title: "Day 06 掌握标准"
+    right_bullets:
+      - "能从 5 个工程维度说清 Coze 与 Dify 差异"
+      - "能独立应用决策树选定最优编排架构"
+      - "理解 Adapter 适配器如何规避厂商锁定"
+    speaker_notes: "确认全员完成测试和动画交互。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 06 核心复盘与明日无缝衔接预告"
+    subtitle: "搭建起了 Coze + Dify 双端总蓝图，明日深入 Coze 自定义 OpenAPI Plugin 与多轮槽位实战！"
+    bullets:
+      - "选型不拍脑袋：按行级权限、内网隔离、渠道生态、工期四维科学定版"
+      - "防锁定架构：用 UnifiedLowCodeClient 统一隔离 Dify 与 Coze"
+      - "工程底座不变：核心商品库存与订单规则永远保存在 FastAPI 后端"
+      - "课后预习：梳理电商退换货需要询问客户的哪 3 个核心槽位参数"
+    highlight_box: "Day 07 预告：手写 FastAPI 电商订单查验 OpenAPI Plugin 挂载进 Coze，实战多轮槽位追问与飞书/企微卡片交互！"
+    speaker_notes: "收尾预告明天 Day 07 插件与槽位追问核心开发。"

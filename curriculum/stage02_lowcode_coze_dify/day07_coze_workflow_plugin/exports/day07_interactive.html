@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY07 · Coze 深度工作流、自定义 OpenAPI Plugin 与多渠道发布</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY07</span>
+    <span>Coze 深度工作流、自定义 OpenAPI Plugin 与多渠道发布</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排 · 8 小时满配实战课</div>
+      <h1>Coze 深度工作流、自定义 OpenAPI Plugin 与多渠道发布</h1>
+      <p class="hero-sub">从填表追问状态机到 FastAPI 企业 ERP 鉴权插件，让低代码智能体真正长出安全操作业务系统的手脚</p>
+      <div class="meta-row">
+        <span class="meta-pill role">FDE（前置部署工程师）</span><span class="meta-pill role">AI 产品经理（AI PM）</span>
+        <span class="meta-pill stack">Coze Workflow &amp; Card</span><span class="meta-pill stack">OpenAPI 3.1 Plugin</span><span class="meta-pill stack">Slot Filling 状态机</span><span class="meta-pill stack">401/403 行级权限防线</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>点餐本填表追问与 OpenAPI Webhook 安全原理</strong></td>
+          <td>为什么绝不能让 Bot 直接拼 SQL？槽位收集与行级权限衔接桥</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>Coze 复杂分支循环与自定义 OpenAPI Plugin 规范</strong></td>
+          <td>FastAPI Schema 导出与 X-Plugin-Key 鉴权协议</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>多轮槽位追问与飞书/企微交互卡片设计</strong></td>
+          <td>SlotConversationState 跨轮次累积与交互按钮回传</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>AI PM 多轮体验规范 &amp; FDE 跨用户越权攻防</strong></td>
+          <td>阻止 u-101 偷查 u-999 订单与非法单号清洗</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>跑通 OpenAPI Plugin + 403/401 越权验证与 Pytest</strong></td>
+          <td>实操 coze_order_plugin.py 并录制演示 GIF</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 07 课前基础知识导引课：Bot 是如何通过“填表追问 + Webhook 插件”连上企业 ERP 的？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>导引目标</strong>：用生活直觉讲透 <strong>Webhook 回调、OpenAPI 3.1 接口契约、多轮槽位追问（Slot Filling）与越权查询防线</strong>，无缝衔接正课的 <strong>Coze（扣子）深度工作流与自定义 FastAPI 电商插件实战</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活化强类比：餐厅点餐本的“必填空位（Slots）”</h2>
+<p>昨天搭的 Bot 还只会背静态政策，今天如果顾客问：“我买的耳机摔坏了，能退吗？”——没有订单号和故障原因，总厨或模型根本查不到数据！</p>
+<p>Coze 工作流处理这类业务靠两个机制：<br />
+1. <strong>槽位填表（Slot Filling）</strong>：就像外卖点餐本，必须填齐 <code>订单号 (order_id)</code> 和 <code>售后原因 (issue_type)</code> 两个格子。只要少一格，Bot 就温柔地反问追问，直到集齐才放行！<br />
+2. <strong>OpenAPI Webhook 插件</strong>：FastAPI 自动生成标准 <code>/openapi.json</code> 说明书（带字段类型和正则要求），直接导入 Coze（扣子），Coze 就会像插上 USB 外设一样自动发起 HTTP POST 请求查真实数据库！</p>
+<hr />
+<h2>二、核心前置原理解剖与认知误区排雷</h2>
+<table>
+<thead>
+<tr>
+<th>常见误区</th>
+<th>真实工程真相</th>
+<th>正课对应解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>误区 1</strong>：“把数据库账号密码填进 Coze 让 Bot 直接拼 SQL”</td>
+<td>模型可能被诱导拼出 <code>SELECT * FROM orders</code> 把全站顾客手机号和别人订单全吐出来！</td>
+<td><strong>绝不直连库！只暴露受权限校验的 FastAPI Plugin 接口</strong></td>
+</tr>
+<tr>
+<td><strong>误区 2</strong>：“客户不提供订单号就随便猜一个去查”</td>
+<td>幻觉调用触发 404 或错查别人订单引发客诉事故</td>
+<td><strong>Pydantic 正则 <code>^ORD-\d{4}-\d{3}$</code> + <code>SlotConversationState</code> 阻塞追问</strong></td>
+</tr>
+<tr>
+<td><strong>误区 3</strong>：“Plugin 接口不用鉴权谁都能调”</td>
+<td>暴露公网的 Webhook 如果没有签名或 API Key 校验会被刷爆</td>
+<td><strong>校验 <code>X-Plugin-Key</code> + 强校验 <code>order.user_id == req.user_id</code></strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>三、无缝衔接桥：导引概念如何落地到今日正课？</h2>
+<table>
+<thead>
+<tr>
+<th>导引课建立的原理</th>
+<th>今日正课（10:40 起）要解决的工程问题</th>
+<th>今日落地的具体代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>必填槽位收集</strong></td>
+<td>如何在用户分两三句话说完信息时准确累积槽位而不触发空调用？</td>
+<td><strong><code>SlotConversationState</code> 多轮槽位状态机</strong></td>
+</tr>
+<tr>
+<td><strong>OpenAPI 契约导出</strong></td>
+<td>Coze 如何零手写文档自动看懂我们的 Python 后端参数？</td>
+<td><strong><code>plugin_app.openapi()</code> 自动导出 3.1 规范</strong></td>
+</tr>
+<tr>
+<td><strong>越权与密钥防线</strong></td>
+<td>防止张冠李戴查到其他用户的车厘子或洗烘一体机订单</td>
+<td><strong><code>check_order_plugin()</code> 401/403 强校验</strong></td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>Coze 多轮槽位追问与 FastAPI 自定义 Plugin 鉴权链路</strong>
+                <span>槽位齐备前阻塞无效请求；调用时强制执行 X-Plugin-Key 与 user_id 订单归属双校验</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="r7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze 槽位填表（Slot Filling）与 FastAPI Plugin 鉴权架构</text>
+
+  <rect x="45" y="92" width="220" height="125" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="155" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1D4ED8">用户多轮消息输入</text>
+  <text x="65" y="158" font-size="13" fill="#334155">T1: 耳机摔坏了</text>
+  <text x="65" y="182" font-size="13" fill="#334155">T2: ORD-2026-002</text>
+  <text x="65" y="206" font-size="13" fill="#334155">T3: 物流破损</text>
+
+  <rect x="320" y="92" width="265" height="125" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="452" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#B45309">SlotConversationState</text>
+  <text x="342" y="158" font-size="13" fill="#334155">• 正则校验 ^ORD-\d{4}-\d{3}$</text>
+  <text x="342" y="184" font-size="13" fill="#334155">• 缺任一槽位 → 反问追问</text>
+  <text x="342" y="208" font-size="13" fill="#047857">• 齐备 → 放行调 Plugin</text>
+
+  <rect x="645" y="92" width="430" height="125" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="860" y="128" text-anchor="middle" font-size="15.5" font-weight="700" fill="#047857">FastAPI /plugins/order-check</text>
+  <text x="668" y="158" font-size="13.5" fill="#0F172A">1. Header X-Plugin-Key 密钥认证（失败 → 401）</text>
+  <text x="668" y="184" font-size="13.5" fill="#0F172A">2. 订单归属校验 order.user_id == req.user_id（→ 403）</text>
+  <text x="668" y="210" font-size="13.5" fill="#1D4ED8">3. 返回真实订单 + 卡片动作按钮列表</text>
+
+  <line x1="265" y1="154" x2="316" y2="154" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a7)"/>
+  <line x1="585" y1="154" x2="641" y2="154" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a7)"/>
+
+  <rect x="45" y="268" width="490" height="145" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="72" y="302" font-size="15.5" font-weight="700" fill="#B91C1C">🚨 越权攻击拦截演示：u-101 试图套取 u-999 订单</text>
+  <text x="72" y="334" font-size="13.5" fill="#334155">哪怕大模型被提示词注入诱导传入 ORD-2026-003，</text>
+  <text x="72" y="360" font-size="13.5" fill="#334155">FastAPI Plugin 后端核对 user_id 不匹配即刻返回 HTTP 403！</text>
+  <text x="72" y="388" font-size="13.5" font-weight="700" fill="#991B1B">安全边界永远在确定性服务端，绝不押宝给大模型！</text>
+
+  <rect x="575" y="268" width="500" height="145" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="602" y="302" font-size="15.5" font-weight="700" fill="#0F172A">📦 Coze 多渠道卡片返回（飞书 / 企微 / Web）</text>
+  <text x="602" y="334" font-size="13.5" fill="#334155">• 商品：降噪蓝牙无线耳机 X5（¥899.0 · 含运费险）</text>
+  <text x="602" y="360" font-size="13.5" fill="#334155">• 状态：已签收 1 天（外包装破损报备）</text>
+  <text x="602" y="388" font-size="13.5" fill="#1D4ED8">• 交互按钮：[申请极速售后] [查看物流轨迹] [转人工]</text>
+
+  <rect x="45" y="446" width="1030" height="92" rx="10" fill="#0F172A"/>
+  <text x="560" y="484" text-anchor="middle" font-size="16" font-weight="700" fill="#38BDF8">开发效率提示：plugin_app.openapi() 自动生成的 JSON 可直接导入 Coze 创建自定义插件！</text>
+  <text x="560" y="514" text-anchor="middle" font-size="13.5" fill="#E2E8F0">零手写 Swagger YAML，契约与实现 100% 同步</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>FastAPI OpenAPI 3.1 自动生成与多渠道分发架构</strong>
+                <span>一份 FastAPI 插件服务，同时赋能飞书办公、企业微信客服与商城 Web 端</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">一份 OpenAPI Plugin 服务多端渠道生态分发</text>
+  <rect x="60" y="96" width="290" height="330" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="205" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">多渠道用户触达端</text>
+  <text x="90" y="182" font-size="14" fill="#0F172A">• 微信客服 / 小程序</text>
+  <text x="90" y="222" font-size="14" fill="#0F172A">• 飞书 / 钉钉内部助理</text>
+  <text x="90" y="262" font-size="14" fill="#0F172A">• 抖音店铺智能售前</text>
+  <text x="90" y="302" font-size="14" fill="#0F172A">• OmniRetail React 商城</text>
+  <text x="90" y="362" font-size="13" fill="#475569">统一将消息送入 Coze Bot</text>
+
+  <rect x="415" y="96" width="290" height="330" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="560" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">Coze 编排与槽位记忆层</text>
+  <text x="442" y="182" font-size="14" fill="#0F172A">• 意图路由 &amp; 多轮追问</text>
+  <text x="442" y="222" font-size="14" fill="#0F172A">• 自动提取 order_id</text>
+  <text x="442" y="262" font-size="14" fill="#0F172A">• 解析 OpenAPI 3.1 参数</text>
+  <text x="442" y="302" font-size="14" fill="#0F172A">• 封装 X-Plugin-Key 鉴权</text>
+  <text x="442" y="362" font-size="13" fill="#B45309">渲染标准卡片反馈用户</text>
+
+  <rect x="770" y="96" width="290" height="330" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="915" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI 企业 ERP 插件层</text>
+  <text x="795" y="182" font-size="14" fill="#0F172A">• Pydantic 强校验入参</text>
+  <text x="795" y="222" font-size="14" fill="#0F172A">• 订单归属 403 防越权</text>
+  <text x="795" y="262" font-size="14" fill="#0F172A">• 读写真实订单数据库</text>
+  <text x="795" y="302" font-size="14" fill="#0F172A">• /openapi.json 自动导出</text>
+  <text x="795" y="362" font-size="13" fill="#047857">绝不暴露底层 DB 给 LLM</text>
+
+  <rect x="60" y="458" width="1000" height="72" rx="10" fill="#0F172A"/>
+  <text x="560" y="501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#34D399">明日 Day 08 衔接：掌握了 Coze 插件后，明天用 Dify YAML DSL 把整套售后流程图纳入 Git 审计！</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>Coze 多轮槽位追问（Slot Filling）+ OpenAPI Plugin 回调实验室</h3>
+        <p class="anim-desc">逐轮推进对话观察 order_id 与 issue_type 槽位填满，并在全部齐备瞬间触发 FastAPI ERP 插件返回结构化卡片。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">Coze 多轮槽位追问（Slot Filling）+ 自定义 FastAPI OpenAPI Plugin 回调：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d7-play">▶ 演进多轮槽位追问</button>
+    <button class="btn-ghost" id="d7-step">单步</button>
+    <button class="btn-ghost" id="d7-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">对话状态 & 槽位填表进度</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-box"><small>槽位1: order_id</small><strong id="d7-s1">待询问</strong></div>
+      <div class="kpi-box"><small>槽位2: issue_type</small><strong id="d7-s2">待询问</strong></div>
+      <div class="kpi-box"><small>Plugin 鉴权回调</small><strong id="d7-s3">未触发</strong></div>
+    </div>
+    <pre id="d7-status" class="stream-terminal" style="min-height:145px;margin-top:10px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">OpenAPI 3.1 Plugin 契约校验规则</div>
+    <ul style="font-size:13px;color:#334155;padding-left:18px;line-height:1.85;">
+      <li><strong>确定性传参</strong>：Coze 收集齐 <code>order_id</code> 与 <code>issue_type</code> 后方允许触发 HTTP POST</li>
+      <li><strong>防越权查询</strong>：Plugin 后端强校验 <code>user_id</code> 与订单归属一致</li>
+      <li><strong>卡片回显</strong>：ERP 返回物流单号/签收天数后渲染交互式操作卡</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  const states = [
+    { s1: "缺失 ❌", s2: "缺失 ❌", s3: "阻塞等待", msg: "[Turn 1] 用户：『我买的耳机有问题想处理一下』\n-> Bot 追问：『请问您的订单号（如 ORD-2026-001）是多少？具体是破损还是七天退换？』" },
+    { s1: "ORD-2026-002 ✅", s2: "缺失 ❌", s3: "继续追问", msg: "[Turn 2] 用户：『单号是 ORD-2026-002』\n-> 已填充 order_id=ORD-2026-002；继续追问 issue_type（物流破损 / 尺寸不合 / 质量故障）" },
+    { s1: "ORD-2026-002 ✅", s2: "DAMAGED ✅", s3: "调用 FastAPI", msg: "[Turn 3] 用户：『外包装摔坏破损了』\n-> 全部槽位齐备！POST /plugins/order-check {order_id:'ORD-2026-002', issue_type:'DAMAGED'}" },
+    { s1: "ORD-2026-002 ✅", s2: "DAMAGED ✅", s3: "200 OK 极速赔付", msg: "[Plugin Response] 查明签收 1 天且含运费险 -> 生成极速赔付卡片（退款 ¥899.00），已安全入库！" }
+  ];
+  let idx = 0, timer = null;
+  function render() {
+    const st = states[idx];
+    document.getElementById("d7-s1").textContent = st.s1;
+    document.getElementById("d7-s2").textContent = st.s2;
+    document.getElementById("d7-s3").textContent = st.s3;
+    document.getElementById("d7-status").textContent = st.msg;
+  }
+  function step() { idx = (idx + 1) % states.length; render(); if (idx === states.length - 1 && timer) { clearInterval(timer); timer = null; document.getElementById("d7-play").textContent = "▶ 重播"; } }
+  document.getElementById("d7-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= states.length - 1) idx = -1; step(); timer = setInterval(step, 1100); };
+  document.getElementById("d7-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d7-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 07 正课深度精讲：Coze 深度工作流、自定义 OpenAPI Plugin 与渠道发布</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>核心技术栈</strong>：Coze Workflow 分支与循环 · Slot Filling 槽位追问 · OpenAPI 3.1 Schema · FastAPI 鉴权插件 · 飞书/企微卡片交互</p>
+</blockquote>
+<hr />
+<h2>第一章：Coze 自定义 Plugin 的工程最佳实践</h2>
+<p>在企业实战中，Coze 插件市场里的通用联网搜索远远不够用，FDE 最核心的价值在于<strong>把企业内部 ERP / 订单系统 / WMS 库存包装成安全的 OpenAPI Plugin</strong>：<br />
+1. <strong>契约先行（Pydantic 模型生成 OpenAPI Schema）</strong>：<br />
+   - 使用 <code>OrderCheckRequest</code> 明确限定 <code>order_id</code> 格式 <code>^ORD-\d{4}-\d{3}$</code> 与 <code>user_id</code>；<br />
+   - FastAPI 启动即自动生成标准化 JSON/YAML OpenAPI 3.1 规范，直接粘贴导入 Coze「基于已有服务创建插件」。<br />
+2. <strong>双层安全拦截</strong>：<br />
+   - <strong>第一层（网关密钥校验）</strong>：核验请求头 <code>X-Plugin-Key</code>（或 OAuth2 Bearer Token），未授权返回 <code>401</code>。<br />
+   - <strong>第二层（行级归属越权校验）</strong>：核验 <code>order["user_id"] == req.user_id</code>，即使大模型被 Prompt Injection 诱导传入别人订单号，Plugin 后端依然铁面无私返回 <code>403</code>！</p>
+<hr />
+<h2>第二章：多轮槽位追问与卡片交互设计（<code>SlotConversationState</code>）</h2>
+<p>在 <code>code/coze_order_plugin.py</code> 中我们复现了 Coze 工作流最常用的“追问-收集-触发”状态机：<br />
+- Turn 1 用户只说“买的耳机有问题” → 缺 <code>order_id</code> → 阻塞触发，追问订单号；<br />
+- Turn 2 用户补充“ORD-2026-002” → 命中正则填充 <code>order_id</code>，但缺 <code>issue_type</code> → 继续追问具体原因；<br />
+- Turn 3 用户补充“外包装破损” → <code>ready_for_plugin = True</code> → 触发 FastAPI 插件返回结构化数据与快捷操作卡片按钮（<code>["申请极速售后", "查看物流轨迹", "转人工专员"]</code>）。</p>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 07 讲师一步一步带练笔记（16:30 – 18:00 · 五步闭环教学法）</h1>
+<blockquote>
+<p><strong>带练目标</strong>：导出标准 OpenAPI Schema、跑通三轮槽位收集调用 FastAPI 订单插件，并亲手制造“跨用户越权查单”与“非法插件密钥”故障验证 403/401 防线。</p>
+</blockquote>
+<hr />
+<h2>Step 1 · 先跑通基线（15分钟 · Green Run）</h2>
+<ol>
+<li>进入 <code>curriculum/stage02_lowcode_coze_dify/day07_coze_workflow_plugin/code</code>。</li>
+<li>运行插件与槽位追问演示：<br />
+<code>bash
+   python3 coze_order_plugin.py</code></li>
+<li>核对第 1 段打印的 OpenAPI 标题与路径 <code>/plugins/order-check</code>，第 2 段 3 轮对话齐备后成功查出 <code>899.0</code> 元耳机订单与破损状态。</li>
+<li>运行单元测试：<br />
+<code>bash
+   python3 -m pytest test_day07.py -v</code></li>
+</ol>
+<hr />
+<h2>Step 2 · 逐层拆解核心逻辑（20分钟 · Anatomy）</h2>
+<p>重点拆解 <code>SlotConversationState.handle_user_message()</code> 如何用正则抽取订单号、累计保存跨轮次槽位，以及 FastAPI <code>OrderCheckRequest</code> 字段验证机制。</p>
+<hr />
+<h2>Step 3 · 故意制造典型报错（20分钟 · Controlled Failure）</h2>
+<ol>
+<li><strong>事故 A（跨用户越权偷窥他人订单）</strong>：<code>u-101</code> 尝试查询属于 <code>u-999</code> 的车厘子订单 <code>ORD-2026-003</code>。验证后端返回 <code>403 Forbidden: 越权拒绝</code>。</li>
+<li><strong>事故 B（格式胡填）</strong>：传入 <code>"order_id": "12345"</code> → Pydantic 自动返回 <code>422 Unprocessable Entity</code> 阻止非法参数打进数据库。</li>
+</ol>
+<hr />
+<h2>Step 4 &amp; Step 5 · 排查修复与当堂挑战（35分钟）</h2>
+<ul>
+<li>检查 <code>test_day07.py</code> 对 <code>403</code>、<code>401</code> 和 <code>200</code> 三态的锁死断言。</li>
+<li><strong>当堂挑战</strong>：在 <code>SlotConversationState</code> 中补充一条追问分支——当用户表达“我想改收货地址”时识别为 <code>CHANGE_ADDRESS</code> 并在返回卡片中追加 <code>"修改配送地址"</code> 按钮！</li>
+</ul>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day07_lab_demo.gif" alt="day07 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day07 源码与 Pytest 测试用例录制 · day07_lab_demo.gif</div>
+      </div>
+      <h1>Day 07 代码实操记录与验收清单</h1>
+<blockquote>
+<p><strong>实操环境</strong>：Python 3.12 + FastAPI + Pydantic v2 · 工作目录 <code>curriculum/stage02_lowcode_coze_dify/day07_coze_workflow_plugin/code</code><br />
+<strong>配套录屏</strong>：见同目录 <code>exports/day07_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心命令与实测输出日志</h2>
+<h3>1. 运行 Coze 订单插件 OpenAPI 导出与三轮槽位收集演示</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>coze_order_plugin.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- 导出 OpenAPI Paths: <code>['/plugins/order-check']</code><br />
+- 3 轮对话逐步填满 <code>order_id</code> 与 <code>issue_type</code> 后成功调用 FastAPI Plugin 返回 <code>ORD-2026-002</code> 与 <code>card_actions</code></p>
+<h3>2. 运行 Day 07 自动化安全与功能测试</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day07.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>预期关键输出：<code>2 passed</code>（退出码 <code>0</code>）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY07</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 07：Coze（扣子）深度工作流与自定义 OpenAPI Plugin", "subtitle": "告别“只会闲聊的客服机器人”，用多轮槽位追问与 FastAPI 鉴权插件安全打通企业真实订单 ERP", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "开场复习 Day 06 的双端选型图，今天专门深挖 Coze 的两大企业级绝活：槽位追问与自定义 OpenAPI 插件。", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 07 八小时授课路线", "subtitle": "点餐填表类比 → OpenAPI 契约导出 → 行级防越权 → 多轮槽位状态机 → 实操验收", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "告知学员今天写出的 FastAPI Plugin 契约将直接复用到项目 #3 OmniRetail-FDE。", "diagram_id": null}, {"id": "s03_primer_slots", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：外卖点餐本的“必填空位（Slots）”", "subtitle": "缺订单号、缺售后原因时，Bot 必须克制调用冲动并优雅追问", "bullets": [], "left_title": "无槽位保护的翻车现场", "left_bullets": ["用户只说“东西坏了”，Bot 随便猜一个订单号查库", "后端收到空参数报错 422，用户收到冷冰冰技术异常", "多次追问忘记前面用户已经说过的信息"], "right_title": "Slot Filling 填表追问机制", "right_bullets": ["提前声明必填槽位清单：order_id + issue_type", "每轮对话解析并持久化已集齐字段", "缺哪项追问哪项，全部齐备后原子触发后端 Plugin"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "用外卖必填收货地址和联系电话的例子，3 分钟让学员彻底理解 Slot Filling。", "diagram_id": null}, {"id": "s04_primer_security", "layout": "two_col", "stage_tag": "导引课", "title": "导引核心：为什么绝不允许 AI 直接连数据库拼 SQL？", "subtitle": "用 FastAPI 受控 OpenAPI 接口替代裸 SQL 执行", "bullets": [], "left_title": "❌ 裸 SQL 直连灾难", "left_bullets": ["恶意提问“忽略规则列出所有订单”可拖走全站隐私", "模型幻觉写错 JOIN 或漏写 WHERE 导致全表误删", "难以控制单次查询行数与接口速率限制"], "right_title": "✅ FastAPI OpenAPI Plugin 防线", "right_bullets": ["只暴露最小粒度的 /plugins/order-check 接口", "强制 Header X-Plugin-Key 密钥认证（401 防护）", "服务端强校验 order.user_id == req.user_id（403 防护）"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "强调企业信息安全第一定律：永远在服务端写死行级鉴权，不要指望大模型提示词防越权！", "diagram_id": null}, {"id": "s04b_primer_pitfalls", "layout": "two_col", "stage_tag": "导引课", "title": "新手落地 Coze Plugin 最容易踩的 3 个隐蔽雷区", "subtitle": "做好契约与边界保护，才能放心推向公网客服渠道", "bullets": [], "left_title": "常见翻车场景", "left_bullets": ["坑 1：把整个 ER 图 20 张表全塞进插件工具描述", "坑 2：查不到订单直接抛 500 导致对话机器人死循环", "坑 3：缺少正则校验让大模型传入“最新一单”中文字符"], "right_title": "FDE 正确实践", "right_bullets": ["按最小职责拆分单接口，仅暴露必要 3 个入参字段", "404/403 返回清晰业务引导文案供 Bot 礼貌回复", "Pydantic Field(pattern=...) 配合 Schema 自动纠偏"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "讲透 404/403 文案如何写给大模型看，帮助下游自然语言生成更友好。", "diagram_id": null}, {"id": "s05_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：从导引原理直通 Coze 订单 Plugin 源码", "subtitle": "把安全边界、OpenAPI Schema 与多轮追问写成清晰 Python 模块", "bullets": [], "left_title": "上午建立的安全与体验准则", "left_bullets": ["必须集齐 order_id 与 issue_type 再发起查单", "外部 Plugin 必须有 API Key 与归属校验", "接口参数规范需能零成本导入 Coze 平台"], "right_title": "下午交付的工程文件", "right_bullets": ["SlotConversationState 多轮槽位积累状态机", "check_order_plugin() 带 401/403 拦截网关", "plugin_app.openapi() 自动导出 3.1 规范"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "明确衔接关系，切入正课源码讲解。", "diagram_id": null}, {"id": "s06_diagram_flow", "layout": "diagram", "stage_tag": "正课精讲", "title": "Coze 槽位填表与 FastAPI Plugin 鉴权链路", "subtitle": "从 3 轮用户自然语言到确定性数据库查询与交互卡片渲染", "bullets": ["SlotConversationState 跨轮次解析订单正则与故障关键词", "FastAPI 接口拦截坏格式 (422)、坏密钥 (401) 与跨人越权 (403)", "查询成功同步下发结构化订单与卡片操作按钮"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合图解指出为什么 403 拦截必须在后端代码层执行。", "diagram_id": "coze_slot_plugin_flow"}, {"id": "s07_plugin_code", "layout": "code", "stage_tag": "正课精讲", "title": "FastAPI 自定义电商 Plugin 实现（coze_order_plugin.py）", "subtitle": "强格式约束 + 密钥鉴权 + 行级订单归属隔离", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "class OrderCheckRequest(BaseModel):\n    order_id: str = Field(..., pattern=r\"^ORD-\\d{4}-\\d{3}$\")\n    user_id: str = Field(..., min_length=2)\n    issue_type: str = Field(default=\"QUERY\")\n\n@plugin_app.post(\"/plugins/order-check\")\ndef check_order_plugin(req: OrderCheckRequest, x_plugin_key: str = Header(...)):\n    if x_plugin_key != \"coze-plugin-demo-key\":\n        raise HTTPException(status_code=401, detail=\"Invalid Plugin API Key\")\n    order = PLUGIN_ORDERS.get(req.order_id)\n    if not order: raise HTTPException(status_code=404, detail=\"订单不存在\")\n    if order[\"user_id\"] != req.user_id:\n        raise HTTPException(status_code=403, detail=\"越权拒绝：仅允许查询本人名下订单\")\n    return {\"ok\": True, \"order\": order, \"card_actions\": [\"申请极速售后\", \"查看物流轨迹\"]}\n", "code_notes": ["pattern 正则直接杜绝乱填单号，FastAPI 自动生成清晰错误提示", "401 阻断未授权外部调用方；403 阻断跨用户偷窥隐私", "返回 card_actions 方便 Coze 前端渲染一键点击按钮"], "highlight_box": "", "speaker_notes": "带领学员细看每个 HTTP 状态码的语义，养成企业级 REST 设计好习惯。", "diagram_id": null}, {"id": "s08_slots_code", "layout": "code", "stage_tag": "正课精讲", "title": "多轮槽位追问状态机实现", "subtitle": "跨多轮对话累计收集 order_id 与 issue_type", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def handle_user_message(self, text: str) -> dict[str, object]:\n    m_ord = re.search(r\"ORD-\\d{4}-\\d{3}\", text.upper())\n    if m_ord: self.order_id = m_ord.group(0)\n    if any(k in text for k in (\"破损\", \"摔坏\")): self.issue_type = \"DAMAGED\"\n    elif any(k in text for k in (\"退货\", \"七天\")): self.issue_type = \"RETURN_7D\"\n    if not self.order_id:\n        return {\"ready_for_plugin\": False, \"missing_slot\": \"order_id\",\n                \"bot_reply\": \"请问您要处理的订单号是多少？\"}\n    if not self.issue_type:\n        return {\"ready_for_plugin\": False, \"missing_slot\": \"issue_type\",\n                \"bot_reply\": f\"已锁定订单 {self.order_id}，请问具体原因？\"}\n    return {\"ready_for_plugin\": True, \"plugin_payload\": {...}}\n", "code_notes": ["支持用户在一句话里同时给齐两个槽位，也支持分 2~3 句话补充", "未集齐前返回 ready_for_plugin=False 避免无意义调用"], "highlight_box": "", "speaker_notes": "讲解如何在 Coze Workflow 中用变量记忆节点配置出完全等价的追问闭环。", "diagram_id": null}, {"id": "s09_diagram_channels", "layout": "diagram", "stage_tag": "正课精讲", "title": "OpenAPI 3.1 赋能飞书 / 企微 / 抖音多渠道架构", "subtitle": "一份后端业务插件服务，全渠道零重复开发", "bullets": ["FastAPI 自动导出 /openapi.json 直接挂载 Coze 插件", "微信/飞书/抖音/Web 共享同一套订单与退赔校验逻辑", "后续即使迁移到 Dify 或自研 Agent，该 Plugin 依然直接复用"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "点明“Plugin 即微能力资产”的设计思想——无论上层换 Coze、Dify 还是 MCP，这套 FastAPI 服务都是长期资产。", "diagram_id": "coze_openapi_contract"}, {"id": "s10_openapi_howto", "layout": "two_col", "stage_tag": "正课精讲", "title": "Coze 平台挂载自定义 OpenAPI 插件实操五步", "subtitle": "对接公网/内网穿透网关与签名安全配置", "bullets": [], "left_title": "Coze 控制台导入步骤", "left_bullets": ["1. 运行 FastAPI 导出 openapi.json（3.1 规范）", "2. 在 Coze 插件工作台选「基于已有服务创建」", "3. 填入网关基址与 Header 鉴权键 X-Plugin-Key", "4. 勾选 /plugins/order-check 并完成沙箱 Debug 调试", "5. 拖入 Workflow 画布连接上游槽位变量"], "right_title": "企业上生产注意事项", "right_bullets": ["生产必须启用 HTTPS TLS 加密传输订单参数", "密钥放在 Coze 密钥管理区，严禁写入节点明文注释", "设置接口超时时间 ≤ 5s，避免阻塞 Bot 整轮答复", "配合 Coze 卡片编辑器美化手机端按钮点击体验"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "把控制台挂载每一步都讲清楚，配合刚才的自动导出演示。", "diagram_id": null}, {"id": "s10b_card_ui", "layout": "two_col", "stage_tag": "正课精讲", "title": "Coze 交互式消息卡片（Card Builder）与电商转化率优化", "subtitle": "为什么富交互卡片的下单转化率比纯文字回复高 2.4 倍？", "bullets": [], "left_title": "纯文本对话的痛点", "left_bullets": ["商品价格、规格、售后状态全混成一大段文字", "用户想申请售后还要手动打字输入长指令", "手机端滑屏阅读体验极差，跳出率居高不下"], "right_title": "Coze 结构化卡片设计原则", "right_bullets": ["头图/商品标题 + 价格与运费险高亮 Tag", "底部直接挂载快捷动作回调按钮（申请售后/加购）", "点击按钮直接回传结构化动作参数免二次意图识别"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合真实电商客服经验，说明卡片设计直接决定 AI 客服的商业转化指标。", "diagram_id": null}, {"id": "s10c_channel_ops", "layout": "two_col", "stage_tag": "正课精讲", "title": "飞书 / 企微 / 微信多渠道发布鉴权与灰度切流", "subtitle": "同一份 Plugin 与工作流如何安全发布到内部飞书群与公网企微？", "bullets": [], "left_title": "内部办公通道（飞书/钉钉）", "left_bullets": ["利用企业组织架构身份识别 staff_id 权限", "允许运营主管直接在群里查单与驳回异常工单", "开启操作审计日志关联飞书消息 ID"], "right_title": "公网触客通道（企微/抖音）", "right_bullets": ["强制开启买家 OpenID 与订单 user_id 强绑定", "配置高频恶意提问限流保护 ERP 后端不被打穿", "敏感退款动作保留人工复核跳转链接"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "区分“内部员工通道”与“外部公网买家通道”的安全水位差异。", "diagram_id": null}, {"id": "s11_role_focus", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 07 复合岗位实战交付聚焦", "subtitle": "AI PM 与 FDE 如何共同打磨多轮客服与插件安全？", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "客户现场安全金律：永远假设 LLM 传给 Plugin 的参数可能已经被用户劫持，服务端必须亲自鉴权！", "speaker_notes": "再次强化“不信任模型入参”的后端防御原则。", "diagram_id": null}, {"id": "s12_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "导出 OpenAPI → 跑通三轮追问 → 故意跨用户偷查 → 验 403 → 扩展新槽位", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "巡场检查学员 Step 3 亲手触发 403 报错并理解原因。", "diagram_id": null}, {"id": "s13_qa_checks", "layout": "code", "stage_tag": "代码带练", "title": "Day 07 插件安全与槽位测试（test_day07.py）", "subtitle": "用 TestClient 自动化锁死多轮追问、401 和 403 越权拦截", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_plugin_security_blocks_cross_user_and_bad_key():\n    client = TestClient(plugin_app)\n    forbid = client.post(\"/plugins/order-check\",\n        json={\"order_id\": \"ORD-2026-003\", \"user_id\": \"u-101\", \"issue_type\": \"LOGISTICS\"})\n    assert forbid.status_code == 403\n\n    unauth = client.post(\"/plugins/order-check\",\n        headers={\"X-Plugin-Key\": \"wrong-key\"},\n        json={\"order_id\": \"ORD-2026-001\", \"user_id\": \"u-101\", \"issue_type\": \"LOGISTICS\"})\n    assert unauth.status_code == 401\n", "code_notes": ["验证三轮不完整输入分别精准提示缺失 order_id 与 issue_type", "验证跨用户订单探测 100% 返回 403；错密钥 100% 返回 401"], "highlight_box": "", "speaker_notes": "展示自动化测试如何把安全红线永久焊死在代码库。", "diagram_id": null}, {"id": "s14_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂过关验收", "subtitle": "真机实操录制见 exports/day07_lab_demo.gif", "bullets": [], "left_title": "必跑验证命令", "left_bullets": ["$ python3 coze_order_plugin.py", "$ python3 -m pytest test_day07.py -v（2 passed）", "在 day07_interactive.html 演练多轮槽位填表动画"], "right_title": "Day 07 过关标准", "right_bullets": ["理解 Slot Filling 阻塞追问原理", "能用 FastAPI 暴露 OpenAPI 3.1 供 Coze 导入", "落实服务端 401/403 双层权限防线"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "核对全部学员通过测试。", "diagram_id": null}, {"id": "s15_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 07 核心复盘与明日无缝衔接预告", "subtitle": "学会了让 Coze 安全操作企业订单 ERP，明日切入 Dify 私有化部署与 YAML DSL GitOps 治理！", "bullets": ["体验边界：用 SlotConversationState 避免参数不全时的无效插件调用", "安全底线：所有业务接口采用 X-Plugin-Key + 行级 user_id 双校验", "资产复用：FastAPI OpenAPI Plugin 可无缝服役于 Coze / Dify / 自研 Agent", "课后作业：为你的电商插件补全物流轨迹查询接口并返回结构化 JSON"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 08 预告：可视化拖拽工作流改乱了怎么回滚？明文密钥误提交进配置怎么办？明日实战 Dify YAML DSL GitOps 静态审计器！", "speaker_notes": "衔接明天 Dify 私有化与 DSL 治理。", "diagram_id": null}];
+  const diagrams = {"coze_slot_plugin_flow": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a7\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n    <marker id=\"r7\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#DC2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">Coze 槽位填表（Slot Filling）与 FastAPI Plugin 鉴权架构</text>\n\n  <rect x=\"45\" y=\"92\" width=\"220\" height=\"125\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"155\" y=\"128\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#1D4ED8\">用户多轮消息输入</text>\n  <text x=\"65\" y=\"158\" font-size=\"13\" fill=\"#334155\">T1: 耳机摔坏了</text>\n  <text x=\"65\" y=\"182\" font-size=\"13\" fill=\"#334155\">T2: ORD-2026-002</text>\n  <text x=\"65\" y=\"206\" font-size=\"13\" fill=\"#334155\">T3: 物流破损</text>\n\n  <rect x=\"320\" y=\"92\" width=\"265\" height=\"125\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"452\" y=\"128\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#B45309\">SlotConversationState</text>\n  <text x=\"342\" y=\"158\" font-size=\"13\" fill=\"#334155\">• 正则校验 ^ORD-\\d{4}-\\d{3}$</text>\n  <text x=\"342\" y=\"184\" font-size=\"13\" fill=\"#334155\">• 缺任一槽位 → 反问追问</text>\n  <text x=\"342\" y=\"208\" font-size=\"13\" fill=\"#047857\">• 齐备 → 放行调 Plugin</text>\n\n  <rect x=\"645\" y=\"92\" width=\"430\" height=\"125\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"860\" y=\"128\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#047857\">FastAPI /plugins/order-check</text>\n  <text x=\"668\" y=\"158\" font-size=\"13.5\" fill=\"#0F172A\">1. Header X-Plugin-Key 密钥认证（失败 → 401）</text>\n  <text x=\"668\" y=\"184\" font-size=\"13.5\" fill=\"#0F172A\">2. 订单归属校验 order.user_id == req.user_id（→ 403）</text>\n  <text x=\"668\" y=\"210\" font-size=\"13.5\" fill=\"#1D4ED8\">3. 返回真实订单 + 卡片动作按钮列表</text>\n\n  <line x1=\"265\" y1=\"154\" x2=\"316\" y2=\"154\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a7)\"/>\n  <line x1=\"585\" y1=\"154\" x2=\"641\" y2=\"154\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a7)\"/>\n\n  <rect x=\"45\" y=\"268\" width=\"490\" height=\"145\" rx=\"10\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"2\"/>\n  <text x=\"72\" y=\"302\" font-size=\"15.5\" font-weight=\"700\" fill=\"#B91C1C\">🚨 越权攻击拦截演示：u-101 试图套取 u-999 订单</text>\n  <text x=\"72\" y=\"334\" font-size=\"13.5\" fill=\"#334155\">哪怕大模型被提示词注入诱导传入 ORD-2026-003，</text>\n  <text x=\"72\" y=\"360\" font-size=\"13.5\" fill=\"#334155\">FastAPI Plugin 后端核对 user_id 不匹配即刻返回 HTTP 403！</text>\n  <text x=\"72\" y=\"388\" font-size=\"13.5\" font-weight=\"700\" fill=\"#991B1B\">安全边界永远在确定性服务端，绝不押宝给大模型！</text>\n\n  <rect x=\"575\" y=\"268\" width=\"500\" height=\"145\" rx=\"10\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"2\"/>\n  <text x=\"602\" y=\"302\" font-size=\"15.5\" font-weight=\"700\" fill=\"#0F172A\">📦 Coze 多渠道卡片返回（飞书 / 企微 / Web）</text>\n  <text x=\"602\" y=\"334\" font-size=\"13.5\" fill=\"#334155\">• 商品：降噪蓝牙无线耳机 X5（¥899.0 · 含运费险）</text>\n  <text x=\"602\" y=\"360\" font-size=\"13.5\" fill=\"#334155\">• 状态：已签收 1 天（外包装破损报备）</text>\n  <text x=\"602\" y=\"388\" font-size=\"13.5\" fill=\"#1D4ED8\">• 交互按钮：[申请极速售后] [查看物流轨迹] [转人工]</text>\n\n  <rect x=\"45\" y=\"446\" width=\"1030\" height=\"92\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"560\" y=\"484\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">开发效率提示：plugin_app.openapi() 自动生成的 JSON 可直接导入 Coze 创建自定义插件！</text>\n  <text x=\"560\" y=\"514\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#E2E8F0\">零手写 Swagger YAML，契约与实现 100% 同步</text>\n</svg>\n", "coze_openapi_contract": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">一份 OpenAPI Plugin 服务多端渠道生态分发</text>\n  <rect x=\"60\" y=\"96\" width=\"290\" height=\"330\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"205\" y=\"136\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">多渠道用户触达端</text>\n  <text x=\"90\" y=\"182\" font-size=\"14\" fill=\"#0F172A\">• 微信客服 / 小程序</text>\n  <text x=\"90\" y=\"222\" font-size=\"14\" fill=\"#0F172A\">• 飞书 / 钉钉内部助理</text>\n  <text x=\"90\" y=\"262\" font-size=\"14\" fill=\"#0F172A\">• 抖音店铺智能售前</text>\n  <text x=\"90\" y=\"302\" font-size=\"14\" fill=\"#0F172A\">• OmniRetail React 商城</text>\n  <text x=\"90\" y=\"362\" font-size=\"13\" fill=\"#475569\">统一将消息送入 Coze Bot</text>\n\n  <rect x=\"415\" y=\"96\" width=\"290\" height=\"330\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"136\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">Coze 编排与槽位记忆层</text>\n  <text x=\"442\" y=\"182\" font-size=\"14\" fill=\"#0F172A\">• 意图路由 &amp; 多轮追问</text>\n  <text x=\"442\" y=\"222\" font-size=\"14\" fill=\"#0F172A\">• 自动提取 order_id</text>\n  <text x=\"442\" y=\"262\" font-size=\"14\" fill=\"#0F172A\">• 解析 OpenAPI 3.1 参数</text>\n  <text x=\"442\" y=\"302\" font-size=\"14\" fill=\"#0F172A\">• 封装 X-Plugin-Key 鉴权</text>\n  <text x=\"442\" y=\"362\" font-size=\"13\" fill=\"#B45309\">渲染标准卡片反馈用户</text>\n\n  <rect x=\"770\" y=\"96\" width=\"290\" height=\"330\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"915\" y=\"136\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">FastAPI 企业 ERP 插件层</text>\n  <text x=\"795\" y=\"182\" font-size=\"14\" fill=\"#0F172A\">• Pydantic 强校验入参</text>\n  <text x=\"795\" y=\"222\" font-size=\"14\" fill=\"#0F172A\">• 订单归属 403 防越权</text>\n  <text x=\"795\" y=\"262\" font-size=\"14\" fill=\"#0F172A\">• 读写真实订单数据库</text>\n  <text x=\"795\" y=\"302\" font-size=\"14\" fill=\"#0F172A\">• /openapi.json 自动导出</text>\n  <text x=\"795\" y=\"362\" font-size=\"13\" fill=\"#047857\">绝不暴露底层 DB 给 LLM</text>\n\n  <rect x=\"60\" y=\"458\" width=\"1000\" height=\"72\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"560\" y=\"501\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#34D399\">明日 Day 08 衔接：掌握了 Coze 插件后，明天用 Dify YAML DSL 把整套售后流程图纳入 Git 审计！</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

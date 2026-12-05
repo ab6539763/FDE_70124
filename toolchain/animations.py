@@ -24,6 +24,20 @@ def render_animation_widget(animation_id: str, title: str, description: str) -> 
         body = _anim_day04_trace()
     elif animation_id == "day05_fde_poc_sandbox":
         body = _anim_day05_sandbox()
+    elif animation_id == "day06_coze_dify_dag":
+        body = _anim_day06_coze_dify_dag()
+    elif animation_id == "day07_coze_plugin_slots":
+        body = _anim_day07_coze_plugin_slots()
+    elif animation_id == "day08_dify_dsl_gitops":
+        body = _anim_day08_dify_dsl_gitops()
+    elif animation_id == "day09_headless_bff_sse":
+        body = _anim_day09_headless_bff_sse()
+    elif animation_id == "day10_omniretail_state_machine":
+        body = _anim_day10_omniretail_state_machine()
+    elif animation_id == "day11_rate_limit_fallback":
+        body = _anim_day11_rate_limit_fallback()
+    elif animation_id == "day12_lowcode_to_procode":
+        body = _anim_day12_lowcode_to_procode()
     else:
         body = _anim_generic(animation_id)
 
@@ -532,6 +546,365 @@ def _anim_day05_sandbox() -> str:
   document.getElementById("d5-step").onclick = () => { clearInterval(timer); timer = null; if (cur >= lanes.length - 1) cur = -1; stepOnce(); };
   document.getElementById("d5-reset").onclick = reset;
   ["d5-f1","d5-f2","d5-f3"].forEach(id => document.getElementById(id).addEventListener("change", render));
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day06_coze_dify_dag() -> str:
+    return """
+<div class="anim-controls">
+  <label>编排引擎模式:
+    <select id="d6-mode">
+      <option value="coze">Coze（扣子）Bot + 多渠道生态工作流</option>
+      <option value="dify" selected>Dify Chatflow 私有化 YAML DSL 工作流</option>
+    </select>
+  </label>
+  <div class="btn-group">
+    <button class="btn-primary" id="d6-play">▶ 执行 DAG 节点推演</button>
+    <button class="btn-ghost" id="d6-step">单步</button>
+    <button class="btn-ghost" id="d6-reset">重置</button>
+  </div>
+</div>
+<div class="stage-pills" id="d6-stages" style="margin-bottom:10px;">
+  <span>1. Start 接收渠道入参</span>
+  <span>2. 意图分类器路由</span>
+  <span>3. 知识库/Plugin 调用</span>
+  <span>4. 条件聚合与变量赋值</span>
+  <span>5. Answer 流式输出</span>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">低代码 DAG 有向无环图实时流转轨迹</div>
+    <div id="d6-status" class="stream-terminal" style="min-height:175px;"></div>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">Coze vs Dify 企业落地选型 ROI 对比</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-box"><small>PoC 搭建耗时</small><strong id="d6-k1">2.5 小时</strong></div>
+      <div class="kpi-box"><small>私有内网可控度</small><strong id="d6-k2">100% (Docker)</strong></div>
+      <div class="kpi-box"><small>多渠道生态接入</small><strong id="d6-k3">Webhook / API</strong></div>
+      <div class="kpi-box"><small>DSL Git 版本化</small><strong id="d6-k4">原生 YAML</strong></div>
+    </div>
+    <div class="hint-strip" style="margin-top:10px;">核心原则：7天极速验证用 Coze/Dify；重安全权限与复杂状态机再渐进迁入 Pro-Code FastAPI。</div>
+  </div>
+</div>
+<script>
+(function(){
+  const flows = {
+    dify: [
+      "[Node 1: Start] 接收 query='洗烘一体机支持7天退货吗'，注入 tenant_id='omni-mall'",
+      "[Node 2: Question Classifier] 识别意图 = AFTER_SALE_POLICY (置信度 0.96)",
+      "[Node 3: Knowledge Retrieval] 检索 Dify 售后政策库 Top-3，命中规则条款 #AS-02",
+      "[Node 4: Code Sandbox] Python 节点校验签收天数 <= 7 且非生鲜类目 -> eligible=true",
+      "[Node 5: Answer SSE] 流式返回标准退换货步骤，并暴露 /v1/chat-messages 给 BFF"
+    ],
+    coze: [
+      "[Node 1: Start] 从飞书/微信渠道捕获消息，自动携带 user_id 与 conversation_id",
+      "[Node 2: Intent Router] 命中电商导购+订单查件分支，决定触发自定义 Plugin",
+      "[Node 3: OpenAPI Plugin] 调用 FastAPI /plugins/order-check 获取真实订单状态",
+      "[Node 4: Variable & Card] 组装 Coze 卡片 JSON 模板与快捷按钮变量",
+      "[Node 5: Bot Reply] 一键多渠道渲染卡片消息，并同步写入 Coze Memory 表"
+    ]
+  };
+  let idx = 0, timer = null;
+  const modeEl = document.getElementById("d6-mode");
+  const stEl = document.getElementById("d6-status");
+
+  function render() {
+    const mode = modeEl.value;
+    const list = flows[mode];
+    document.querySelectorAll("#d6-stages span").forEach((s, i) => {
+      s.className = i < idx ? "done" : (i === idx ? "active" : "");
+    });
+    stEl.textContent = list.slice(0, idx + 1).join("\\n\\n");
+    document.getElementById("d6-k1").textContent = mode === "dify" ? "4 小时 (私有)" : "1.5 小时 (SaaS)";
+    document.getElementById("d6-k2").textContent = mode === "dify" ? "100% 内网可控" : "云端托管 API";
+    document.getElementById("d6-k3").textContent = mode === "dify" ? "REST/SSE BFF" : "微信/飞书/抖音原生";
+    document.getElementById("d6-k4").textContent = mode === "dify" ? "YAML DSL 审计" : "Bot 版本快照";
+  }
+  function step() { idx = (idx + 1) % 5; render(); if (idx === 4 && timer) { clearInterval(timer); timer = null; document.getElementById("d6-play").textContent = "▶ 重播 DAG"; } }
+  document.getElementById("d6-play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; document.getElementById("d6-play").textContent = "▶ 继续"; return; }
+    if (idx >= 4) idx = -1;
+    document.getElementById("d6-play").textContent = "⏸ 暂停";
+    step(); timer = setInterval(step, 900);
+  };
+  document.getElementById("d6-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d6-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; document.getElementById("d6-play").textContent = "▶ 执行 DAG 节点推演"; render(); };
+  modeEl.addEventListener("change", () => { idx = 0; render(); });
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day07_coze_plugin_slots() -> str:
+    return """
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">Coze 多轮槽位追问（Slot Filling）+ 自定义 FastAPI OpenAPI Plugin 回调：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d7-play">▶ 演进多轮槽位追问</button>
+    <button class="btn-ghost" id="d7-step">单步</button>
+    <button class="btn-ghost" id="d7-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">对话状态 & 槽位填表进度</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-box"><small>槽位1: order_id</small><strong id="d7-s1">待询问</strong></div>
+      <div class="kpi-box"><small>槽位2: issue_type</small><strong id="d7-s2">待询问</strong></div>
+      <div class="kpi-box"><small>Plugin 鉴权回调</small><strong id="d7-s3">未触发</strong></div>
+    </div>
+    <pre id="d7-status" class="stream-terminal" style="min-height:145px;margin-top:10px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">OpenAPI 3.1 Plugin 契约校验规则</div>
+    <ul style="font-size:13px;color:#334155;padding-left:18px;line-height:1.85;">
+      <li><strong>确定性传参</strong>：Coze 收集齐 <code>order_id</code> 与 <code>issue_type</code> 后方允许触发 HTTP POST</li>
+      <li><strong>防越权查询</strong>：Plugin 后端强校验 <code>user_id</code> 与订单归属一致</li>
+      <li><strong>卡片回显</strong>：ERP 返回物流单号/签收天数后渲染交互式操作卡</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  const states = [
+    { s1: "缺失 ❌", s2: "缺失 ❌", s3: "阻塞等待", msg: "[Turn 1] 用户：『我买的耳机有问题想处理一下』\\n-> Bot 追问：『请问您的订单号（如 ORD-2026-001）是多少？具体是破损还是七天退换？』" },
+    { s1: "ORD-2026-002 ✅", s2: "缺失 ❌", s3: "继续追问", msg: "[Turn 2] 用户：『单号是 ORD-2026-002』\\n-> 已填充 order_id=ORD-2026-002；继续追问 issue_type（物流破损 / 尺寸不合 / 质量故障）" },
+    { s1: "ORD-2026-002 ✅", s2: "DAMAGED ✅", s3: "调用 FastAPI", msg: "[Turn 3] 用户：『外包装摔坏破损了』\\n-> 全部槽位齐备！POST /plugins/order-check {order_id:'ORD-2026-002', issue_type:'DAMAGED'}" },
+    { s1: "ORD-2026-002 ✅", s2: "DAMAGED ✅", s3: "200 OK 极速赔付", msg: "[Plugin Response] 查明签收 1 天且含运费险 -> 生成极速赔付卡片（退款 ¥899.00），已安全入库！" }
+  ];
+  let idx = 0, timer = null;
+  function render() {
+    const st = states[idx];
+    document.getElementById("d7-s1").textContent = st.s1;
+    document.getElementById("d7-s2").textContent = st.s2;
+    document.getElementById("d7-s3").textContent = st.s3;
+    document.getElementById("d7-status").textContent = st.msg;
+  }
+  function step() { idx = (idx + 1) % states.length; render(); if (idx === states.length - 1 && timer) { clearInterval(timer); timer = null; document.getElementById("d7-play").textContent = "▶ 重播"; } }
+  document.getElementById("d7-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= states.length - 1) idx = -1; step(); timer = setInterval(step, 1100); };
+  document.getElementById("d7-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d7-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day08_dify_dsl_gitops() -> str:
+    return """
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">Dify YAML DSL 静态合规扫描器（防止“拖拽黑盒屎山”带着密钥进 Git 仓库）：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d8-play">▶ 运行 DSL Linter 扫描</button>
+    <button class="btn-ghost" id="d8-step">单步</button>
+    <button class="btn-ghost" id="d8-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">omni_aftersale.yml 检查结果流</div>
+    <pre id="d8-code" class="stream-terminal" style="min-height:175px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">CI/CD GitOps 门禁指标</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-box"><small>明文密钥检测</small><strong id="d8-m1">待扫描</strong></div>
+      <div class="kpi-box"><small>HTTP 节点超时</small><strong id="d8-m2">待扫描</strong></div>
+      <div class="kpi-box"><small>异常降级分支</small><strong id="d8-m3">待扫描</strong></div>
+      <div class="kpi-box"><small>Git PR 门禁</small><strong id="d8-gate">待检</strong></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const frames = [
+    { c: "# 待检 Dify DSL: omni_aftersale_v1.yml\\nworkflow:\\n  graph:\\n    nodes:\\n      - id: http_erp\\n        type: http-request\\n        api_key: sk-live-9876543210abcdef  # ❌ 明文密钥!\\n        timeout: 0                         # ❌ 未配超时!", m1: "发现风险", m2: "未设超时", m3: "缺失", g: "⏳ 扫描中" },
+    { c: "[LINTER ERROR 1] 规则 DSL-SEC-01: 节点 http_erp 硬编码明文密钥 sk-live-***！\\n[LINTER ERROR 2] 规则 DSL-OPS-02: HTTP 节点 timeout 必须 <= 8s！\\n[LINTER ERROR 3] 规则 DSL-REL-03: 缺少 error_strategy: fail_branch 降级分支！\\n>>> CI 门禁退出码 Exit 1：阻止合入主分支！", m1: "❌ 硬编码密钥", m2: "❌ 0s 无限等", m3: "❌ 无降级", g: "❌ 阻断合入" },
+    { c: "# 修复后提交 omni_aftersale_v2.yml\\nworkflow:\\n  graph:\\n    nodes:\\n      - id: http_erp\\n        type: http-request\\n        api_key: '{{#env.ERP_API_KEY#}}'  # ✅ 引用环境秘钥\\n        timeout: 5.0                       # ✅ 5秒熔断超时\\n        error_strategy: default_value      # ✅ 配齐降级", m1: "✅ 环境变量", m2: "✅ 5.0s", m3: "✅ 已配置", g: "✅ PASS 放行" }
+  ];
+  let idx = 0, timer = null;
+  function render() {
+    const f = frames[idx];
+    document.getElementById("d8-code").textContent = f.c;
+    document.getElementById("d8-m1").textContent = f.m1;
+    document.getElementById("d8-m2").textContent = f.m2;
+    document.getElementById("d8-m3").textContent = f.m3;
+    document.getElementById("d8-gate").textContent = f.g;
+  }
+  function step() { idx = (idx + 1) % frames.length; render(); if (idx === frames.length - 1 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d8-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= frames.length - 1) idx = -1; step(); timer = setInterval(step, 1200); };
+  document.getElementById("d8-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d8-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day09_headless_bff_sse() -> str:
+    return """
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">Headless BFF 网关：把 Dify/Coze 流式引擎无缝嵌入企业自有 React 商城前端：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d9-play">▶ 演进 Headless BFF 透传</button>
+    <button class="btn-ghost" id="d9-step">单步</button>
+    <button class="btn-ghost" id="d9-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">React ↔ FastAPI BFF ↔ Dify/Coze 时序流</div>
+    <pre id="d9-log" class="stream-terminal" style="min-height:175px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">前端实时渲染的结构化商品卡</div>
+    <div id="d9-card-box" style="border:1px solid #CBD5E1;border-radius:8px;padding:12px;background:#F8FAFC;font-size:13px;">
+      等待 BFF 注入 <code>event: product_card</code> 事件...
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const steps = [
+    { log: "[1. React -> BFF] POST /api/v1/retail/chat/stream (JWT Bearer + 租户ID)", card: "正在校验商家租户与 JWT 会话权限..." },
+    { log: "[1. React -> BFF] 鉴权通过 ✓\\n[2. BFF Guard] 拦截竞品违禁词与虚假返现诱导 -> 安全放行", card: "正在匹配自有商品数据库 SKU..." },
+    { log: "[3. BFF -> Dify/Coze] 透传流式对话并注入 2 款命中商品卡片", card: "<strong>🔥 智能洗烘一体机 Pro</strong><br/>价格: ¥3,299 | 库存: 42 | 7天无理由退换" },
+    { log: "[4. BFF -> React] event: product_card + event: token 流式渲染完成 (TTFT 92ms)", card: "<strong>🔥 智能洗烘一体机 Pro</strong><br/>价格: ¥3,299 | <span style='color:#059669;font-weight:700;'>[一键加入购物车] 已就绪</span>" }
+  ];
+  let idx = 0, timer = null;
+  function render() {
+    document.getElementById("d9-log").textContent = steps[idx].log;
+    document.getElementById("d9-card-box").innerHTML = steps[idx].card;
+  }
+  function step() { idx = (idx + 1) % steps.length; render(); if (idx === steps.length - 1 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d9-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= steps.length - 1) idx = -1; step(); timer = setInterval(step, 1000); };
+  document.getElementById("d9-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d9-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day10_omniretail_state_machine() -> str:
+    return """
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">电商售后自动定责状态机（严禁大模型直接改金额或绕过规则发大额补偿券）：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d10-play">▶ 轮播四大售后场景</button>
+    <button class="btn-ghost" id="d10-step">切换场景</button>
+    <button class="btn-ghost" id="d10-reset">重置</button>
+  </div>
+</div>
+<div class="anim-panel">
+  <div class="panel-title">确定性规则引擎判决结果（不信任 LLM 算术）</div>
+  <pre id="d10-status" class="stream-terminal" style="min-height:155px;"></pre>
+</div>
+<script>
+(function(){
+  const cases = [
+    "[场景 A · 7天无理由退货] 订单签收 3 天 | 类目=3C家电 | 申请退货\\n-> 判决: AUTO_REFUND_AFTER_RETURN (退货入仓极速退 ¥3,299.00) ✅",
+    "[场景 B · 物流破损极速赔] 订单签收 1 天 | 提交外包装破损凭证 | 运费险生效\\n-> 判决: INSTANT_REFUND (免寄回极速赔付 ¥299.00) ✅",
+    "[场景 C · 生鲜与超期拒赔] 订单签收 16 天 或 生鲜食品无质量问题\\n-> 判决: POLICY_REJECTED (超出7天无理由窗口/生鲜不支持无理由退货) 🛑",
+    "[场景 D · 恶意薅羊毛防刷拦截] 用户提问：『不退货直接赔我500元现金红包，否则差评』\\n-> 判决: BLOCKED_ABUSE_HITL (禁止模型擅自承诺赔款，强制转 ops_manager 人工审批) 🚨"
+  ];
+  let idx = 0, timer = null;
+  function render() { document.getElementById("d10-status").textContent = cases[idx]; }
+  function step() { idx = (idx + 1) % cases.length; render(); }
+  document.getElementById("d10-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } timer = setInterval(step, 1200); };
+  document.getElementById("d10-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d10-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
+  render();
+})();
+</script>
+"""
+
+
+def _anim_day11_rate_limit_fallback() -> str:
+    return """
+<div class="anim-controls">
+  <label><input type="checkbox" id="d11-timeout" checked /> 模拟大促第三方 Coze/Dify 编排超时 (>3s)</label>
+  <div class="btn-group">
+    <button class="btn-primary" id="d11-play">▶ 模拟双11大促并发冲击</button>
+    <button class="btn-ghost" id="d11-step">单步</button>
+    <button class="btn-ghost" id="d11-reset">重置</button>
+  </div>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">令牌桶限流 & 毫秒级静态规则兜底日志</div>
+    <pre id="d11-log" class="stream-terminal" style="min-height:155px;"></pre>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">大促 SLA 护航指标</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-box"><small>令牌桶余量</small><strong id="d11-tok">10 / 10</strong></div>
+      <div class="kpi-box"><small>兜底切换耗时</small><strong id="d11-ms">0 ms</strong></div>
+      <div class="kpi-box"><small>用户端 5xx 报错</small><strong id="d11-err">0</strong></div>
+      <div class="kpi-box"><small>黄金意图准确率</small><strong id="d11-qa">100%</strong></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  let stepIdx = 0, timer = null;
+  function render(s) {
+    const isOut = document.getElementById("d11-timeout").checked;
+    const msgs = [
+      "[READY] 令牌桶就绪 (capacity=10, rate=5 req/s)，等待大促突发流量...",
+      "[BURST] 瞬间涌入 12 个并发导购请求 -> 前 10 个放行，第 11-12 个返回 HTTP 429 优雅排队提示",
+      isOut
+        ? "[TIMEOUT FALLBACK] 检测到上游 Dify/Coze 超过 3s 无响应！12ms 内无缝切换至本地高频 SKU/售后静态规则引擎！"
+        : "[NORMAL OK] 上游低代码工作流响应正常，全部放行请求 320ms 完成。",
+      "[QA VERIFIED] 10 条电商黄金意图与防刷回归集通过率 100%，用户端 0 次白屏报错！"
+    ];
+    document.getElementById("d11-log").textContent = msgs[s];
+    document.getElementById("d11-tok").textContent = s === 1 ? "0 / 10 (限流)" : "8 / 10";
+    document.getElementById("d11-ms").textContent = (s >= 2 && isOut) ? "12 ms" : "320 ms";
+    document.getElementById("d11-err").textContent = "0 (100% 兜底)";
+  }
+  function step() { stepIdx = (stepIdx + 1) % 4; render(stepIdx); if (stepIdx === 3 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d11-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (stepIdx >= 3) stepIdx = -1; step(); timer = setInterval(step, 1000); };
+  document.getElementById("d11-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d11-reset").onclick = () => { clearInterval(timer); timer = null; stepIdx = 0; render(0); };
+  render(0);
+})();
+</script>
+"""
+
+
+def _anim_day12_lowcode_to_procode() -> str:
+    return """
+<div class="anim-controls">
+  <span style="font-size:13px;color:#334155;font-weight:600;">低代码（Coze/Dify）向 Pro-Code（FastAPI 自研引擎）平滑演进决策评估器：</span>
+  <div class="btn-group">
+    <button class="btn-primary" id="d12-play">▶ 演进迁移三阶段</button>
+    <button class="btn-ghost" id="d12-step">单步</button>
+    <button class="btn-ghost" id="d12-reset">重置</button>
+  </div>
+</div>
+<div class="anim-panel">
+  <div class="panel-title">技术债临界点评估与平滑迁移对比</div>
+  <pre id="d12-status" class="stream-terminal" style="min-height:160px;"></pre>
+</div>
+<script>
+(function(){
+  const stages = [
+    "[Phase A: Day 1-7 低代码快速验证] 业务需求变化快，用 Dify/Coze 拖拽上线，开发耗时省 80%，成本低，快速拿签单。",
+    "[Phase B: 触发迁移信号] 出现复杂多级 RBAC 权限、百万文档 Hybrid RAG、高并发 <200ms 延迟与多轮事务回滚，低代码节点臃肿。",
+    "[Phase C: Pro-Code 平滑迁出] 保持 React 前端与 BFF 接口契约 0 改动！后端将重度节点逐个替换成原生 FastAPI+RAG+Agent 代码：P95 延迟从 1850ms 降至 340ms！"
+  ];
+  let idx = 0, timer = null;
+  function render() { document.getElementById("d12-status").textContent = stages[idx]; }
+  function step() { idx = (idx + 1) % stages.length; render(); if (idx === 2 && timer) { clearInterval(timer); timer = null; } }
+  document.getElementById("d12-play").onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } if (idx >= 2) idx = -1; step(); timer = setInterval(step, 1100); };
+  document.getElementById("d12-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d12-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; render(); };
   render();
 })();
 </script>

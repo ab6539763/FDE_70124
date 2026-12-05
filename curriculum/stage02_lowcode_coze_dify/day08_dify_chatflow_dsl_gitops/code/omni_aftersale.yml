@@ -1,0 +1,54 @@
+version: "0.1.3"
+kind: app
+app:
+  name: OmniRetail-Aftersale-Chatflow
+  mode: advanced-chat
+  description: 零售电商售后自动定责与极速赔付 Dify Chatflow 工作流
+workflow:
+  environment_variables:
+    - name: ERP_API_KEY
+      value_type: secret
+  graph:
+    nodes:
+      - id: node_start
+        type: start
+        title: 接收买家对话与订单号
+        variables:
+          - variable: user_id
+            type: text-input
+      - id: node_classifier
+        type: question-classifier
+        title: 售后意图分类器
+        classes:
+          - id: cls_return
+            name: 七天退换货
+          - id: cls_damage
+            name: 物流破损理赔
+          - id: cls_abuse
+            name: 异常赔款诉求
+      - id: node_http_erp
+        type: http-request
+        title: 查询企业订单与运费险状态
+        url: https://api.omniretail.internal/plugins/order-check
+        api_key: "{{#env.ERP_API_KEY#}}"
+        timeout: 5.0
+        error_strategy: default_value
+        default_value: '{"fallback": true, "msg": "ERP 暂时繁忙"}'
+      - id: node_code_rule
+        type: code
+        title: 确定性退赔金额与资格校验
+        timeout: 3.0
+        error_strategy: default_value
+        code_language: python3
+      - id: node_answer
+        type: answer
+        title: 流式输出定责结论与卡片
+    edges:
+      - source: node_start
+        target: node_classifier
+      - source: node_classifier
+        target: node_http_erp
+      - source: node_http_erp
+        target: node_code_rule
+      - source: node_code_rule
+        target: node_answer

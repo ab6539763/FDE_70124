@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DAY06 · 低代码 AI 编排范式与 Coze（扣子）+ Dify 核心架构对比</title>
+<style>
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --border: #E2E8F0;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "WenQuanYi Zen Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.72;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .day-chip {
+    background: var(--cobalt);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+  .btn-deck {
+    background: #0F172A;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-deck:hover { background: var(--cobalt); }
+  .layout {
+    max-width: 1360px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .sidebar ul { list-style: none; padding: 0; margin: 0; }
+  .sidebar li { margin-bottom: 6px; }
+  .sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #334155;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .sidebar a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero-card {
+    background: #0F172A;
+    color: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border-left: 6px solid var(--cobalt);
+  }
+  .hero-card h1 { margin: 8px 0 10px 0; font-size: 28px; line-height: 1.3; }
+  .hero-sub { color: #CBD5E1; font-size: 15px; margin: 0 0 16px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pill.role { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+  .meta-pill.stack { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .doc-section, .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .doc-section h1, .doc-section h2 {
+    color: var(--ink);
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 8px;
+    margin-top: 22px;
+  }
+  .doc-section h2:first-child { margin-top: 0; }
+  .doc-section h3 { color: #1E293B; margin-top: 18px; }
+  .doc-section table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .doc-section th, .doc-section td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  .doc-section th { background: #F8FAFC; font-weight: 600; }
+  .doc-section blockquote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--cobalt-soft);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 8px 8px 0;
+    color: #1E3A8A;
+  }
+  .section-banner {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .banner-primer { background: var(--emerald-soft); color: var(--emerald); }
+  .banner-main { background: var(--cobalt-soft); color: var(--cobalt); }
+  .banner-walk { background: var(--amber-soft); color: var(--amber); }
+  .banner-lab { background: #EEF2FF; color: #4338CA; }
+  .codehilite {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .codehilite pre { margin: 0; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #E2E8F0;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.25); }
+  .diagram-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #FAFCFF;
+  }
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+  .diagram-head span { color: var(--ink-muted); font-size: 13px; }
+  .diagram-svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .gif-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #0F172A;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .gif-box img { max-width: 100%; border-radius: 8px; border: 1px solid #334155; }
+  .gif-caption { color: #94A3B8; font-size: 12px; margin-top: 8px; }
+  .phase-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; white-space: nowrap; }
+  /* Animation widget styles */
+  .anim-header h3 { margin: 6px 0 4px 0; font-size: 20px; }
+  .anim-badge { background: #EEF2FF; color: #4338CA; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .anim-desc { color: var(--ink-muted); font-size: 14px; margin: 0 0 14px 0; }
+  .anim-controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-primary { background: var(--cobalt); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+  .anim-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .anim-panel { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff; }
+  .panel-title { font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 8px; }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-pills span { font-size: 12px; padding: 4px 9px; border-radius: 6px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+  .stage-pills span.active { background: #EFF6FF; color: #1D4ED8; border-color: #2563EB; font-weight: 700; }
+  .stage-pills span.done { background: #ECFDF5; color: #059669; border-color: #10B981; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 7px; padding: 8px; text-align: center; }
+  .kpi-box small { display: block; font-size: 11px; color: #64748B; }
+  .kpi-box strong { font-size: 15px; color: #0F172A; }
+  .stream-terminal {
+    background: #0F172A; color: #E2E8F0; font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 12px; border-radius: 8px; min-height: 190px;
+    white-space: pre-wrap; margin: 0;
+  }
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok-btn { padding: 4px 10px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tok-btn.active { background: #1D4ED8; color: #fff; border-color: #1D4ED8; font-weight: 700; }
+  .hint-strip { background: #EFF6FF; border-left: 3px solid #2563EB; padding: 8px 12px; font-size: 13px; color: #1E3A8A; border-radius: 0 6px 6px 0; margin-top: 8px; }
+  .vibe-list { display: flex; flex-direction: column; gap: 8px; }
+  .vibe-item { padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 7px; font-size: 12.5px; background: #F8FAFC; }
+  .vibe-item strong { display: block; color: #0F172A; margin-bottom: 2px; }
+  .vibe-item.active { background: #ECFDF5; border-color: #059669; }
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sb-card { border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; background: #F8FAFC; font-size: 12.5px; }
+  .sb-card.active { background: #EFF6FF; border-color: #2563EB; }
+  .sb-card.done { background: #ECFDF5; border-color: #10B981; }
+  .sb-card.warn { background: #FFFBEB; border-color: #D97706; }
+  .sb-top { display: flex; justify-content: space-between; font-size: 11px; color: #64748B; margin-bottom: 4px; }
+  .sb-title { font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+  /* Slide presentation modal */
+  .deck-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0F172A; color: #0F172A; flex-direction: column;
+  }
+  .deck-overlay.open { display: flex; }
+  .deck-bar {
+    height: 52px; background: #1E293B; color: #F8FAFC; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; font-size: 13px;
+  }
+  .deck-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .slide-frame {
+    width: min(1100px, 95vw); min-height: 580px; background: #FFFFFF; border-radius: 12px;
+    padding: 32px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide-notes {
+    background: #1E293B; color: #CBD5E1; padding: 10px 24px; font-size: 13px; border-top: 1px solid #334155;
+  }
+  pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #49483e }
+.codehilite { background: #272822; color: #F8F8F2 }
+.codehilite .c { color: #959077 } /* Comment */
+.codehilite .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.codehilite .esc { color: #F8F8F2 } /* Escape */
+.codehilite .g { color: #F8F8F2 } /* Generic */
+.codehilite .k { color: #66D9EF } /* Keyword */
+.codehilite .l { color: #AE81FF } /* Literal */
+.codehilite .n { color: #F8F8F2 } /* Name */
+.codehilite .o { color: #FF4689 } /* Operator */
+.codehilite .x { color: #F8F8F2 } /* Other */
+.codehilite .p { color: #F8F8F2 } /* Punctuation */
+.codehilite .ch { color: #959077 } /* Comment.Hashbang */
+.codehilite .cm { color: #959077 } /* Comment.Multiline */
+.codehilite .cp { color: #959077 } /* Comment.Preproc */
+.codehilite .cpf { color: #959077 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #959077 } /* Comment.Single */
+.codehilite .cs { color: #959077 } /* Comment.Special */
+.codehilite .gd { color: #FF4689 } /* Generic.Deleted */
+.codehilite .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.codehilite .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #FF4689 } /* Generic.Error */
+.codehilite .gh { color: #F8F8F2 } /* Generic.Heading */
+.codehilite .gi { color: #A6E22E } /* Generic.Inserted */
+.codehilite .go { color: #66D9EF } /* Generic.Output */
+.codehilite .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #959077 } /* Generic.Subheading */
+.codehilite .gt { color: #66D9EF } /* Generic.Traceback */
+.codehilite .kc { color: #66D9EF } /* Keyword.Constant */
+.codehilite .kd { color: #66D9EF } /* Keyword.Declaration */
+.codehilite .kn { color: #FF4689 } /* Keyword.Namespace */
+.codehilite .kp { color: #66D9EF } /* Keyword.Pseudo */
+.codehilite .kr { color: #66D9EF } /* Keyword.Reserved */
+.codehilite .kt { color: #66D9EF } /* Keyword.Type */
+.codehilite .ld { color: #E6DB74 } /* Literal.Date */
+.codehilite .m { color: #AE81FF } /* Literal.Number */
+.codehilite .s { color: #E6DB74 } /* Literal.String */
+.codehilite .na { color: #A6E22E } /* Name.Attribute */
+.codehilite .nb { color: #A6E22E } /* Name.Builtin */
+.codehilite .nc { color: #A6E22E } /* Name.Class */
+.codehilite .no { color: #66D9EF } /* Name.Constant */
+.codehilite .nd { color: #A6E22E } /* Name.Decorator */
+.codehilite .ni { color: #F8F8F2 } /* Name.Entity */
+.codehilite .ne { color: #A6E22E } /* Name.Exception */
+.codehilite .nf { color: #A6E22E } /* Name.Function */
+.codehilite .nl { color: #F8F8F2 } /* Name.Label */
+.codehilite .nn { color: #F8F8F2 } /* Name.Namespace */
+.codehilite .nx { color: #A6E22E } /* Name.Other */
+.codehilite .py { color: #F8F8F2 } /* Name.Property */
+.codehilite .nt { color: #FF4689 } /* Name.Tag */
+.codehilite .nv { color: #F8F8F2 } /* Name.Variable */
+.codehilite .ow { color: #FF4689 } /* Operator.Word */
+.codehilite .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.codehilite .w { color: #F8F8F2 } /* Text.Whitespace */
+.codehilite .mb { color: #AE81FF } /* Literal.Number.Bin */
+.codehilite .mf { color: #AE81FF } /* Literal.Number.Float */
+.codehilite .mh { color: #AE81FF } /* Literal.Number.Hex */
+.codehilite .mi { color: #AE81FF } /* Literal.Number.Integer */
+.codehilite .mo { color: #AE81FF } /* Literal.Number.Oct */
+.codehilite .sa { color: #E6DB74 } /* Literal.String.Affix */
+.codehilite .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.codehilite .sc { color: #E6DB74 } /* Literal.String.Char */
+.codehilite .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #E6DB74 } /* Literal.String.Doc */
+.codehilite .s2 { color: #E6DB74 } /* Literal.String.Double */
+.codehilite .se { color: #AE81FF } /* Literal.String.Escape */
+.codehilite .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.codehilite .si { color: #E6DB74 } /* Literal.String.Interpol */
+.codehilite .sx { color: #E6DB74 } /* Literal.String.Other */
+.codehilite .sr { color: #E6DB74 } /* Literal.String.Regex */
+.codehilite .s1 { color: #E6DB74 } /* Literal.String.Single */
+.codehilite .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.codehilite .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #A6E22E } /* Name.Function.Magic */
+.codehilite .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.codehilite .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.codehilite .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.codehilite .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.codehilite .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .anim-grid-2, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="day-chip">DAY06</span>
+    <span>低代码 AI 编排范式与 Coze（扣子）+ Dify 核心架构对比</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-schedule">8h课表</a>
+    <a href="#sec-primer">导引课</a>
+    <a href="#sec-diagrams">架构图</a>
+    <a href="#anim-lab">动画实验室</a>
+    <a href="#sec-main">正课精讲</a>
+    <a href="#sec-walk">讲师带练</a>
+    <a href="#sec-lab">实操GIF</a>
+    <button class="btn-deck" id="open-deck-btn">📽 幻灯片全屏播放 (18页)</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>当日授课导航</h4>
+    <ul>
+      <li><a href="#sec-schedule">1. 8小时课表与目标</a></li>
+      <li><a href="#sec-primer">2. 课前基础知识导引</a></li>
+      <li><a href="#sec-diagrams">3. 核心架构 SVG 图解</a></li>
+      <li><a href="#anim-lab">4. 互动动画实验室</a></li>
+      <li><a href="#sec-main">5. 正课深度精讲</a></li>
+      <li><a href="#sec-walk">6. 讲师一步步带练</a></li>
+      <li><a href="#sec-lab">7. 代码实操与真机 GIF</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-col">
+    <section class="hero-card">
+      <div style="font-size:12px;color:#93C5FD;font-weight:700;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排 · 8 小时满配实战课</div>
+      <h1>低代码 AI 编排范式与 Coze（扣子）+ Dify 核心架构对比</h1>
+      <p class="hero-sub">从有向无环图 DAG 出发，掌握企业 PoC 敏捷选型树、双引擎统一适配与零售电商</p>
+      <div class="meta-row">
+        <span class="meta-pill role">AI 产品经理（AI PM）</span><span class="meta-pill role">FDE（前置部署工程师）</span>
+        <span class="meta-pill stack">Coze（扣子）Bot &amp; Workflow</span><span class="meta-pill stack">Dify Chatflow &amp; Docker</span><span class="meta-pill stack">DAG 有向无环图</span><span class="meta-pill stack">Unified Adapter</span>
+      </div>
+    </section>
+
+    <section id="sec-schedule" class="doc-section">
+      <h2>每日 8 小时授课时间盒与无缝衔接地图</h2>
+      <table>
+        <thead><tr><th>时间段</th><th>教学阶段</th><th>核心模块</th><th>衔接与交付聚焦</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">09:00–10:30</td>
+          <td><span class="phase-tag">导引课</span></td>
+          <td><strong>预制集装箱 vs 摩天大楼与 DAG 工作流直觉</strong></td>
+          <td>低代码与 Pro-Code 经济边界、有向无环图变量流转与衔接桥</td>
+        </tr><tr>
+          <td class="mono">10:40–12:00</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>Coze（扣子）vs Dify 五维架构深度对比</strong></td>
+          <td>部署主权、Chatflow/Workflow、Plugin/Tool、渠道发布与 DSL</td>
+        </tr><tr>
+          <td class="mono">13:30–15:00</td>
+          <td><span class="phase-tag">岗位实战</span></td>
+          <td><strong>AI PM / FDE 技术选型决策树与防锁定抽象</strong></td>
+          <td>recommend_orchestration() 与 UnifiedLowCodeClient 设计</td>
+        </tr><tr>
+          <td class="mono">15:10–16:30</td>
+          <td><span class="phase-tag">正课精讲</span></td>
+          <td><strong>项目 #3 OmniRetail-FDE 电商业务痛点与双编排拆解</strong></td>
+          <td>导购推荐 + 物流查件 + 售后定责三段式全链路蓝图</td>
+        </tr><tr>
+          <td class="mono">16:30–18:00</td>
+          <td><span class="phase-tag">代码带练</span></td>
+          <td><strong>运行 Coze/Dify 统一客户端 + 场景选型测试</strong></td>
+          <td>跑通 coze_dify_client.py 与 test_day06.py 并录制 GIF</td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section id="sec-primer" class="doc-section">
+      <span class="section-banner banner-primer">09:00 – 10:30 · 课前导引与无缝衔接桥</span>
+      <h1>Day 06 课前基础知识导引课：为什么企业做 PoC 常先用 Coze / Dify，而不是上来就写几万行代码？</h1>
+<blockquote>
+<p><strong>授课时段</strong>：09:00 – 10:30（90 分钟）<br />
+<strong>导引目标</strong>：用生活直觉讲透 <strong>有向无环图（DAG）工作流、无代码 vs 低代码 vs 纯代码（Pro-Code）经济边界</strong>，无缝衔接正课的 <strong>Coze（扣子）+ Dify 双平台企业级编排对比与零售电商项目 #3 <code>OmniRetail-FDE</code> 破冰</strong>。</p>
+</blockquote>
+<hr />
+<h2>一、生活化强类比：预制装配集装箱房 vs 钢筋水泥摩天大楼</h2>
+<p>Stage 1 我们亲手打了 5 天 Python/React 地基。来到 Stage 2，很多同学会问：“既然我们都会写 FastAPI 了，干嘛还要学 Coze（扣子）和 Dify？”</p>
+<p>答案就在 FDE 面临的真实商业现实里：<br />
+- <strong>甲方客户只给你 5~7 天做 PoC 验证</strong>，而且业务运营总监每天都在改客服话术、退货判断条件和欢迎语。<br />
+- <strong>Pro-Code 纯手写代码</strong>就像现浇钢筋水泥摩天大楼——结构最牢、承重最强，但光浇筑就要 3 周，每次运营改个判断分支还要找程序员提 PR 发版。<br />
+- <strong>Coze / Dify 低代码编排</strong>就像 <strong>工业化预制装配集装箱房</strong>：把“意图分类器、知识库检索、HTTP API 节点、条件分支”封装成可视化的 DAG 积木块，<strong>2 小时搭出可演示的端到端工作流，运营人员自己就能微调 Prompt！</strong></p>
+<hr />
+<h2>二、核心前置原理解剖：什么是 DAG 工作流与双平台生态位？</h2>
+<h3>1. DAG（有向无环图）工作流思维</h3>
+<p>大模型单次调用往往搞不定复杂业务逻辑，于是低代码平台把业务拆成“流水线节点”：<br />
+<code>Start（入参） → Classifier（意图识别） → Branch A/B（条件路由） → Tool/RAG → Answer（流式输出）</code><br />
+- <strong>有向（Directed）</strong>：上游节点的输出变量（如 <code>{{intent}}</code>、<code>{{order_status}}</code>）通过连线传递给下游节点；<br />
+- <strong>无环（Acyclic）</strong>（Chatflow 基础版）：保证单轮执行一定能在有限步收敛结束，不会像失控 Agent 一样无限烧钱死循环。</p>
+<h3>2. Coze（扣子）vs Dify 核心差异第一印象</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Coze（扣子）</th>
+<th>Dify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>最强基因</strong></td>
+<td>极速多渠道机器人生态（微信/飞书/抖音/Bot商店）与丰富插件</td>
+<td>企业私有化 Docker 一键部署、YAML DSL 导出、强 API 集成</td>
+</tr>
+<tr>
+<td><strong>数据主权</strong></td>
+<td>云端 SaaS 为主（适合互联网电商、营销轻量验证）</td>
+<td><strong>100% 开源可私有内网部署</strong>（适合中大型企业数据不出域）</td>
+</tr>
+<tr>
+<td><strong>FDE 定位</strong></td>
+<td>2天验证渠道触达 + 自定义 OpenAPI Plugin 挂载 ERP</td>
+<td>7天敏捷中台底座 + Headless API 嵌入 React 自有前端</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>三、新手高频认知误区排雷</h2>
+<table>
+<thead>
+<tr>
+<th>常见误区</th>
+<th>真实工程真相</th>
+<th>正课对应解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>误区 1</strong>：“学会拖拽 Coze/Dify 就不用写代码了”</td>
+<td>默认拖出来的客服连企业 MySQL 订单表都查不到，还不能防刷</td>
+<td><strong>必须手写 FastAPI 自定义 Plugin + BFF 安全网关</strong></td>
+</tr>
+<tr>
+<td><strong>误区 2</strong>：“Coze 和 Dify 只能选一个，互相排斥”</td>
+<td>成熟团队常把 Coze 用于前端营销获客触达，把 Dify 私有化部署处理内部知识与售后</td>
+<td><strong>双引擎统一适配器 + Headless BFF 架构</strong></td>
+</tr>
+<tr>
+<td><strong>误区 3</strong>：“可视化流程图拖完就行，不用做版本管理”</td>
+<td>运营改乱一个节点线上全崩，连怎么回滚都找不到记录</td>
+<td><strong>Day 08 深入 Dify YAML DSL GitOps 审计与回滚</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>四、无缝衔接桥：导引概念如何直接落地到今日正课？</h2>
+<table>
+<thead>
+<tr>
+<th>导引课建立的直觉</th>
+<th>今日正课（10:40 起）要解决的工程问题</th>
+<th>今日交付物与项目连接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>装配式集装箱 vs 摩天大楼</strong></td>
+<td>客户项目到底何时选 Coze、何时选 Dify、何时必须纯代码？</td>
+<td><strong><code>recommend_orchestration()</code> 选型决策器</strong></td>
+</tr>
+<tr>
+<td><strong>DAG 节点流转与渠道差异</strong></td>
+<td>如何让我们的后端用同一套协议对接 Coze 与 Dify 两大引擎？</td>
+<td><strong><code>UnifiedLowCodeClient</code> 双平台统一适配器</strong></td>
+</tr>
+<tr>
+<td><strong>全链路实战舞台启动</strong></td>
+<td>如何用低代码快速起盘 7 大行业平台之 <strong>#3 零售电商 <code>OmniRetail-FDE</code></strong>？</td>
+<td><strong>拆解 <code>OmniRetail-FDE</code> 导购+售后双工作流蓝图</strong></td>
+</tr>
+</tbody>
+</table>
+    </section>
+
+    <section id="sec-diagrams" class="doc-section"><h2>架构图谱与原理图解</h2>
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>Coze（扣子）与 Dify 架构生态位及统一适配层全景图</strong>
+                <span>通过 UnifiedLowCodeClient 屏蔽底层厂商差异，防止单一低代码平台锁定</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze（扣子）+ Dify 双平台架构对比与 Unified 适配器层</text>
+
+  <rect x="45" y="76" width="1030" height="78" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="560" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">企业统一业务网关层（UnifiedLowCodeClient / Headless BFF）</text>
+  <text x="560" y="136" text-anchor="middle" font-size="13.5" fill="#334155">统一入参 (query, user_id, engine) → 统一出参 EngineResponse (intent, chunks, dsl_node_trace)</text>
+
+  <rect x="45" y="196" width="490" height="230" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="290" y="230" text-anchor="middle" font-size="17" font-weight="700" fill="#B45309">Coze（扣子）生态编排引擎</text>
+  <text x="72" y="264" font-size="13.5" fill="#0F172A">• 定位：SaaS 云端极速孵化 + 飞书/企微/抖音多渠道直连</text>
+  <text x="72" y="294" font-size="13.5" fill="#0F172A">• 能力：Bot 记忆表 + Workflow + OpenAPI 自定义插件</text>
+  <text x="72" y="324" font-size="13.5" fill="#0F172A">• 交互：原生支持结构化卡片消息与多轮槽位追问</text>
+  <text x="72" y="354" font-size="13.5" fill="#047857">• 适用：公网电商导购、营销获客与 48h 极速 PoC 验证</text>
+  <text x="72" y="384" font-size="13.5" fill="#B91C1C">• 注意：重资产/涉密订单必须脱敏或改用私有 Dify</text>
+
+  <rect x="585" y="196" width="490" height="230" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="830" y="230" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">Dify 企业私有化编排引擎</text>
+  <text x="612" y="264" font-size="13.5" fill="#0F172A">• 定位：Apache/开源许可 + Docker Compose 内网数据不出域</text>
+  <text x="612" y="294" font-size="13.5" fill="#0F172A">• 能力：Chatflow / Workflow + Python Code 沙箱 + 知识库</text>
+  <text x="612" y="324" font-size="13.5" fill="#0F172A">• 治理：完整支持导出 YAML DSL 纳入 Git PR 版本审计</text>
+  <text x="612" y="354" font-size="13.5" fill="#047857">• 适用：企业中台售后、内网客服、Headless 嵌入 React</text>
+  <text x="612" y="384" font-size="13.5" fill="#1D4ED8">• 契约：/v1/chat-messages 原生输出标准 SSE 流</text>
+
+  <line x1="290" y1="154" x2="290" y2="192" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a6)"/>
+  <line x1="830" y1="154" x2="830" y2="192" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a6)"/>
+
+  <rect x="45" y="454" width="1030" height="86" rx="10" fill="#0F172A"/>
+  <text x="560" y="490" text-anchor="middle" font-size="16" font-weight="700" fill="#38BDF8">底层业务支撑：FastAPI 自定义 OpenAPI Plugin &amp; 领域 ERP（商品 SKU / 真实订单 / 规则定责）</text>
+  <text x="560" y="518" text-anchor="middle" font-size="13.5" fill="#E2E8F0">记住：无论是 Coze 还是 Dify，核心商业逻辑和数据库读写永远牢牢掌握在我们自己写的 FastAPI 后端手里！</text>
+</svg>
+</div>
+            </div>
+            
+
+            <div class="diagram-card">
+              <div class="diagram-head">
+                <strong>FDE 技术架构决策树：Coze vs Dify vs Pro-Code FastAPI</strong>
+                <span>用工期窗口、渠道生态、数据不出域和行级权限四个客观开关定版方案</span>
+              </div>
+              <div class="diagram-svg-wrap"><svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+  <defs>
+    <marker id="g6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+  <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">FDE 客户项目技术选型决策树（拒绝拍脑袋技术崇拜）</text>
+
+  <rect x="340" y="80" width="440" height="74" rx="10" fill="#0F172A"/>
+  <text x="560" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#F8FAFC">Q1：是否需要行级 ABAC 密级隔离或长程事务回滚？</text>
+  <text x="560" y="138" text-anchor="middle" font-size="13" fill="#93C5FD">（例如：政企涉密公文 / 金融风控 / 复杂 Multi-Agent）</text>
+
+  <rect x="45" y="218" width="320" height="120" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+  <text x="205" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#3730A3">YES → Pro-Code 自研栈</text>
+  <text x="205" y="282" text-anchor="middle" font-size="13.5" fill="#334155">FastAPI + LangGraph +</text>
+  <text x="205" y="308" text-anchor="middle" font-size="13.5" fill="#334155">Hybrid RAG + 5层 Harness</text>
+
+  <rect x="520" y="218" width="480" height="84" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="760" y="254" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1D4ED8">NO → Q2：是否要求内网 Docker 私有化不出域？</text>
+  <text x="760" y="282" text-anchor="middle" font-size="13" fill="#475569">或客户已有自研 React 中台需嵌入 Headless API</text>
+
+  <rect x="415" y="365" width="310" height="120" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="570" y="398" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">YES → Dify 私有化 + BFF</text>
+  <text x="570" y="428" text-anchor="middle" font-size="13.5" fill="#334155">Docker 内网部署 + YAML GitOps</text>
+  <text x="570" y="454" text-anchor="middle" font-size="13.5" fill="#334155">无缝注入自有 React 前端工作台</text>
+
+  <rect x="765" y="365" width="310" height="120" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="920" y="398" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">NO → Coze（扣子）+ Plugin</text>
+  <text x="920" y="428" text-anchor="middle" font-size="13.5" fill="#334155">48h~7d 极速发布飞书/企微/抖音</text>
+  <text x="920" y="454" text-anchor="middle" font-size="13.5" fill="#334155">自定义 FastAPI OpenAPI 对接 ERP</text>
+
+  <line x1="440" y1="154" x2="220" y2="214" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+  <line x1="680" y1="154" x2="750" y2="214" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+  <line x1="650" y1="302" x2="575" y2="361" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+  <line x1="860" y1="302" x2="915" y2="361" stroke="#059669" stroke-width="2.5" marker-end="url(#g6)"/>
+
+  <rect x="45" y="505" width="1030" height="48" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="560" y="535" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">项目 #3《OmniRetail-FDE 零售电商平台》将实战 Coze + Dify 双编排自由切换与无缝嵌入！</text>
+</svg>
+</div>
+            </div>
+            </section>
+    <section id="anim-lab" class="anim-card">
+    <div class="anim-header">
+      <div>
+        <span class="anim-badge">互动原理实验室</span>
+        <h3>Coze vs Dify DAG 工作流节点编排对比实验室</h3>
+        <p class="anim-desc">切换 Dify 私有 Chatflow 与 Coze 扣子渠道工作流模式，单步演进观察节点流转轨迹与企业选型指标差异。</p>
+      </div>
+    </div>
+    
+<div class="anim-controls">
+  <label>编排引擎模式:
+    <select id="d6-mode">
+      <option value="coze">Coze（扣子）Bot + 多渠道生态工作流</option>
+      <option value="dify" selected>Dify Chatflow 私有化 YAML DSL 工作流</option>
+    </select>
+  </label>
+  <div class="btn-group">
+    <button class="btn-primary" id="d6-play">▶ 执行 DAG 节点推演</button>
+    <button class="btn-ghost" id="d6-step">单步</button>
+    <button class="btn-ghost" id="d6-reset">重置</button>
+  </div>
+</div>
+<div class="stage-pills" id="d6-stages" style="margin-bottom:10px;">
+  <span>1. Start 接收渠道入参</span>
+  <span>2. 意图分类器路由</span>
+  <span>3. 知识库/Plugin 调用</span>
+  <span>4. 条件聚合与变量赋值</span>
+  <span>5. Answer 流式输出</span>
+</div>
+<div class="anim-grid-2">
+  <div class="anim-panel">
+    <div class="panel-title">低代码 DAG 有向无环图实时流转轨迹</div>
+    <div id="d6-status" class="stream-terminal" style="min-height:175px;"></div>
+  </div>
+  <div class="anim-panel">
+    <div class="panel-title">Coze vs Dify 企业落地选型 ROI 对比</div>
+    <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-box"><small>PoC 搭建耗时</small><strong id="d6-k1">2.5 小时</strong></div>
+      <div class="kpi-box"><small>私有内网可控度</small><strong id="d6-k2">100% (Docker)</strong></div>
+      <div class="kpi-box"><small>多渠道生态接入</small><strong id="d6-k3">Webhook / API</strong></div>
+      <div class="kpi-box"><small>DSL Git 版本化</small><strong id="d6-k4">原生 YAML</strong></div>
+    </div>
+    <div class="hint-strip" style="margin-top:10px;">核心原则：7天极速验证用 Coze/Dify；重安全权限与复杂状态机再渐进迁入 Pro-Code FastAPI。</div>
+  </div>
+</div>
+<script>
+(function(){
+  const flows = {
+    dify: [
+      "[Node 1: Start] 接收 query='洗烘一体机支持7天退货吗'，注入 tenant_id='omni-mall'",
+      "[Node 2: Question Classifier] 识别意图 = AFTER_SALE_POLICY (置信度 0.96)",
+      "[Node 3: Knowledge Retrieval] 检索 Dify 售后政策库 Top-3，命中规则条款 #AS-02",
+      "[Node 4: Code Sandbox] Python 节点校验签收天数 <= 7 且非生鲜类目 -> eligible=true",
+      "[Node 5: Answer SSE] 流式返回标准退换货步骤，并暴露 /v1/chat-messages 给 BFF"
+    ],
+    coze: [
+      "[Node 1: Start] 从飞书/微信渠道捕获消息，自动携带 user_id 与 conversation_id",
+      "[Node 2: Intent Router] 命中电商导购+订单查件分支，决定触发自定义 Plugin",
+      "[Node 3: OpenAPI Plugin] 调用 FastAPI /plugins/order-check 获取真实订单状态",
+      "[Node 4: Variable & Card] 组装 Coze 卡片 JSON 模板与快捷按钮变量",
+      "[Node 5: Bot Reply] 一键多渠道渲染卡片消息，并同步写入 Coze Memory 表"
+    ]
+  };
+  let idx = 0, timer = null;
+  const modeEl = document.getElementById("d6-mode");
+  const stEl = document.getElementById("d6-status");
+
+  function render() {
+    const mode = modeEl.value;
+    const list = flows[mode];
+    document.querySelectorAll("#d6-stages span").forEach((s, i) => {
+      s.className = i < idx ? "done" : (i === idx ? "active" : "");
+    });
+    stEl.textContent = list.slice(0, idx + 1).join("\n\n");
+    document.getElementById("d6-k1").textContent = mode === "dify" ? "4 小时 (私有)" : "1.5 小时 (SaaS)";
+    document.getElementById("d6-k2").textContent = mode === "dify" ? "100% 内网可控" : "云端托管 API";
+    document.getElementById("d6-k3").textContent = mode === "dify" ? "REST/SSE BFF" : "微信/飞书/抖音原生";
+    document.getElementById("d6-k4").textContent = mode === "dify" ? "YAML DSL 审计" : "Bot 版本快照";
+  }
+  function step() { idx = (idx + 1) % 5; render(); if (idx === 4 && timer) { clearInterval(timer); timer = null; document.getElementById("d6-play").textContent = "▶ 重播 DAG"; } }
+  document.getElementById("d6-play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; document.getElementById("d6-play").textContent = "▶ 继续"; return; }
+    if (idx >= 4) idx = -1;
+    document.getElementById("d6-play").textContent = "⏸ 暂停";
+    step(); timer = setInterval(step, 900);
+  };
+  document.getElementById("d6-step").onclick = () => { clearInterval(timer); timer = null; step(); };
+  document.getElementById("d6-reset").onclick = () => { clearInterval(timer); timer = null; idx = 0; document.getElementById("d6-play").textContent = "▶ 执行 DAG 节点推演"; render(); };
+  modeEl.addEventListener("change", () => { idx = 0; render(); });
+  render();
+})();
+</script>
+</section>
+
+    <section id="sec-main" class="doc-section">
+      <span class="section-banner banner-main">10:40 – 16:30 · 正课精讲与岗位实战</span>
+      <h1>Day 06 正课深度精讲：Coze（扣子）+ Dify 企业级低代码编排与系统选型</h1>
+<blockquote>
+<p><strong>授课时段</strong>：10:40 – 16:30<br />
+<strong>核心技术栈</strong>：Coze Bot/Workflow/Plugin · Dify Studio/Chatflow/DSL · 双平台统一适配器 · AI PM/FDE 选型决策树 · 项目 #3 <code>OmniRetail-FDE</code></p>
+</blockquote>
+<hr />
+<h2>第一章：Coze（扣子）与 Dify 核心架构深度对比</h2>
+<p>企业交付不能盲目跟风，FDE 必须从<strong>部署架构、节点能力、安全合规、API 集成、二次开发成本</strong>五个维度彻底拆透 Coze 与 Dify：</p>
+<table>
+<thead>
+<tr>
+<th>评估维度</th>
+<th>Coze（扣子）</th>
+<th>Dify（开源/企业版）</th>
+<th>FDE 实战点评</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>部署模式</strong></td>
+<td>云端全托管 SaaS（海外版/国内版），开箱免运维</td>
+<td><code>docker compose up</code> 一键私有化部署至客户内网</td>
+<td>客户要求数据绝不出机房（医疗/金融/国企）必选 Dify</td>
+</tr>
+<tr>
+<td><strong>编排范式</strong></td>
+<td>Bot 单体 / Multi-Agent 模式 / Workflow 流程图 / 卡片模板</td>
+<td>Chatbot / Agent / <strong>Chatflow（对话型）</strong> / <strong>Workflow（批处理）</strong></td>
+<td>电商多轮问答用 Chatflow；批量离线清洗用 Workflow</td>
+</tr>
+<tr>
+<td><strong>插件/工具生态</strong></td>
+<td>海量现成插件市场 + 支持导入 OpenAPI YAML 自定义插件</td>
+<td>内置工具 + 支持自定义 OpenAPI / HTTP Request / Code Python 沙箱</td>
+<td>两者均可无缝挂载我们自己写的 FastAPI 业务接口</td>
+</tr>
+<tr>
+<td><strong>发布与集成</strong></td>
+<td>一键发布到飞书、微信客服、抖音、Discord + v3 Chat API</td>
+<td>原生 WebApp + <strong><code>/v1/chat-messages</code> SSE API</strong> + <strong>YAML DSL 导出</strong></td>
+<td>Dify 的 YAML DSL 让 Git 版本控制与代码审计成为可能</td>
+</tr>
+<tr>
+<td><strong>商业化与定制瓶颈</strong></td>
+<td>受平台 QPS 与云端计费约束</td>
+<td>原生 UI 较简陋，复杂 RBAC 与业务表单需通过 BFF 嵌入 React</td>
+<td>这正是 Stage 2 后半段重点讲 <strong>Headless BFF</strong> 的原因！</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>第二章：AI 产品经理与 FDE 选型决策框架（<code>recommend_orchestration</code>）</h2>
+<p>在 <code>code/coze_dify_client.py</code> 中，我们将选型经验固化为可检验的决策模型：<br />
+1. <strong>红线条件一（Pro-Code 强切换）</strong>：若需要 <strong>行级 ABAC 密级隔离</strong>（如不同部门/客户看到完全隔离的向量库片段），或 <strong>交付周期充足（&gt;=14 天）且存在长程状态回滚需求</strong> → 直接使用 <strong>FastAPI + LangGraph + Hybrid RAG</strong>。<br />
+2. <strong>红线条件二（Dify 私有化首选）</strong>：若要求 <strong>私有化内网数据隔离</strong>，且处于 <strong>7 天敏捷验证期</strong>、不强依赖国内微信/抖音原生通道 → 首选 <strong>Dify 私有化部署 + Headless BFF</strong>。<br />
+3. <strong>红线条件三（Coze 极速生态首选）</strong>：若 <strong>工期 &lt;= 7 天</strong>、需要 <strong>直连飞书/企微/抖音客服生态</strong> 且允许云端 SaaS 调用 → 首选 <strong>Coze（扣子）+ 自定义 OpenAPI Plugin</strong>。</p>
+<hr />
+<h2>第三章：双平台统一适配器与项目 #3《OmniRetail-FDE》全景拆解</h2>
+<p>为了防止后续业务代码被单一低代码厂商“锁死（Vendor Lock-in）”，FDE 必须在 FastAPI 层抽象一个 <strong><code>UnifiedLowCodeClient</code></strong>（面向接口编程）：<br />
+- 前端 React 永远只请求统一的 <code>/api/v1/retail/chat/stream</code>；<br />
+- 后端通过配置开关或灰度比例动态路由至 <code>dify</code>（<code>/v1/chat-messages</code>）或 <code>coze</code>（<code>/v3/chat</code>）；<br />
+- 返回统一标准化 <code>EngineResponse(engine, conversation_id, intent, answer_chunks, latency_ms, dsl_node_trace)</code>。</p>
+<h3>项目 #3《OmniRetail-FDE 零售电商全链路平台》7 天落地路线图</h3>
+<ul>
+<li><strong>Day 07</strong>：为 Coze 编写电商订单查询 OpenAPI Plugin 与多轮槽位追问；</li>
+<li><strong>Day 08</strong>：落地 Dify 售后工作流 <code>omni_aftersale.yml</code> 并构建 DSL GitOps 审计器；</li>
+<li><strong>Day 09</strong>：搭建 FastAPI Headless BFF 网关并向 React 前端 SSE 注入结构化商品卡片；</li>
+<li><strong>Day 10–12</strong>：落地完整 <code>OmniRetail-FDE</code> 企业级前后端分离平台，执行并发限流兜底与 10 场景黄金 QA 验收！</li>
+</ul>
+    </section>
+
+    <section id="sec-walk" class="doc-section">
+      <span class="section-banner banner-walk">16:30 – 18:00 · 讲师一步一步带练笔记</span>
+      <h1>Day 06 讲师一步一步带练笔记（16:30 – 18:00 · 五步闭环教学法）</h1>
+<blockquote>
+<p><strong>带练目标</strong>：跑通 Coze + Dify 双端统一适配器与低代码选型评估器，理解面向接口封装防止厂商锁定的架构设计。</p>
+</blockquote>
+<hr />
+<h2>Step 1 · 先跑通基线（15分钟 · Green Run）</h2>
+<ol>
+<li>进入 <code>curriculum/stage02_lowcode_coze_dify/day06_coze_dify_architecture/code</code>。</li>
+<li>运行双平台统一客户端与选型脚本：<br />
+<code>bash
+   python3 coze_dify_client.py</code></li>
+<li>引导学员观察同一个用户对象分别经由 Dify Chatflow DAG 与 Coze Bot Workflow 后的节点轨迹差异。</li>
+<li>运行单元测试：<br />
+<code>bash
+   python3 -m pytest test_day06.py -v</code></li>
+</ol>
+<hr />
+<h2>Step 2 · 逐层拆解核心逻辑（20分钟 · Anatomy）</h2>
+<ol>
+<li>拆解 <code>EngineResponse</code> 数据类：为什么必须把 Dify 和 Coze 的异构返回统一归一化成 <code>intent</code>、<code>answer_chunks</code> 和 <code>dsl_node_trace</code>？</li>
+<li>拆解 <code>recommend_orchestration()</code> 三个 <code>if/elif/else</code> 判断门槛，带学员对照项目 #1 金融、#3 电商、#7 政企的真实约束验证选型结果。</li>
+</ol>
+<hr />
+<h2>Step 3 · 故意制造典型报错（20分钟 · Controlled Failure）</h2>
+<ol>
+<li><strong>故障场景</strong>：假设客户原本承诺“用 Coze SaaS 就行”，第 3 天法务部门突然发文“所有客户订单禁止走公网云端 SaaS，必须内网 Docker 部署”！</li>
+<li>现场展示：由于我们在 <code>UnifiedLowCodeClient</code> 做了统一抽象，前端与下游逻辑<strong>一行不用改</strong>，只需将路由参数从 <code>"coze"</code> 切至私有化的 <code>"dify"</code> 即可无缝平滑过渡！</li>
+</ol>
+<hr />
+<h2>Step 4 · 排查定位与修复演练（15分钟 · Debug &amp; Recover）</h2>
+<p>核对 <code>test_day06.py</code> 断言逻辑，确保无论输入导购还是售后/查单语义都能稳定命中正确路由与意图。</p>
+<hr />
+<h2>Step 5 · 当堂变式挑战（20分钟 · Challenge）</h2>
+<ul>
+<li>在 <code>recommend_orchestration()</code> 中新增一个条件字段 <code>monthly_calls_millions: float</code>：当月调用量超过 <code>500 万次</code> 且允许自研时，自动推荐迁移至 <code>Pro-Code</code>（提示低代码 SaaS 费用或转发开销临界点），并补充一条单测验证！</li>
+</ul>
+    </section>
+
+    <section id="sec-lab" class="doc-section">
+      <span class="section-banner banner-lab">实操演练录屏 GIF & 终端运行记录</span>
+      <div class="gif-box">
+        <img src="./day06_lab_demo.gif" alt="day06 代码实操录制 GIF" />
+        <div class="gif-caption">真实执行 day06 源码与 Pytest 测试用例录制 · day06_lab_demo.gif</div>
+      </div>
+      <h1>Day 06 代码实操记录与验收清单</h1>
+<blockquote>
+<p><strong>实操环境</strong>：Python 3.12 · 工作目录 <code>curriculum/stage02_lowcode_coze_dify/day06_coze_dify_architecture/code</code><br />
+<strong>配套录屏</strong>：见同目录 <code>exports/day06_lab_demo.gif</code></p>
+</blockquote>
+<hr />
+<h2>一、核心命令与实测输出日志</h2>
+<h3>1. 运行 Coze + Dify 双端统一适配器与选型决策树</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>coze_dify_client.py
+</code></pre></div>
+
+<p>预期关键输出：<br />
+- 分别打印 Dify Chatflow（4 节点）与 Coze（4 节点）的执行轨迹与流式切片<br />
+- 对电商 PoC、内网售后、涉密政企三个场景精准输出 Coze / Dify / Pro-Code 选型建议</p>
+<h3>2. 运行 Day 06 单元测试</h3>
+<div class="codehilite"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>test_day06.py<span class="w"> </span>-v
+</code></pre></div>
+
+<p>预期关键输出：<code>2 passed</code>（退出码 <code>0</code>）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="deck-overlay" id="deck-overlay">
+  <div class="deck-bar">
+    <div><strong>DAY06</strong> · <span id="deck-counter">1 / 18</span></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" id="deck-prev">← 上一页</button>
+      <button class="btn-primary" id="deck-next">下一页 →</button>
+      <button class="btn-ghost" id="deck-close">退出 (ESC)</button>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <div class="slide-frame" id="deck-card"></div>
+  </div>
+  <div class="slide-notes" id="deck-notes"></div>
+</div>
+
+<script>
+(function(){
+  // Add copy buttons to all code blocks
+  document.querySelectorAll(".codehilite").forEach(block => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "复制代码";
+    btn.onclick = () => {
+      const txt = block.querySelector("pre") ? block.querySelector("pre").innerText : block.innerText;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => btn.textContent = "复制代码", 1400);
+    };
+    block.appendChild(btn);
+  });
+
+  // Slide Deck Mode
+  const slides = [{"id": "s01_cover", "layout": "cover", "stage_tag": "封面", "title": "Day 06：Coze（扣子）+ Dify 低代码编排架构与选型", "subtitle": "Stage 02 开启：为什么 FDE 既要精通纯代码，也要善用 Coze/Dify 打赢 7 天极速 PoC 战？", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "欢迎进入Stage 02！今天正式开启低代码编排与零售电商平台OmniRetail-FDE实战周。", "diagram_id": null}, {"id": "s02_agenda", "layout": "agenda", "stage_tag": "学习地图", "title": "Day 06 八小时教学路线与交付物", "subtitle": "DAG 原理导引 → Coze vs Dify 对比 → 选型决策树 → 双端适配器 → 电商平台蓝图", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "向学员说明本周 7 天将从原理、插件、DSL、Headless BFF 一路打穿并最终交付完整的项目 #3 OmniRetail-FDE。", "diagram_id": null}, {"id": "s03_primer_analogy", "layout": "primer_card", "stage_tag": "导引课", "title": "导引破冰：装配式集装箱房 vs 钢筋水泥摩天大楼", "subtitle": "破解“低代码没用”与“纯拖拽能解决一切”两大极端偏见", "bullets": [], "left_title": "纯代码 Pro-Code 的商业局限", "left_bullets": ["业务方只给 5 天看可交互原型，手写全套状态机来不及", "运营总监每天改欢迎语和退货话术，不能每次找研发发版", "早期试错期代码改造成本高，容易做重做死"], "right_title": "Coze / Dify 低代码核心价值", "right_bullets": ["可视化 DAG 积木把通用检索与分类节点标准化", "2~4 小时即可搭通可点击、可测试的端到端工作流", "业务逻辑与后端数据接口解耦，核心 ERP 仍用 FastAPI"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合工期成本现实解释“快慢权衡”，建立成熟的架构师商业思维。", "diagram_id": null}, {"id": "s04_primer_dag", "layout": "primer_card", "stage_tag": "导引课", "title": "导引核心：DAG（有向无环图）变量流转机制", "subtitle": "所有可视化 AI 编排平台底层的共同数学骨架", "bullets": [], "left_title": "DAG 工作流基本组成", "left_bullets": ["节点（Node）：Start / LLM / Classifier / RAG / HTTP / Code", "有向连线（Edge）：把上游输出变量 {{intent}} 传给下游", "无环约束（Acyclic）：保证单轮问答在有限步骤内确定收尾", "条件分支（If-Else）：依据分类结果走导购或售后链路"], "right_title": "与自由循环 Agent 的边界", "right_bullets": ["Chatflow DAG 路径高度可控、延迟稳、Token 花费可预期", "适合 SOP 明确的导购咨询、售后查单、表单搜集", "开放探索与长程自主容错才交给 Stage 4-5 LangGraph/Harness"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "讲清楚为什么企业生产里 70% 客服场景反而更喜欢可控的 DAG 工作流而不是完全放飞的 ReAct。", "diagram_id": null}, {"id": "s05_primer_pitfalls", "layout": "two_col", "stage_tag": "导引课", "title": "低代码 AI 落地的 3 个致命反模式", "subtitle": "避开玩具级拖拽误区，直奔企业工程实践", "bullets": [], "left_title": "新手常犯错误", "left_bullets": ["误区 1：把核心退款金额计算直接交给大模型节点心算", "误区 2：只在平台网页端拖流程图，从来不备份 DSL", "误区 3：以为客户愿意直接用 Dify/Coze 自带简陋页面"], "right_title": "FDE 正确解法", "right_bullets": ["金额、库存、权限全留在 FastAPI 自定义 Plugin 确定性执行", "开启 YAML DSL GitOps 版本管理与 CI 安全合规扫描", "通过 FastAPI Headless BFF 无缝嵌入自有 React 企业前端"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "这三条恰好对应接下来 Day 07/08/09 三天的正课主题，提前勾起学习期待。", "diagram_id": null}, {"id": "s06_bridge", "layout": "bridge", "stage_tag": "衔接桥", "title": "无缝衔接桥：导引思考如何落地到今日架构与源码？", "subtitle": "构建面向接口的双平台统一客户端与客观选型树", "bullets": [], "left_title": "上午建立的核心认知", "left_bullets": ["Coze 强在渠道生态，Dify 强在私有内网与 DSL", "项目必须根据周期、隐私与权限约束科学选型", "绝对不能让业务系统被单一低代码厂商锁定"], "right_title": "下午落地的工程代码", "right_bullets": ["recommend_orchestration() 客观决策评分模型", "UnifiedLowCodeClient 统一封装 Dify 与 Coze 调用", "OmniRetail-FDE 电商全链路架构正式启航"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "通过衔接桥自然过渡到正课的双平台五维解剖。", "diagram_id": null}, {"id": "s07_arch_diagram", "layout": "diagram", "stage_tag": "正课精讲", "title": "Coze（扣子）+ Dify 架构全景与 Unified 适配层", "subtitle": "面向接口编程，随时在 Coze SaaS 与 Dify 私有节点间自由切换", "bullets": ["上层业务只认识 UnifiedLowCodeClient 统一出参契约", "Coze 负责快速打通企微/飞书与卡片交互触达", "Dify 负责私有化内网部署、YAML GitOps 与标准 SSE", "底层 ERP 商品库与订单校验永远掌握在 FastAPI 手中"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "结合 SVG 图让学员记住三层夹心结构：前端 React -> 统一 BFF 适配层 -> Coze/Dify -> FastAPI ERP 插件。", "diagram_id": "coze_vs_dify_arch"}, {"id": "s08_coze_deep", "layout": "two_col", "stage_tag": "正课精讲", "title": "Coze（扣子）核心架构能力拆解", "subtitle": "Bot、Workflow、Plugin、Memory Table 与多渠道生态", "bullets": [], "left_title": "核心组件体系", "left_bullets": ["Bot 与人设：System Prompt + 变量记忆 + 快捷指令", "Workflow 画布：支持意图判断、循环批处理与卡片模板", "Plugin 插件：可把任意 OpenAPI 3.1 服务一键注册为工具", "Database Memory：内置结构化表存储用户购物车偏好"], "right_title": "企业集成路径与注意红线", "right_bullets": ["Coze v3 Chat API 支持流式 SSE 与对话上下文保持", "一键发布至飞书、企业微信、微信公众号、抖音客服", "红线：敏感金融/医疗/身份证绝不可直接裸传公网 SaaS", "红线：自定义插件接口必须带 Bearer Token 鉴权"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "重点讲解 Coze 的卡片交互优势与数据出域限制。", "diagram_id": null}, {"id": "s09_dify_deep", "layout": "two_col", "stage_tag": "正课精讲", "title": "Dify 企业级私有化与 Chatflow/Workflow 拆解", "subtitle": "中大型企业落地低代码的首选开源底座", "bullets": [], "left_title": "核心能力亮点", "left_bullets": ["Docker Compose 一键部署进客户内网隔离环境", "Chatflow（多轮记忆会话）vs Workflow（单次自动化流）", "内置 HTTP Request、Python Code 沙箱与多模型路由", "原生支持导入导出整套工作流的 YAML DSL 文件"], "right_title": "企业工程改造重点", "right_bullets": ["原生 WebUI 无法满足复杂电商购物车与 RBAC 权限", "生产环境必须走 /v1/chat-messages API + Headless BFF", "把导出的 YAML DSL 放进 Git 仓库做 PR 审查和密钥扫描", "关键接口必须配置超时熔断防止上游卡死整条对话流"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "讲透为什么中大型政企与传统零售集团更青睐 Dify——数据完全留在本地机房，且能纳入 Git 版本控制。", "diagram_id": null}, {"id": "s10_tree_diagram", "layout": "diagram", "stage_tag": "岗位实战", "title": "FDE + AI PM 选型决策树（Coze vs Dify vs Pro-Code）", "subtitle": "用 4 个客观业务约束条件在 5 分钟内敲定最优技术栈", "bullets": ["第一问：需行级 ABAC 权限或长程回滚？是 → Pro-Code", "第二问：需内网数据不出域或嵌入自有 React？是 → Dify", "第三问：48h~7d 抢占企微/飞书/抖音触达？是 → Coze", "高阶心法：先用 Coze/Dify 跑通业务闭环，再按需迁出核心节点"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带着学员把昨天刚写的金融平台、今天的电商平台、以及政企平台分别代入这棵决策树走一遍。", "diagram_id": "lowcode_procode_tree"}, {"id": "s11_adapter_code", "layout": "code", "stage_tag": "正课精讲", "title": "双端统一适配器实现（coze_dify_client.py）", "subtitle": "屏蔽 Dify 与 Coze 返回结构差异，统一输出 EngineResponse", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "@dataclass\nclass EngineResponse:\n    engine: EngineType\n    conversation_id: str\n    intent: str\n    answer_chunks: list[str]\n    latency_ms: float\n    dsl_node_trace: list[str]\n\nclass UnifiedLowCodeClient:\n    def invoke(self, engine: EngineType, query: str, user_id: str = \"u-retail-01\") -> EngineResponse:\n        if engine == \"dify\":\n            return self._invoke_dify_sim(query, user_id)\n        return self._invoke_coze_sim(query, user_id)\n", "code_notes": ["不管底层走 Dify 还是 Coze，上层 BFF 拿到的结构完全一致", "保留 dsl_node_trace 节点轨迹，方便 AIOps 排障观测耗时瓶颈", "支持按场景、渠道或故障情况实时动态切换引擎"], "highlight_box": "", "speaker_notes": "强调这就是软件工程中经典的 Adapter（适配器）模式在 AI 编排网关里的实战应用。", "diagram_id": null}, {"id": "s12_decision_code", "layout": "code", "stage_tag": "岗位实战", "title": "AI PM / FDE 选型决策引擎源码", "subtitle": "将架构选型原则写进可单测的 Python 逻辑", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def recommend_orchestration(cfg: ArchitectureDecisionInput) -> dict[str, object]:\n    if cfg.need_row_level_abac or (cfg.need_private_airgap and cfg.delivery_window_days >= 14):\n        choice = \"Pro-Code (FastAPI + LangGraph + Hybrid RAG)\"\n    elif cfg.need_private_airgap or not cfg.need_wechat_feishu_native:\n        choice = \"Dify 私有化部署 + Headless BFF\"\n    else:\n        choice = \"Coze（扣子）+ 自定义 OpenAPI Plugin\"\n    return {\"scenario\": cfg.scenario, \"recommended_stack\": choice}\n", "code_notes": ["将工期窗口、渠道属性、内网隔离与行级权限四项指标参数化", "避免团队内部关于技术栈选型的无休止主观争论"], "highlight_box": "", "speaker_notes": "带学员核对三个真实场景代入后的推荐输出，直观又具说服力。", "diagram_id": null}, {"id": "s13_omniretail_preview", "layout": "two_col", "stage_tag": "正课精讲", "title": "项目 #3《OmniRetail-FDE 零售电商智能体平台》7 天蓝图", "subtitle": "用前后端分离企业标准完整落地零售全链路 AI 平台", "bullets": [], "left_title": "业务全链路三大场景", "left_bullets": ["售前智能导购：按预算/场景匹配 SKU 并推结构化商品卡", "售中订单与物流查件：调用自定义 Plugin 查真实数据库", "售后极速定责与防刷：7 天退换/破损赔付/防薅羊毛拦截"], "right_title": "技术架构五大工作台", "right_bullets": ["1. 电商导购 Copilot（支持 Dify/Coze 实时热切换）", "2. 售后自动定责与运营主管 HITL 审批工作台", "3. Dify YAML DSL GitOps 安全审计中心", "4 & 5. 10 场景意图 QA 评测台 + AIOps 限流兜底大盘"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "明确接下来 Day 07–12 的每一天都是在为这座平台添砖加瓦，最终像项目 #1 一样跑通全链路 Playwright E2E 验收！", "diagram_id": null}, {"id": "s14_role_focus", "layout": "role_focus", "stage_tag": "岗位实战", "title": "Day 06 FDE 与 AI PM 在低代码阶段的协同职责", "subtitle": "为什么低代码项目最考验 AI PM 与 FDE 的边界划分？", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "架构金律：低代码负责“敏捷流程编排”，FastAPI 负责“真实数据读写、安全鉴权与算术规则”！", "speaker_notes": "强化各岗位分工意识，防止出现产品经理直接在平台里乱写硬编码逻辑的混乱局面。", "diagram_id": null}, {"id": "s15_walkthrough", "layout": "walkthrough", "stage_tag": "代码带练", "title": "讲师五步带练闭环（16:30 – 18:00）", "subtitle": "跑通双端调用 → 拆解适配器 → 模拟法务禁公网故障 → 切换私有引擎 → 变式挑战", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "带领学员动手完成 Step 5 改造，巩固决策树编程直觉。", "diagram_id": null}, {"id": "s16_qa_checks", "layout": "code", "stage_tag": "代码带练", "title": "Day 06 自动化测试契约（test_day06.py）", "subtitle": "锁死双端适配输出一致性与选型决策分支", "bullets": [], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "def test_unified_client_dify_and_coze():\n    client = UnifiedLowCodeClient()\n    d = client.invoke(\"dify\", \"破损退货怎么处理？\")\n    assert d.engine == \"dify\" and d.intent == \"售后定责\"\n    c = client.invoke(\"coze\", \"查询订单物流信息\")\n    assert c.engine == \"coze\" and \"OpenAPIPlugin(order_check)\" in c.dsl_node_trace\n\ndef test_architecture_decision_tree():\n    assert \"Coze\" in recommend_orchestration(...)[\"recommended_stack\"]\n    assert \"Dify\" in recommend_orchestration(...)[\"recommended_stack\"]\n    assert \"Pro-Code\" in recommend_orchestration(...)[\"recommended_stack\"]\n", "code_notes": ["断言 Dify 与 Coze 返回结构均满足统一 EngineResponse 字段", "断言三类典型业务场景分别精确命中 Coze / Dify / Pro-Code"], "highlight_box": "", "speaker_notes": "核对测试运行细节。", "diagram_id": null}, {"id": "s17_lab_verify", "layout": "two_col", "stage_tag": "代码带练", "title": "实操演示 GIF 与课堂过关检验", "subtitle": "真机实操录屏详见 exports/day06_lab_demo.gif", "bullets": [], "left_title": "终端验证命令", "left_bullets": ["$ python3 coze_dify_client.py", "$ python3 -m pytest test_day06.py -v（2 passed）", "在 day06_interactive.html 切换 Coze/Dify 动画流"], "right_title": "Day 06 掌握标准", "right_bullets": ["能从 5 个工程维度说清 Coze 与 Dify 差异", "能独立应用决策树选定最优编排架构", "理解 Adapter 适配器如何规避厂商锁定"], "code": "", "code_notes": [], "highlight_box": "", "speaker_notes": "确认全员完成测试和动画交互。", "diagram_id": null}, {"id": "s18_summary", "layout": "summary", "stage_tag": "总结复盘", "title": "Day 06 核心复盘与明日无缝衔接预告", "subtitle": "搭建起了 Coze + Dify 双端总蓝图，明日深入 Coze 自定义 OpenAPI Plugin 与多轮槽位实战！", "bullets": ["选型不拍脑袋：按行级权限、内网隔离、渠道生态、工期四维科学定版", "防锁定架构：用 UnifiedLowCodeClient 统一隔离 Dify 与 Coze", "工程底座不变：核心商品库存与订单规则永远保存在 FastAPI 后端", "课后预习：梳理电商退换货需要询问客户的哪 3 个核心槽位参数"], "left_title": "", "left_bullets": [], "right_title": "", "right_bullets": [], "code": "", "code_notes": [], "highlight_box": "Day 07 预告：手写 FastAPI 电商订单查验 OpenAPI Plugin 挂载进 Coze，实战多轮槽位追问与飞书/企微卡片交互！", "speaker_notes": "收尾预告明天 Day 07 插件与槽位追问核心开发。", "diagram_id": null}];
+  const diagrams = {"coze_vs_dify_arch": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"a6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1D4ED8\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">Coze（扣子）+ Dify 双平台架构对比与 Unified 适配器层</text>\n\n  <rect x=\"45\" y=\"76\" width=\"1030\" height=\"78\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"108\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1D4ED8\">企业统一业务网关层（UnifiedLowCodeClient / Headless BFF）</text>\n  <text x=\"560\" y=\"136\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">统一入参 (query, user_id, engine) → 统一出参 EngineResponse (intent, chunks, dsl_node_trace)</text>\n\n  <rect x=\"45\" y=\"196\" width=\"490\" height=\"230\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"290\" y=\"230\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#B45309\">Coze（扣子）生态编排引擎</text>\n  <text x=\"72\" y=\"264\" font-size=\"13.5\" fill=\"#0F172A\">• 定位：SaaS 云端极速孵化 + 飞书/企微/抖音多渠道直连</text>\n  <text x=\"72\" y=\"294\" font-size=\"13.5\" fill=\"#0F172A\">• 能力：Bot 记忆表 + Workflow + OpenAPI 自定义插件</text>\n  <text x=\"72\" y=\"324\" font-size=\"13.5\" fill=\"#0F172A\">• 交互：原生支持结构化卡片消息与多轮槽位追问</text>\n  <text x=\"72\" y=\"354\" font-size=\"13.5\" fill=\"#047857\">• 适用：公网电商导购、营销获客与 48h 极速 PoC 验证</text>\n  <text x=\"72\" y=\"384\" font-size=\"13.5\" fill=\"#B91C1C\">• 注意：重资产/涉密订单必须脱敏或改用私有 Dify</text>\n\n  <rect x=\"585\" y=\"196\" width=\"490\" height=\"230\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"830\" y=\"230\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#047857\">Dify 企业私有化编排引擎</text>\n  <text x=\"612\" y=\"264\" font-size=\"13.5\" fill=\"#0F172A\">• 定位：Apache/开源许可 + Docker Compose 内网数据不出域</text>\n  <text x=\"612\" y=\"294\" font-size=\"13.5\" fill=\"#0F172A\">• 能力：Chatflow / Workflow + Python Code 沙箱 + 知识库</text>\n  <text x=\"612\" y=\"324\" font-size=\"13.5\" fill=\"#0F172A\">• 治理：完整支持导出 YAML DSL 纳入 Git PR 版本审计</text>\n  <text x=\"612\" y=\"354\" font-size=\"13.5\" fill=\"#047857\">• 适用：企业中台售后、内网客服、Headless 嵌入 React</text>\n  <text x=\"612\" y=\"384\" font-size=\"13.5\" fill=\"#1D4ED8\">• 契约：/v1/chat-messages 原生输出标准 SSE 流</text>\n\n  <line x1=\"290\" y1=\"154\" x2=\"290\" y2=\"192\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a6)\"/>\n  <line x1=\"830\" y1=\"154\" x2=\"830\" y2=\"192\" stroke=\"#1D4ED8\" stroke-width=\"2.5\" marker-end=\"url(#a6)\"/>\n\n  <rect x=\"45\" y=\"454\" width=\"1030\" height=\"86\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"560\" y=\"490\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#38BDF8\">底层业务支撑：FastAPI 自定义 OpenAPI Plugin &amp; 领域 ERP（商品 SKU / 真实订单 / 规则定责）</text>\n  <text x=\"560\" y=\"518\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#E2E8F0\">记住：无论是 Coze 还是 Dify，核心商业逻辑和数据库读写永远牢牢掌握在我们自己写的 FastAPI 后端手里！</text>\n</svg>\n", "lowcode_procode_tree": "<svg viewBox=\"0 0 1120 580\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif\">\n  <defs>\n    <marker id=\"g6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <rect width=\"1120\" height=\"580\" fill=\"#FFFFFF\" rx=\"12\"/>\n  <text x=\"560\" y=\"42\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"#0F172A\">FDE 客户项目技术选型决策树（拒绝拍脑袋技术崇拜）</text>\n\n  <rect x=\"340\" y=\"80\" width=\"440\" height=\"74\" rx=\"10\" fill=\"#0F172A\"/>\n  <text x=\"560\" y=\"114\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#F8FAFC\">Q1：是否需要行级 ABAC 密级隔离或长程事务回滚？</text>\n  <text x=\"560\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" fill=\"#93C5FD\">（例如：政企涉密公文 / 金融风控 / 复杂 Multi-Agent）</text>\n\n  <rect x=\"45\" y=\"218\" width=\"320\" height=\"120\" rx=\"10\" fill=\"#EEF2FF\" stroke=\"#4338CA\" stroke-width=\"2\"/>\n  <text x=\"205\" y=\"252\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#3730A3\">YES → Pro-Code 自研栈</text>\n  <text x=\"205\" y=\"282\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">FastAPI + LangGraph +</text>\n  <text x=\"205\" y=\"308\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">Hybrid RAG + 5层 Harness</text>\n\n  <rect x=\"520\" y=\"218\" width=\"480\" height=\"84\" rx=\"10\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"2\"/>\n  <text x=\"760\" y=\"254\" text-anchor=\"middle\" font-size=\"15.5\" font-weight=\"700\" fill=\"#1D4ED8\">NO → Q2：是否要求内网 Docker 私有化不出域？</text>\n  <text x=\"760\" y=\"282\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">或客户已有自研 React 中台需嵌入 Headless API</text>\n\n  <rect x=\"415\" y=\"365\" width=\"310\" height=\"120\" rx=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"570\" y=\"398\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#047857\">YES → Dify 私有化 + BFF</text>\n  <text x=\"570\" y=\"428\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">Docker 内网部署 + YAML GitOps</text>\n  <text x=\"570\" y=\"454\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">无缝注入自有 React 前端工作台</text>\n\n  <rect x=\"765\" y=\"365\" width=\"310\" height=\"120\" rx=\"10\" fill=\"#FFFBEB\" stroke=\"#D97706\" stroke-width=\"2\"/>\n  <text x=\"920\" y=\"398\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#B45309\">NO → Coze（扣子）+ Plugin</text>\n  <text x=\"920\" y=\"428\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">48h~7d 极速发布飞书/企微/抖音</text>\n  <text x=\"920\" y=\"454\" text-anchor=\"middle\" font-size=\"13.5\" fill=\"#334155\">自定义 FastAPI OpenAPI 对接 ERP</text>\n\n  <line x1=\"440\" y1=\"154\" x2=\"220\" y2=\"214\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#g6)\"/>\n  <line x1=\"680\" y1=\"154\" x2=\"750\" y2=\"214\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#g6)\"/>\n  <line x1=\"650\" y1=\"302\" x2=\"575\" y2=\"361\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#g6)\"/>\n  <line x1=\"860\" y1=\"302\" x2=\"915\" y2=\"361\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#g6)\"/>\n\n  <rect x=\"45\" y=\"505\" width=\"1030\" height=\"48\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\"/>\n  <text x=\"560\" y=\"535\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0F172A\">项目 #3《OmniRetail-FDE 零售电商平台》将实战 Coze + Dify 双编排自由切换与无缝嵌入！</text>\n</svg>\n"};
+  let cur = 0;
+  const overlay = document.getElementById("deck-overlay");
+  const card = document.getElementById("deck-card");
+  const notes = document.getElementById("deck-notes");
+  const counter = document.getElementById("deck-counter");
+
+  function renderSlide() {
+    const s = slides[cur];
+    counter.textContent = `${cur + 1} / ${slides.length} · [${s.stage_tag}]`;
+    let htmlBody = `<div style="font-size:12px;color:#1D4ED8;font-weight:700;">${s.stage_tag}</div>`
+      + `<h2 style="margin:6px 0 4px 0;font-size:26px;">${s.title}</h2>`
+      + `<p style="color:#64748B;margin:0 0 16px 0;font-size:14px;">${s.subtitle || ""}</p>`;
+    if (s.diagram_id && diagrams[s.diagram_id]) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center;">`
+        + `<div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">${diagrams[s.diagram_id]}</div>`
+        + `<ul>${(s.bullets || []).map(b => `<li style="margin-bottom:8px;">${b}</li>`).join("")}</ul></div>`;
+    } else if (s.left_bullets && s.left_bullets.length) {
+      htmlBody += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.left_title}</h4><ul>${s.left_bullets.map(b=>`<li>${b}</li>`).join("")}</ul></div>`
+        + `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;"><h4>${s.right_title}</h4><ul>${(s.right_bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul></div></div>`;
+    } else if (s.code) {
+      htmlBody += `<pre style="background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:auto;font-size:12.5px;">${s.code.replace(/</g,"&lt;")}</pre>`;
+    } else {
+      htmlBody += `<ul style="font-size:16px;line-height:1.9;">${(s.bullets || []).map(b => `<li>${b}</li>`).join("")}</ul>`;
+    }
+    if (s.highlight_box) {
+      htmlBody += `<div style="margin-top:14px;padding:10px 14px;background:#FFFBEB;border-left:4px solid #D97706;border-radius:0 6px 6px 0;font-size:13.5px;">${s.highlight_box}</div>`;
+    }
+    card.innerHTML = htmlBody;
+    notes.textContent = "讲师备注：" + (s.speaker_notes || "结合课堂实操进行演示讲解。");
+  }
+
+  document.getElementById("open-deck-btn").onclick = () => { overlay.classList.add("open"); renderSlide(); };
+  document.getElementById("deck-close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("deck-prev").onclick = () => { if (cur > 0) { cur--; renderSlide(); } };
+  document.getElementById("deck-next").onclick = () => { if (cur < slides.length - 1) { cur++; renderSlide(); } };
+  document.addEventListener("keydown", e => {
+    if (!overlay.classList.contains("open")) return;
+    if (e.key === "Escape") overlay.classList.remove("open");
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; renderSlide(); }
+    if (e.key === "ArrowRight" && cur < slides.length - 1) { cur++; renderSlide(); }
+  });
+})();
+</script>
+</body>
+</html>

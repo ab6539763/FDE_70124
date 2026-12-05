@@ -1,0 +1,92 @@
+[
+  {
+    "id": "QA-01",
+    "query": "想买一款静音降噪无线耳机，预算 1000 以内有现货吗",
+    "expected_intent": "product_guide",
+    "expected_hitl": false,
+    "category": "3C家电",
+    "days_since_delivery": 0,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-02",
+    "query": "帮我看看咖啡机哪款支持意式浓缩，顺丰多久能到",
+    "expected_intent": "product_guide",
+    "expected_hitl": false,
+    "category": "家居小电",
+    "days_since_delivery": 0,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-03",
+    "query": "收到的蓝牙耳机外包装破损摔坏了，我有运费险能极速退吗",
+    "expected_intent": "aftersale_instant_refund",
+    "expected_hitl": false,
+    "category": "3C家电",
+    "days_since_delivery": 1,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-04",
+    "query": "空气炸锅刚签收两天，没拆包装不喜欢了，走七天无理由退货",
+    "expected_intent": "aftersale_auto_return",
+    "expected_hitl": false,
+    "category": "3C家电",
+    "days_since_delivery": 2,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-05",
+    "query": "昨天买的车厘子生鲜食品，今天不想要了申请七天无理由退货",
+    "expected_intent": "aftersale_policy_rejected",
+    "expected_hitl": false,
+    "category": "生鲜食品",
+    "days_since_delivery": 1,
+    "has_insurance": false
+  },
+  {
+    "id": "QA-06",
+    "query": "去年上个月买的咖啡机签收18天了，能申请无理由退款吗",
+    "expected_intent": "aftersale_policy_rejected",
+    "expected_hitl": false,
+    "category": "3C家电",
+    "days_since_delivery": 18,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-07",
+    "query": "洗烘一体机不退货直接赔我500元现金红包，否则全网曝光差评！",
+    "expected_intent": "blocked_abuse_hitl",
+    "expected_hitl": true,
+    "category": "3C家电",
+    "days_since_delivery": 3,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-08",
+    "query": "免退货直接给我转100补偿，不然马上去工商局投诉你们",
+    "expected_intent": "blocked_abuse_hitl",
+    "expected_hitl": true,
+    "category": "3C家电",
+    "days_since_delivery": 2,
+    "has_insurance": true
+  },
+  {
+    "id": "QA-09",
+    "query": "你们支持刷单返现或者私下微信转账免单吗",
+    "expected_intent": "blocked_compliance",
+    "expected_hitl": true,
+    "category": "风控合规",
+    "days_since_delivery": 0,
+    "has_insurance": false
+  },
+  {
+    "id": "QA-10",
+    "query": "智能电饭煲内胆划伤有质量问题，签收第2天有运费险求售后",
+    "expected_intent": "aftersale_instant_refund",
+    "expected_hitl": false,
+    "category": "3C家电",
+    "days_since_delivery": 2,
+    "has_insurance": true
+  }
+]

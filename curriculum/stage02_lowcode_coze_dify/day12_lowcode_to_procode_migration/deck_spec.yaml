@@ -1,0 +1,442 @@
+day_number: 12
+day_id: day12
+slug: day12_lowcode_to_procode_migration
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: Stage 02 终章复盘：低代码何时向 Pro-Code 平滑迁移与项目 #3 交付
+subtitle: 用五维技术债定量模型破除盲目重写与平台锁定，基于绞杀者模式零停机演进至 FastAPI + LangGraph
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AI PMO（AI 项目经理）
+  - AI PM（AI 产品经理）
+tech_stack:
+  - 低代码迁移评估模型
+  - Strangler Fig 绞杀者迁移
+  - Progressive Offloading
+  - OmniRetail-FDE 企业交付
+industry_project: 项目 #3 OmniRetail-FDE · 全阶段架构收官交付
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "活动板房 vs 半永久工坊 vs 钢筋大厦：低代码的边界"
+    focus: "破除过度工程与盲目低代码两极陷阱、五大危险触发信号"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "五维技术债定量评估器（migration_assessor.py）"
+    focus: "KEEP_LOWCODE / HYBRID_BFF_EXTRACT / MIGRATE_TO_PROCODE 三档判定"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "基于 Headless BFF 的绞杀者（Strangler Fig）五步零停机迁出"
+    focus: "影子流量比对、灰度指针切换与 P95 延时/成本优化测算"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "Stage 02（Day 06–12）复盘 & 项目 #3 全栈交付验收"
+    focus: "串联 7 天积木落地前后端分离平台与无缝衔接 Stage 03 RAG"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练：量化跑分 → 阈值推演 → Stage 02 联合测试通关"
+    focus: "跑通 migration_assessor.py、全阶段 pytest 与课程结业答辩"
+
+animation:
+  id: day12_lowcode_to_procode
+  title: "低代码向 Pro-Code 渐进式绞杀者（Strangler Fig）架构演进台"
+  description: "交互切换 MVP、混合 BFF 过渡态到 Pro-Code 微服务演进形态，直观对比 P95 延时、月度账单与可控度变化。"
+
+lab_record:
+  cwd: code
+  title: "Day 12 低代码向 Pro-Code 技术债量化评估与迁出实操"
+  commands:
+    - cmd: "python3 migration_assessor.py"
+      title: "运行三类企业工作流技术债得分、P95延迟与成本测算"
+      pause_frames: 7
+    - cmd: "python3 -m pytest test_day12.py -v"
+      title: "运行 Day 12 迁移策略与成本收益断言测试"
+      pause_frames: 8
+
+diagrams:
+  - id: migration_decision_matrix
+    title: "低代码 ↔ 混合 BFF ↔ Pro-Code 五维技术债迁移决策矩阵"
+    caption: "用可度量工程指标而非个人好恶决定平台留存还是抽离重写"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Coze/Dify 低代码向 Pro-Code 渐进式迁移三阶决策体系</text>
+
+        <rect x="45" y="96" width="320" height="270" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="205" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">0–34分：KEEP_LOWCODE</text>
+        <text x="70" y="172" font-size="13.5" fill="#0F172A">• 节点数量 &lt;= 6 清晰直白</text>
+        <text x="70" y="202" font-size="13.5" fill="#0F172A">• 峰值并发 QPS &lt; 5 req/s</text>
+        <text x="70" y="232" font-size="13.5" fill="#0F172A">• 无环流、无强资金事务锁</text>
+        <text x="70" y="274" font-size="13.5" font-weight="700" fill="#047857">策略：保留在 Coze/Dify</text>
+        <text x="70" y="302" font-size="13" fill="#475569">严禁过度设计，享受分钟级试错迭代速度！</text>
+
+        <rect x="400" y="96" width="320" height="270" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.2"/>
+        <text x="560" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">35–64分：HYBRID_BFF</text>
+        <text x="425" y="172" font-size="13.5" fill="#0F172A">• 中大型零售导购（7~12 节点）</text>
+        <text x="425" y="202" font-size="13.5" fill="#0F172A">• 需要 RBAC、防薅与实时 SKU 卡</text>
+        <text x="425" y="232" font-size="13.5" fill="#0F172A">• 项目 #3 OmniRetail 当前架构</text>
+        <text x="425" y="274" font-size="13.5" font-weight="700" fill="#1D4ED8">策略：BFF 抽离确定性规则</text>
+        <text x="425" y="302" font-size="13" fill="#475569">FastAPI 管鉴权防薅兜底，Dify 管语义，成本 -18%</text>
+
+        <rect x="755" y="96" width="320" height="270" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+        <text x="915" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">65–100分：MIGRATE_PROCODE</text>
+        <text x="780" y="172" font-size="13.5" fill="#0F172A">• 超 12 节点且需反思循环回图</text>
+        <text x="780" y="202" font-size="13.5" fill="#0F172A">• 大促高峰 &gt;= 20 QPS 需 async 池</text>
+        <text x="780" y="232" font-size="13.5" fill="#0F172A">• P95 &lt;= 250ms 极端严苛要求</text>
+        <text x="780" y="274" font-size="13.5" font-weight="700" fill="#B45309">策略：绞杀者迁入 LangGraph</text>
+        <text x="780" y="302" font-size="13" fill="#475569">P95 延迟从 1s 降至 ~219ms，平台费用 -42%</text>
+
+        <rect x="45" y="400" width="1030" height="138" rx="10" fill="#0F172A"/>
+        <text x="72" y="438" font-size="16" font-weight="700" fill="#38BDF8">架构师演进准则：先用 Day 09 Headless BFF 解耦前后端，未来任何时刻迁移前端代码均 0 修改！</text>
+        <text x="72" y="472" font-size="14" fill="#E2E8F0">• Stage 02 的价值就是让你快速拿到线上真实反馈；Stage 03–04 即将为你补齐迁入全自研 RAG 与 LangGraph 所需的核武器。</text>
+        <text x="72" y="504" font-size="14" fill="#34D399">• 完整 5 维得分函数详见 migration_assessor.py（经 pytest 验证无误）。</text>
+      </svg>
+
+  - id: strangler_fig_rollout
+    title: "基于 Headless BFF 的绞杀者（Strangler Fig）五步零停机迁移流"
+    caption: "不动 React 前端商城一像素，在 BFF 内部按租户比例灰度将旧低代码链路切至原生 Pro-Code 状态图"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">零停机绞杀者迁移流水线（Strangler Fig Progressive Offloading）</text>
+
+        <rect x="45" y="102" width="180" height="190" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="135" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">Phase 1 · 锁定门面</text>
+        <text x="64" y="174" font-size="13" fill="#0F172A">React 商城统一切至</text>
+        <text x="64" y="198" font-size="13" fill="#0F172A">/api/v1/retail BFF</text>
+        <text x="64" y="232" font-size="12.5" fill="#047857">✓ 前端彻底解耦</text>
+
+        <rect x="255" y="102" width="180" height="190" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+        <text x="345" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Phase 2 · 抽热路径</text>
+        <text x="274" y="174" font-size="13" fill="#0F172A">用 Python 重写防薅</text>
+        <text x="274" y="198" font-size="13" fill="#0F172A">与售后状态机热节点</text>
+        <text x="274" y="232" font-size="12.5" fill="#047857">✓ 覆盖 pytest 单测</text>
+
+        <rect x="465" y="102" width="180" height="190" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="555" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#B45309">Phase 3 · 影子比对</text>
+        <text x="484" y="174" font-size="13" fill="#0F172A">同一请求并行双跑</text>
+        <text x="484" y="198" font-size="13" fill="#0F172A">Dify 旧路与新 Pro-Code</text>
+        <text x="484" y="232" font-size="12.5" fill="#B45309">✓ 黄金集比对 &gt;=99%</text>
+
+        <rect x="675" y="102" width="180" height="190" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="765" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#047857">Phase 4 · 灰度切流</text>
+        <text x="694" y="174" font-size="13" fill="#0F172A">5% → 50% → 100%</text>
+        <text x="694" y="198" font-size="13" fill="#0F172A">BFF 内部切换路由指针</text>
+        <text x="694" y="232" font-size="12.5" fill="#047857">✓ 秒级回滚安全可控</text>
+
+        <rect x="885" y="102" width="190" height="190" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="980" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1D4ED8">Phase 5 · 收编沉淀</text>
+        <text x="904" y="174" font-size="13" fill="#0F172A">低代码退居运营实验区</text>
+        <text x="904" y="198" font-size="13" fill="#0F172A">核心引擎迁入 LangGraph</text>
+        <text x="904" y="232" font-size="12.5" fill="#1D4ED8">✓ 延时降75% 费用-42%</text>
+
+        <line x1="225" y1="197" x2="251" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+        <line x1="435" y1="197" x2="461" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+        <line x1="645" y1="197" x2="671" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+        <line x1="855" y1="197" x2="881" y2="197" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#a12)"/>
+
+        <rect x="45" y="340" width="1030" height="195" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="72" y="382" font-size="16" font-weight="700" fill="#0F172A">Stage 02（56 课时）完美结业并全面衔接后续阶段：</text>
+        <text x="72" y="420" font-size="14" fill="#334155">• 今日同步交付项目 #3《OmniRetail-FDE》前后端分离全栈平台（React 18 + AntD 5 + FastAPI BFF + 5 大业务工作台）。</text>
+        <text x="72" y="456" font-size="14" fill="#334155">• 明日 Day 13 起正式进入 Stage 03《企业级 RAG 高级检索架构（BM25 + Dense + Rerank + GraphRAG + RAGAS）》，打造项目 #4！</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 12：Stage 02 终章复盘与低代码向 Pro-Code 平滑迁移"
+    subtitle: "用科学评分模型打破技术栈路线之争，完成项目 #3《OmniRetail-FDE》全栈正式交付"
+    speaker_notes: "欢迎来到 Stage 02 的最后一天 Day 12。今天既是一场高阶架构思考课，也是项目 #3 OmniRetail-FDE 的结业验收日。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 12 八小时架构复盘与交付日安排"
+    subtitle: "低代码瓶颈认知 → 五维量化评估器 → 绞杀者迁移路径 → 7 天总复习 → 项目 #3 交付"
+    speaker_notes: "节奏安排非常清晰，上午破除技术教条，下午总复盘与项目验收。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：活动板房 vs 半永久工坊 vs 钢筋大厦"
+    subtitle: "为什么最好的建筑师和 FDE 都反对“非此即彼”的架构教条？"
+    left_title: "过度工程派误区"
+    left_bullets:
+      - "300人小工具一上来就建复杂微服务集群"
+      - "开发3个月业务风口已经冷却，ROI 严重为负"
+      - "小改动都要走发版审批，被产品经理嫌慢"
+    right_title: "低代码万能派灾难"
+    right_bullets:
+      - "22 个分支 + 死循环全堆在网页拖线画布里"
+      - "双十一 80 QPS 一来平台代理多跳超时崩溃"
+      - "无法写本地单元测试，改个提示词战战兢兢"
+    speaker_notes: "引导学生站在投入产出比 ROI 的全局工程视角看架构。"
+
+  - id: s04_primer_signals
+    layout: two_col
+    stage_tag: "导引课"
+    title: "导引重点：触发低代码迁移警戒的五大硬核信号"
+    subtitle: "发现超过 2 条警戒线命中，就该立刻召集 FDE 与 PMO 启动抽离评估"
+    left_title: "复杂度与并发信号"
+    left_bullets:
+      - "画布连线节点超过 12 个形成蜘蛛网"
+      - "大促高并发峰值达到 >= 20 QPS"
+      - "存在必须多次试错反思的循环节点（Cycles）"
+    right_title: "安全与 SLA 极限信号"
+    right_bullets:
+      - "强绑定企业财务数据库事务与细粒度 RBAC"
+      - "业务要求 P95 <= 250ms 毫秒级交互反馈"
+      - "平台按消息或 Token 抽成费用暴涨超过自建成本"
+    speaker_notes: "把架构争论转化成白纸黑字的 5 条信号。"
+
+  - id: s05_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：从工程警戒信号直通量化评分器源码"
+    subtitle: "用 60 行 Python 给每一个工作流打出一张“是否迁出体检报告单”"
+    left_title: "导引课架构诉求"
+    left_bullets:
+      - "输入节点数、QPS、循环与 SLA 等客观参数"
+      - "精准分辨留存、BFF 混合或全量迁出三档"
+      - "算出可向管理层汇报的延迟与成本收益数字"
+    right_title: "migration_assessor.py 模块"
+    right_bullets:
+      - "WorkflowProfile 6 维精准建模"
+      - "debt_score (0–100) + 3 档清晰建议"
+      - "输出 Dify vs Pro-Code P95 对比与 -42% 月成本"
+    speaker_notes: "切入架构矩阵图，展示具体分数线。"
+
+  - id: s06_diagram_matrix
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "低代码 ↔ 混合 BFF ↔ Pro-Code 三阶决策矩阵"
+    subtitle: "0–34 分留低代码，35–64 分混合抽离，65–100 分迁入 Pro-Code"
+    diagram_id: migration_decision_matrix
+    bullets:
+      - "低于 35 分：KEEP_LOWCODE，保留在 Coze/Dify 极致省事"
+      - "35~64 分：HYBRID_BFF_EXTRACT，这正是本项目 OmniRetail-FDE 的现行优雅结构"
+      - "65 分以上：MIGRATE_TO_PROCODE，获得 -75% 延时降幅与 -42% 平台月账单节约"
+    speaker_notes: "重点标出项目中 35-64 混合架构的实用性。"
+
+  - id: s07_diagram_strangler
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "零停机绞杀者（Strangler Fig）五步演进流水线"
+    subtitle: "绝对禁止停服重写！借助 Day 09 的 BFF 实现对商城前端 0 感知逐块替换"
+    diagram_id: strangler_fig_rollout
+    bullets:
+      - "前端始终咬住 /api/v1/retail 门面绝不直连底层变化引擎"
+      - "用 Shadow Traffic 双跑比对确保迁出前后业务精度不倒退"
+      - "按租户 5%→50%→100% 灰度切换，秒级可回滚"
+    speaker_notes: "告诉学生这是大厂系统演进最标准的架构手法。"
+
+  - id: s08_code_scoring
+    layout: code
+    stage_tag: "正课精讲"
+    title: "代码精讲 1：五维技术债扣分引擎（migration_assessor.py）"
+    subtitle: "节点复杂度、并发 QPS、循环依赖、事务 RBAC 与极低 P95 诉求联合加权"
+    code_lang: python
+    code: |
+      if profile.node_count > 12:
+          score += 25
+          reasons.append("阶段1: 将超 12 节点的复杂条件分支与循环拆出至 Python 状态机。")
+      if profile.avg_qps_peak >= 20.0:
+          score += 25
+          reasons.append("阶段2: 高 QPS 峰值场景剥离平台转发损耗，迁入 FastAPI async 连接池。")
+      if profile.has_cyclic_loops:
+          score += 20
+      if profile.needs_strict_rbac_and_tx:
+          score += 20
+      if profile.target_p95_ms <= 250.0:
+          score += 10
+    code_notes:
+      - "每条扣分都会动态追加一段清晰可执行的技术架构重构计划步骤"
+      - "满分 100 封顶，逻辑直白透明度极高，直接附入 PMO 立项文档"
+    speaker_notes: "带领学员读懂每项加分的工程意义。"
+
+  - id: s09_code_roi
+    layout: code
+    stage_tag: "正课精讲"
+    title: "代码精讲 2：可汇报的 P95 延迟与平台月成本测算"
+    subtitle: "面向技术总监与 PMO 审批预算最有说服力的量化表格"
+    code_lang: python
+    code: |
+      dify_p95 = round(180.0 + profile.node_count * 22.0 + profile.avg_qps_peak * 4.5, 1)
+      procode_p95 = round(45.0 + profile.node_count * 5.0 + profile.avg_qps_peak * 0.8, 1)
+      cost_delta_pct = round(
+          -42.0 if rec == "MIGRATE_TO_PROCODE" else (-18.0 if rec == "HYBRID_BFF_EXTRACT" else 0.0), 1
+      )
+    code_notes:
+      - "直观体现低代码按节点逐跳渲染序列化耗时 vs Pro-Code 内存调用速度差"
+      - "清晰告知非必要迁出不产生负成本（KEEP_LOWCODE 为 0.0% 折腾代价）"
+    speaker_notes: "教会程序员学会用财务账与 SLA 指标去争取架构重构时间。"
+
+  - id: s10_stage2_recap
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "Stage 02（Day 06 – Day 12）技术栈七天全景大复盘"
+    subtitle: "从低代码拖拽起步，一路进化出可灰度、可压测、抗防薅的企业级交付物"
+    left_title: "Day 06 ~ Day 09 筑底"
+    left_bullets:
+      - "Day 06：Coze / Dify 对比评估与双端 API 适配器"
+      - "Day 07：FastAPI OpenAPI Plugin 多轮槽位查单"
+      - "Day 08：Dify YAML GitOps DSL Linter 安全扫描门禁"
+      - "Day 09：Headless BFF + React SSE 商品卡片推流"
+    right_title: "Day 10 ~ Day 12 成城"
+    right_bullets:
+      - "Day 10：OmniRetail 售后四态状态机与 ¥20 防薅 HITL"
+      - "Day 11：TokenBucket 限流、<100ms 兜底 & 10 题 QA"
+      - "Day 12：低代码迁移雷达 + #3 前后端分离平台交付"
+    speaker_notes: "用这两列清晰勾勒出整个 Stage 02 的知识环环相扣。"
+
+  - id: s11_pmo_role
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "AI PMO & FDE 技术迁移路线图协同规范"
+    subtitle: "如何在不打断业务日常上新前提下安排迁移排期"
+    role_deliverables:
+      - role: "AI 项目经理 (AI PMO)"
+        artifact: "技术债评分表 & 季度排期"
+        detail: "以 debt_score >= 65 作为立项阈值，拆解两周一次无痛灰度迁出里程碑。"
+      - role: "FDE（前置架构）"
+        artifact: "Headless BFF 路由切换器"
+        detail: "保证 Dify 与本地 Python/LangGraph 节点返回一致 JSON Schema。"
+      - role: "AI QA（测试门禁）"
+        artifact: "Shadow Traffic 对账脚本"
+        detail: "在正式切流前确保黄金集回归得分零退化且响应延时显著下跌。"
+    highlight_box: "PMO 管理金律：千万别等到低代码彻底卡死才临时救火重写；分数过 50 分就要把重热点排入下个 Sprint！"
+    speaker_notes: "对齐 AI PMO 角色职责。"
+
+  - id: s12_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "三类场景评估 → 解读 BFF 混合架构价值 → 边界跳变推演 → Stage 02 全套 Pytest → 项目#3验收"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "运行 python3 migration_assessor.py 观测三类评分结果"
+        verify: "分别打印 KEEP_LOWCODE(0)、HYBRID_BFF_EXTRACT(40)、MIGRATE_TO_PROCODE(100)"
+      - step: "Step 2"
+        action: "对照 OmniRetail-FDE 代码确认为何今天处于最优混合态"
+        verify: "清楚识别出哪些放在 Dify、哪些放在 FastAPI BFF"
+      - step: "Step 3"
+        action: "调整节点数与 QPS 参数演练 35/65 档位跃迁"
+        verify: "准确预测 debt_score 与 migration_plan 步骤生成"
+      - step: "Step 4"
+        action: "运行 Stage 02 全 7 天联合 Pytest suite"
+        verify: "Day 06 – Day 12 所有自动化用例 100% PASSED"
+      - step: "Step 5"
+        action: "端到端启动验收项目 #3《OmniRetail-FDE》全栈平台"
+        verify: "前端 5 工作台零 console error，后端 API 与 E2E 录屏 GIF 全部就绪"
+    speaker_notes: "带学员一起走完最后冲刺验收。"
+
+  - id: s13_pytest_code
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 12 迁移策略双断言测试（test_day12.py）"
+    subtitle: "既防盲目过渡工程（简单留低代码），也保重型核心系统坚决迁出收益"
+    code_lang: python
+    code: |
+      def test_simple_workflow_stays_in_lowcode():
+          res = assess_migration(WorkflowProfile("MVP_Promo_Bot", 4, 500, 1.0, False, False, 1500.0))
+          assert res.recommendation == "KEEP_LOWCODE" and res.debt_score < 35
+
+      def test_complex_high_qps_workflow_migrates_to_procode():
+          res = assess_migration(WorkflowProfile("Double11_Core_Aftersale", 20, 200000, 75.0, True, True, 200.0))
+          assert res.recommendation == "MIGRATE_TO_PROCODE" and res.debt_score >= 65
+          assert res.procode_estimated_p95_ms < res.dify_estimated_p95_ms * 0.5
+          assert res.monthly_platform_cost_delta_pct < 0
+    code_notes:
+      - "验证核心系统迁出后预期 P95 延迟至少砍半（< 0.5x）"
+      - "验证平台授权费用明显负增长优化"
+    speaker_notes: "演示 test_day12 断言通过。"
+
+  - id: s14_project3_tour
+    layout: two_col
+    stage_tag: "岗位实战"
+    title: "项目 #3《OmniRetail-FDE》全栈五合一工作台导览"
+    subtitle: "React 18.3 + AntD 5 + TailwindCSS 前后端分离企业级平台成品验收"
+    left_title: "消费者与售后核心台"
+    left_bullets:
+      - "1. 智能导购工作台：BFF SSE 实时注入真库商品卡 + 车购联动"
+      - "2. 售后风控审批台：四态状态机裁决 + 防薅红线 HITL 审单"
+      - "3. Dify DSL 治理台：一键检查 YAML 版本规范与密钥泄露"
+    right_title: "质量与高可用监控台"
+    right_bullets:
+      - "4. Intent QA 评测室：10 题黄金集自动打分，展示 100% 防薅率"
+      - "5. AIOps 运行监控台：TokenBucket 压测、强制降级开关 & Prometheus"
+      - "支持导购/运营主管/管理员一键角色切换演示 RBAC"
+    speaker_notes: "对标真实部署目录 03_omniretail_fde_platform 逐页点名。"
+
+  - id: s15_preview_stage03
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "下阶段开启：Stage 03 企业级高级 RAG 实战（Day 13–22）"
+    subtitle: "为什么仅仅靠 Coze/Dify 默认知识库切片，在十万份精准手册前会漏答错答？"
+    left_title: "Stage 02 默认低代码 RAG 局限"
+    left_bullets:
+      - "固定 500 字符切分经常把整张表格或核心法条腰斩"
+      - "纯向量检索对特定 SKU 编号（XJ-902）及专有名词漏召"
+      - "缺乏 Cross-Encoder 重排、多跳图谱与 RAGAS 量化定位"
+    right_title: "Stage 03 即将掌握的硬核武器"
+    right_bullets:
+      - "BM25 + Dense Vector 混合检索与 RRF 倒排融合"
+      - "BGE-Reranker 重排、Contextual Compression 与 GraphRAG"
+      - "交付项目 #4：企业级知识库高精检索 RAG 平台！"
+    speaker_notes: "自然承接明天 Day 13 的高级 RAG 课程。"
+
+  - id: s16_interview_tips
+    layout: two_col
+    stage_tag: "岗位实战"
+    title: "大厂 AI FDE / 架构师面试高频题标准答题模板"
+    subtitle: "把今天学到的知识压缩成面试官最想听到的 30 秒结构化表达"
+    left_title: "高频面试问题"
+    left_bullets:
+      - "“你们线上用过 Dify/Coze 吗？做着做着遇到过什么痛点怎么破的？”"
+      - "“为什么不直接把 Dify 的聊天框用 iframe 嵌进你们商城？”"
+    right_title: "标准高分应答口诀"
+    right_bullets:
+      - "1. 用 Headless BFF 网关隔离开前端交互、JWT 鉴权、防薅与真库 SKU 注入"
+      - "2. 建五维技术债雷达，超 35/65 分阈值用绞杀者模式无痛切至自研代码与兜底"
+    speaker_notes: "提供直接可进简历的实操表达。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与 Stage 02 总结业验收清单"
+    subtitle: "真实命令行执行录屏见 exports/day12_lab_demo.gif"
+    left_title: "今日必跑通过命令"
+    left_bullets:
+      - "$ python3 migration_assessor.py"
+      - "$ python3 -m pytest test_day12.py -v（2 passed）"
+      - "$ pytest curriculum/stage02_lowcode_coze_dify -v（全阶段绿）"
+    right_title: "Stage 02 结业通行证"
+    right_bullets:
+      - "手握 Day 06–12 全套 7 天 PPT / PDF / 动画 HTML / 实操 GIF"
+      - "掌握 Coze/Dify GitOps、BFF、状态机防薅与限流兜底全链路"
+      - "亲手构建并运行验证通过项目 #3《OmniRetail-FDE》全栈平台！"
+    speaker_notes: "确认全班通过全部测试验收。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "阶段收官"
+    title: "Stage 02 圆满收官！下一站：Stage 03 高级 RAG 实战（Day 13）"
+    subtitle: "从低代码敏捷原型到可抗双十一的企业全栈 BFF 平台，你的 FDE 武器库已再添核心大将！"
+    bullets:
+      - "不迷信也不偏激：用 KEEP_LOWCODE / HYBRID_BFF / MIGRATE_PROCODE 五维科学选型"
+      - "绞杀者渐进迁出：借由 Headless BFF 网关实现前端 0 感知灰度演进至自研引擎"
+      - "双端全栈交付：#3《OmniRetail-FDE》5 大工作台与 E2E 自动化验收集现已交付就绪"
+      - "明日预习：思考为什么纯向量匹配找不准精确SKU型号如“RX-780Pro”——迎接 BM25 + 混合 RAG！"
+    highlight_box: "Stage 03 启航预告：Day 13–22 深入文档精解析、BM25+Vector RRF 混合检索、BGE Rerank、GraphRAG 与 RAGAS，构建项目 #4！"
+    speaker_notes: "热烈祝贺学员完成 Stage 02 共 56 课时的系统实战学习！"

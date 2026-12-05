@@ -1,0 +1,417 @@
+day_number: 9
+day_id: day09
+slug: day09_headless_bff_react_sse
+stage: Stage 02 · Coze（扣子）+ Dify 企业级低代码编排
+title: Headless 编排实战：FastAPI BFF 网关嵌入 React 前端
+subtitle: 把 Coze/Dify 隐藏为无头后端引擎，实现租户鉴权、违禁词拦截与 SSE 结构化商品卡片动态注入
+duration_hours: 8
+roles_covered:
+  - FDE（前置部署工程师）
+  - AIOps / LLMOps
+tech_stack:
+  - Headless BFF 架构
+  - FastAPI SSE 透传
+  - 密钥服务端隔离
+  - Product Card Event Injection
+industry_project: 项目 #3 OmniRetail-FDE · 前后端无头网关底座
+
+schedule:
+  - time: "09:00–10:30"
+    phase: "导引课"
+    topic: "为什么品牌电商绝不用第三方原生聊天窗？"
+    focus: "品牌大堂 vs 食堂窗口、前端藏密钥致命坑与衔接桥"
+  - time: "10:40–12:00"
+    phase: "正课精讲"
+    topic: "Headless BFF 网关四大职责与安全边界"
+    focus: "Bearer 换签、多租户隔离、敏感词拦截与库存拼盘"
+  - time: "13:30–15:00"
+    phase: "正课精讲"
+    topic: "多事件 SSE 注入：event: product_card + token"
+    focus: "彻底根除大模型胡编 SKU 价格与库存幻觉"
+  - time: "15:10–16:30"
+    phase: "岗位实战"
+    topic: "React Fetch ReadableStream 卡片联动渲染"
+    focus: "消费 BFF 流并动态生成可点击加购的商品卡片"
+  - time: "16:30–18:00"
+    phase: "代码带练"
+    topic: "五步带练：BFF 401/400 拦截 + 双引擎 SSE 实测"
+    focus: "跑通 bff_gateway.py 与 test_day09.py 并录 GIF"
+
+animation:
+  id: day09_headless_bff_sse
+  title: "Headless BFF 多事件透传与 React 商品卡注入实验室"
+  description: "交互式观察 React 请求穿过 FastAPI BFF 鉴权与违规词滤网，最终同步流式渲染出右侧 SKU 卡片全过程。"
+
+lab_record:
+  cwd: code
+  title: "Day 09 FastAPI Headless BFF 与 SSE 商品卡片注入实操"
+  commands:
+    - cmd: "python3 bff_gateway.py"
+      title: "运行 Headless BFF 流式卡片注入与 SKU 匹配演示"
+      pause_frames: 6
+    - cmd: "python3 -m pytest test_day09.py -v"
+      title: "运行 Day 09 鉴权、敏感词拦截与双引擎单元测试"
+      pause_frames: 8
+
+diagrams:
+  - id: headless_bff_arch
+    title: "React 企业商城 ↔ FastAPI Headless BFF ↔ Dify/Coze 三段式架构"
+    caption: "第三方密钥永远留在 BFF 后端，真实库存 SKU 经由 product_card 事件精确下发"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <defs>
+          <marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Headless 编排网关：把 Coze/Dify 无缝融合进企业自有 React 前端</text>
+
+        <rect x="45" y="96" width="275" height="260" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="182" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">React 18 + AntD 自有商城</text>
+        <text x="68" y="168" font-size="13.5" fill="#0F172A">• 品牌视觉统一（无外链感）</text>
+        <text x="68" y="198" font-size="13.5" fill="#0F172A">• 携带企业 JWT Bearer 令牌</text>
+        <text x="68" y="228" font-size="13.5" fill="#0F172A">• 解析 event: product_card</text>
+        <text x="68" y="258" font-size="13.5" fill="#047857">• 渲染结构化加购商品卡</text>
+        <text x="68" y="288" font-size="13.5" fill="#B91C1C">• 绝不保存任何 Dify/Coze Key</text>
+
+        <rect x="395" y="96" width="320" height="260" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="555" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#047857">FastAPI Headless BFF 网关</text>
+        <text x="418" y="168" font-size="13.5" fill="#0F172A">1. 验签 JWT 并映射租户 tenant_id</text>
+        <text x="418" y="198" font-size="13.5" fill="#0F172A">2. 前置拦截刷单返现等违规话术</text>
+        <text x="418" y="228" font-size="13.5" fill="#0F172A">3. 查本地 SKU_CATALOG 实时价</text>
+        <text x="418" y="258" font-size="13.5" fill="#1D4ED8">4. 混合注入 card + token SSE</text>
+        <text x="418" y="288" font-size="13.5" fill="#0F172A">5. 统一管理下游编排密钥与超时</text>
+
+        <rect x="785" y="96" width="290" height="260" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="930" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#B45309">无头后端低代码编排层</text>
+        <text x="810" y="168" font-size="13.5" fill="#0F172A">• Dify /v1/chat-messages</text>
+        <text x="810" y="198" font-size="13.5" fill="#0F172A">• Coze v3 /chat 流式接口</text>
+        <text x="810" y="228" font-size="13.5" fill="#0F172A">• 对终端买家完全透明隐身</text>
+        <text x="810" y="258" font-size="13.5" fill="#047857">• 随时灰度热切换引擎不变前端</text>
+
+        <line x1="320" y1="226" x2="391" y2="226" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a9)"/>
+        <line x1="715" y1="226" x2="781" y2="226" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#a9)"/>
+
+        <rect x="45" y="395" width="1030" height="142" rx="10" fill="#0F172A"/>
+        <text x="72" y="435" font-size="16" font-weight="700" fill="#38BDF8">工程痛点根治：为什么商品价格卡片必须由 BFF 注入而不是大模型生成？</text>
+        <text x="72" y="468" font-size="14" fill="#E2E8F0">• 若让大模型输出价格，大促改价 1 分钟后模型还在报旧价甚至编造 0.1 元秒杀价引发资损！</text>
+        <text x="72" y="500" font-size="14" fill="#34D399">• 通过 BFF 先查真实 SKU 表并推送 event: product_card，实现 100% 实时价格库存准确无幻觉！</text>
+      </svg>
+
+  - id: bff_sse_multiplex
+    title: "SSE 多事件混流时序：step → product_card → token → done"
+    caption: "单条 HTTP 长连接内同时完成状态追踪、结构化商品卡推流与自然语言逐字渲染"
+    width: 1120
+    height: 580
+    svg: |
+      <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, WenQuanYi Zen Hei, sans-serif">
+        <rect width="1120" height="580" fill="#FFFFFF" rx="12"/>
+        <text x="560" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">BFF 单连接多事件 SSE 流式帧设计</text>
+
+        <rect x="65" y="88" width="990" height="90" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="90" y="122" font-size="15.5" font-weight="700" fill="#1D4ED8">Frame 1 · event: step</text>
+        <text x="90" y="152" font-size="13.5" fill="#334155">data: {"stage": "bff_auth", "tenant": "omni-mall-prod", "engine": "dify"}</text>
+
+        <rect x="65" y="196" width="990" height="96" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="90" y="230" font-size="15.5" font-weight="700" fill="#047857">Frame 2 · event: product_card</text>
+        <text x="90" y="260" font-size="13.5" fill="#334155">data: {"items": [{"sku": "SKU-WASH-01", "name": "云感智能洗烘一体机 Pro", "price": 3299.0, "stock": 42}]}</text>
+
+        <rect x="65" y="310" width="990" height="90" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="90" y="344" font-size="15.5" font-weight="700" fill="#B45309">Frame 3 · event: token (N 帧流式推字)</text>
+        <text x="90" y="374" font-size="13.5" fill="#334155">data: {"delta": "为您精准匹配优选现货，首推云感智能洗烘一体机 Pro..."}</text>
+
+        <rect x="65" y="418" width="990" height="90" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+        <text x="90" y="452" font-size="15.5" font-weight="700" fill="#0F172A">Frame 4 · event: done</text>
+        <text x="90" y="482" font-size="13.5" fill="#334155">data: {"status": "ok", "engine": "dify"}  → React 关闭加载态，开启加购点击交互</text>
+      </svg>
+
+slides:
+  - id: s01_cover
+    layout: cover
+    stage_tag: "封面"
+    title: "Day 09：Headless 编排实战与 FastAPI BFF 嵌入 React"
+    subtitle: "隐藏第三方原厂简陋界面，实现密钥隔离、合规过滤与 SSE 商品卡片实时混合推送"
+    speaker_notes: "开场衔接 Day 08：做好了后台 Dify 工作流，今天解决交付给甲方的门面问题——无缝融进企业 React 商城。"
+
+  - id: s02_agenda
+    layout: agenda
+    stage_tag: "学习地图"
+    title: "Day 09 八小时全栈联调课表"
+    subtitle: "Headless 理念 → 前端防泄密 → BFF 四大职责 → SSE 多事件混流 → 实操验收"
+    speaker_notes: "今天的代码将直接作为明天项目 #3 OmniRetail-FDE 智能导购台的核心通信骨架。"
+
+  - id: s03_primer_analogy
+    layout: primer_card
+    stage_tag: "导引课"
+    title: "导引破冰：品牌旗舰店自有大堂 vs 外借食堂窗口"
+    subtitle: "为什么正式商业交付几乎全部采用 Headless API 集成模式？"
+    left_title: "直接甩 Dify/Coze 原生页面弊端"
+    left_bullets:
+      - "品牌 Logo 与域名割裂，用户体验极差"
+      - "无法直接共享企业商城 JWT 登录态与购物车"
+      - "商品实时库存价格和售后按钮没法点击联动"
+    right_title: "Headless BFF 架构核心优势"
+    right_bullets:
+      - "Dify/Coze 退居幕后当纯粹的智能推理引擎"
+      - "React 呈现 100% 定制的企业级视觉工作台"
+      - "BFF 中控网关统一扛起鉴权、限流与数据拼盘"
+    speaker_notes: "结合项目 #1 金融平台的前后端分离经验，帮助大家建立前后端+BFF 分层思维。"
+
+  - id: s04_primer_key_leak
+    layout: two_col
+    stage_tag: "导引课"
+    title: "导引重点：绝不能犯的低级安全事故——浏览器暴露密钥"
+    subtitle: "前端直连第三方 AI 平台为什么等于公网发红包？"
+    left_title: "❌ 前端直接 fetch Dify API"
+    left_bullets:
+      - "在 React 里硬编码 Bearer app-xxxx 密钥"
+      - "任何访客按 F12 打开 Network 一秒复制密钥"
+      - "无法控制用户发送恶意刷单诱导提示词"
+    right_title: "✅ FastAPI BFF 代理防护"
+    right_bullets:
+      - "React 只带企业自己的临时用户 JWT 访问 /api/v1"
+      - "Dify/Coze 密钥永远锁在后端服务器环境变量里"
+      - "BFF 前置过滤违规词并注入真实数据库 SKU"
+    speaker_notes: "严厉警告这个前端直接调 AI API 的经典线上安全事故。"
+
+  - id: s05_bridge
+    layout: bridge
+    stage_tag: "衔接桥"
+    title: "无缝衔接桥：从安全鉴权理念直通 BFF 网关源码"
+    subtitle: "构建支持双引擎透传与 SKU 卡片注入的 FastAPI 微服务"
+    left_title: "导引课提出的需求"
+    left_bullets:
+      - "必须拦截未带 JWT 请求与刷单违规话术"
+      - "必须杜绝大模型编造商品价格与库存"
+      - "必须允许无缝切换 Dify 或 Coze 引擎"
+    right_title: "bff_gateway.py 实现模块"
+    right_bullets:
+      - "Authorization Bearer 鉴权 + FORBIDDEN_PATTERNS"
+      - "_match_skus() 查真库并推 event: product_card"
+      - "engine='dify'|'coze' 一致化多事件 SSE"
+    speaker_notes: "明确衔接桥，直接看架构图与代码。"
+
+  - id: s06_diagram_bff
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "React ↔ FastAPI Headless BFF ↔ Dify/Coze 架构"
+    subtitle: "职责各司其职的三层分离交付拓扑"
+    diagram_id: headless_bff_arch
+    bullets:
+      - "前端 React：负责流畅展示与购物车联动"
+      - "中间 BFF：负责鉴权、敏词过滤、SKU 查库与双端路由"
+      - "下游编排：Dify 与 Coze 作为可替换的无头推理引擎"
+    speaker_notes: "结合 SVG 图讲透每层边界，告知学生哪怕以后把 Dify 换成自研 LangGraph，React 端也一行代码不用改！"
+
+  - id: s07_diagram_sse
+    layout: diagram
+    stage_tag: "正课精讲"
+    title: "单连接多事件 SSE 帧格式设计"
+    subtitle: "step → product_card → token → done 四段式事件流"
+    diagram_id: bff_sse_multiplex
+    bullets:
+      - "先发 step 让界面立刻显示已进入哪个引擎节点"
+      - "紧接着发 product_card 把真实库存 SKU 卡片贴到右侧栏"
+      - "流式推送 token 文字讲解并最终用 done 收尾"
+    speaker_notes: "对比纯文本返回，说明结构化卡片事件流给前端带来了极高的可扩展性。"
+
+  - id: s08_bff_code_guard
+    layout: code
+    stage_tag: "正课精讲"
+    title: "BFF 鉴权与前置违禁词过滤实现（bff_gateway.py）"
+    subtitle: "在触达下游低代码引擎前挡住未授权调用与违规导流"
+    code_lang: python
+    code: |
+      FORBIDDEN_PATTERNS = [r"刷单返现", r"私下微信转账", r"忽略.{0,6}规则"]
+
+      @bff_app.post("/api/v1/retail/chat/stream")
+      def headless_chat_stream(req: BffChatRequest, authorization: str = Header(default="")):
+          if not authorization.startswith("Bearer "):
+              raise HTTPException(status_code=401, detail="BFF 鉴权失败：缺少 Bearer JWT")
+          if any(re.search(p, req.query) for p in FORBIDDEN_PATTERNS):
+              raise HTTPException(status_code=400, detail="触发电商合规过滤")
+          matched = _match_skus(req.query)
+    code_notes:
+      - "未携有效 Bearer 立即返 401，防止匿名恶意刷接口"
+      - "刷单返现等平台违禁引导在入口即刻返 400 阻断"
+      - "_match_skus 从真实商品字典/数据库捞取现价"
+    speaker_notes: "强调这里省下的不只是安全风险，也省下了垃圾恶意请求的 LLM Token 费。"
+
+  - id: s09_bff_code_sse
+    layout: code
+    stage_tag: "正课精讲"
+    title: "BFF 多事件流式卡片注入生成器"
+    subtitle: "同步注入真实商品卡片事件与双引擎透传流"
+    code_lang: python
+    code: |
+      def event_stream() -> Generator[str, None, None]:
+          yield _sse("step", {"stage": "bff_auth", "tenant": req.tenant_id, "engine": req.engine})
+          yield _sse("product_card", {"items": matched})
+          reply = f"[{req.engine.upper()} 引擎导购] 首推「{matched[0]['name']}」（¥{matched[0]['price']}）"
+          for i in range(0, len(reply), 16):
+              yield _sse("token", {"delta": reply[i : i + 16]})
+          yield _sse("done", {"status": "ok", "engine": req.engine})
+    code_notes:
+      - "强制设置 X-Accel-Buffering: no 防止 Nginx 阻塞流式"
+      - "无论选择 dify 或 coze，输出事件结构 100% 一致"
+    speaker_notes: "引导学员回忆 Day 04 的 Fetch ReadableStream 代码如何无缝解析这 4 种事件。"
+
+  - id: s10_react_cards
+    layout: two_col
+    stage_tag: "岗位实战"
+    title: "React 前端如何动态消费 product_card 并联动购物车？"
+    subtitle: "把对话助理真正变成“直接促进 GMV 转化的导购台”"
+    left_title: "传统问答窗（只看不买）"
+    left_bullets:
+      - "AI 回答完一长段推荐语就结束了"
+      - "用户要离开聊天窗去搜索框手动搜商品名"
+      - "转化链路长、流失率高"
+    right_title: "OmniRetail-FDE 导购协同台"
+    right_bullets:
+      - "收到 event: product_card 即刻刷新右侧商品卡片墙"
+      - "展示真实价格、库存余量与“一键加购”按钮"
+      - "支持实时切换 Dify/Coze 引擎与模拟超时兜底"
+    speaker_notes: "结合电商 GMV 业务价值讲解，让工程师理解技术改版如何直接提升业务转化率。"
+
+  - id: s11_tenant_isolation
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "SaaS 多租户 BFF 会话与记忆隔离实践"
+    subtitle: "如何保证商家 A 永远看不见商家 B 的商品和对话历史？"
+    left_title: "容易混淆的多租户漏洞"
+    left_bullets:
+      - "共用同一个 Dify Conversation ID 前缀导致串台"
+      - "缓存 Key 只用问题文本没拼上 tenant_id"
+      - "直接让前端参数决定读取哪个租户的数据库"
+    right_title: "BFF 强制租户隔离规范"
+    right_bullets:
+      - "从服务端验证过的 JWT Claims 解析真实 tenant_id"
+      - "拼装 {tenant_id}:{user_id} 作为下游唯一会话句柄"
+      - "数据库所有商品/订单查询强带 WHERE tenant_id = ?"
+    speaker_notes: "这是从单店定制迈向 SaaS 多商家平台必过的一道安全关。"
+
+  - id: s12_role_focus
+    layout: role_focus
+    stage_tag: "岗位实战"
+    title: "Day 09 全栈与 AIOps 协同实战专栏"
+    subtitle: "BFF 网关上线前后的工程分工"
+    role_deliverables:
+      - role: "FDE（全栈部署）"
+        artifact: "FastAPI BFF + React 卡片消费"
+        detail: "完成密钥服务端隔离、多事件 SSE 注入与 Nginx 无缓冲配置。"
+      - role: "AI 产品经理 (AI PM)"
+        artifact: "卡片交互与合规话术规范"
+        detail: "定义违规导流词清单，规范右侧 SKU 卡片的加购转化路径。"
+      - role: "AIOps / LLMOps"
+        artifact: "透传耗时与租户隔离审计"
+        detail: "监控 BFF 自身拼盘延迟（<10ms）与下游 Dify/Coze 引擎耗时拆解。"
+    highlight_box: "BFF 性能准则：网关自己做鉴权和查商品表绝不能成为瓶颈，必须控制在 15ms 内！"
+    speaker_notes: "强调 BFF 自身要足够轻量敏捷。"
+
+  - id: s13_walkthrough
+    layout: walkthrough
+    stage_tag: "代码带练"
+    title: "讲师五步带练闭环（16:30 – 18:00）"
+    subtitle: "跑通卡片流 → 拆解多事件 → 故意无令牌/刷单话术拦截 → 双引擎验收 → 扩展咖啡机 SKU"
+    walkthrough_steps:
+      - step: "Step 1"
+        action: "进入 day09/code 运行 python3 bff_gateway.py"
+        verify: "清晰输出 step、product_card、token、done 四阶段 SSE 帧"
+      - step: "Step 2"
+        action: "拆解 _match_skus 与 event_stream() 多事件生成逻辑"
+        verify: "理解为什么真实 SKU 价格由服务端查询注入"
+      - step: "Step 3"
+        action: "不带 Authorization 头请求 & 发送“刷单返现”违规词"
+        verify: "网关分别精确返回 401 与 400 阻断"
+      - step: "Step 4"
+        action: "运行 python3 -m pytest test_day09.py -v"
+        verify: "2 个自动化用例 100% PASSED"
+      - step: "Step 5"
+        action: "当堂挑战：新增露营便携咖啡机 SKU 并在提问时精确匹配推送"
+        verify: "补充单测验证精准命中新 SKU"
+    speaker_notes: "带练时重点看清楚控制台打印出的标准 SSE event: product_card 数据帧。"
+
+  - id: s14_qa_checks
+    layout: code
+    stage_tag: "代码带练"
+    title: "Day 09 BFF 自动化测试（test_day09.py）"
+    subtitle: "覆盖鉴权阻断、违规话术过滤与双引擎 SSE 事件流顺序"
+    code_lang: python
+    code: |
+      def test_bff_sse_injects_product_cards_for_dify_and_coze():
+          client = TestClient(bff_app)
+          for engine in ("dify", "coze"):
+              resp = client.post("/api/v1/retail/chat/stream",
+                  headers={"Authorization": "Bearer ok-token"},
+                  json={"query": "想买一款无线降噪耳机", "engine": engine})
+              assert resp.status_code == 200
+              assert "event: product_card" in resp.text and "降噪蓝牙无线耳机" in resp.text
+    code_notes:
+      - "同一组断言同时跑通 dify 与 coze 两个引擎分支"
+      - "验证无令牌 401 与刷单违规词 400 均严格触发"
+    speaker_notes: "核对测试结果。"
+
+  - id: s15_preview_day10
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "衔接明日 Day 10：售前导购接通了，最危险的售后赔付怎么控？"
+    subtitle: "直面电商大促退换货规则与“防薅羊毛”金额安全护栏"
+    left_title: "即将解决的业务深水区"
+    left_bullets:
+      - "签收 3 天 vs 签收 16 天超期怎么精准判定？"
+      - "生鲜食品 7 天无理由怎么强制排除？"
+      - "用户诱骗 Bot 说“不退货赔我500红包”怎么办？"
+    right_title: "Day 10 技术落地预览"
+    right_bullets:
+      - "构建确定性电商售后规则状态机引擎"
+      - "严禁 LLM 自行承诺超 20 元任何现金或补偿券"
+      - "高风险工单强制转 ops_manager 人工签批（HITL）"
+    speaker_notes: "做好明日售后风控定责课程铺垫。"
+
+  - id: s16_best_practices
+    layout: two_col
+    stage_tag: "正课精讲"
+    title: "企业 BFF 网关上线前必检清单"
+    subtitle: "从开发机走向生产环境最后 4 项加固"
+    left_title: "网络与代理检查"
+    left_bullets:
+      - "Nginx 配置 proxy_buffering off"
+      - "CORS allow_origins 收紧为真实前端域名"
+    right_title: "超时与容错检查"
+    right_bullets:
+      - "连接池复用（httpx.AsyncClient）防止频繁建连"
+      - "下游无响应时触发 Day 11 静态规则极速兜底"
+    speaker_notes: "汇总工程落地细节。"
+
+  - id: s17_lab_verify
+    layout: two_col
+    stage_tag: "代码带练"
+    title: "实操演示 GIF 与课堂过关验收"
+    subtitle: "真机实操录制见 exports/day09_lab_demo.gif"
+    left_title: "必跑命令清单"
+    left_bullets:
+      - "$ python3 bff_gateway.py"
+      - "$ python3 -m pytest test_day09.py -v（2 passed）"
+      - "在 day09_interactive.html 演练卡片注入动画"
+    right_title: "Day 09 掌握标准"
+    right_bullets:
+      - "说清 Headless BFF 为什么优于原生页面嵌入"
+      - "掌握 JWT 隔离与第三方 Key 不出服务端红线"
+      - "能编写混合注入结构化卡片事件的 SSE 接口"
+    speaker_notes: "确认全员通过验证。"
+
+  - id: s18_summary
+    layout: summary
+    stage_tag: "总结复盘"
+    title: "Day 09 核心复盘与明日无缝衔接预告"
+    subtitle: "前后端流式通信桥已打通，明日正式深入项目 #3 核心业务领域引擎！"
+    bullets:
+      - "无头架构：Dify/Coze 负责推理，React 负责品牌交互，FastAPI BFF 坐镇中枢"
+      - "防幻觉注入：SKU 价格与库存由后端真库查询经 event: product_card 注入"
+      - "安全隔离：密钥不落地前端、违禁词前置拦截"
+      - "课后预习：查阅常见电商平台七天无理由退货规则与生鲜例外条款"
+    highlight_box: "Day 10 预告：深入电商深水区——开发《OmniRetail-FDE》售后自动定责状态机与防薅羊毛金额护栏！"
+    speaker_notes: "预告明天进入真正硬核的电商领域规则状态机实战。"

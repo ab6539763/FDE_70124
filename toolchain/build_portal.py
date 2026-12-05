@@ -92,27 +92,41 @@ def build_portal() -> Path:
         ("day04", "day04_fullstack_sse_aiops", "Day 04 · 前后端SSE与AIOps可观测底座"),
         ("day05", "day05_stage1_fde_poc_sprint", "Day 05 · Stage 1 72h PoC综合验收"),
     ]
-    stage1_cards = "".join(
-        f"""
+    stage2_days = [
+        ("day06", "day06_coze_dify_architecture", "Day 06 · Coze与Dify架构对比及统一网关"),
+        ("day07", "day07_coze_workflow_plugin", "Day 07 · Coze自定义OpenAPI查单与追问"),
+        ("day08", "day08_dify_chatflow_dsl_gitops", "Day 08 · Dify Chatflow DSL与GitOps校验"),
+        ("day09", "day09_headless_bff_react_sse", "Day 09 · Headless BFF与React商品卡片"),
+        ("day10", "day10_omniretail_guide_aftersale", "Day 10 · 零售导购与售后防薅状态机"),
+        ("day11", "day11_loadtest_fallback_aiqa", "Day 11 · 令牌桶限流、百毫秒兜底与黄金QA"),
+        ("day12", "day12_lowcode_to_procode_migration", "Day 12 · 低代码向Pro-Code平滑迁移评估"),
+    ]
+
+    def _render_day_cards(stage_dir: str, items: list[tuple[str, str, str]]) -> str:
+        return "".join(
+            f"""
         <div class="card day-deliverable">
           <div class="badge-row"><span class="badge blue">{did.upper()}</span><span class="badge green">已编译验收</span></div>
           <h4>{title}</h4>
-          <img class="thumb-gif" src="../curriculum/stage01_foundation_fde_vibecoding/{slug}/exports/{did}_lab_demo.gif" alt="{did} 实操 GIF" />
+          <img class="thumb-gif" src="../curriculum/{stage_dir}/{slug}/exports/{did}_lab_demo.gif" alt="{did} 实操 GIF" />
           <div class="link-grid">
-            <a href="../curriculum/stage01_foundation_fde_vibecoding/{slug}/exports/{did}_interactive.html" target="_blank">交互式HTML动画</a>
-            <a href="../curriculum/stage01_foundation_fde_vibecoding/{slug}/exports/{did}_slides.pptx" target="_blank">PPTX 课件</a>
-            <a href="../curriculum/stage01_foundation_fde_vibecoding/{slug}/exports/{did}_courseware.pdf" target="_blank">A4 PDF 讲义</a>
-            <a href="../curriculum/stage01_foundation_fde_vibecoding/{slug}/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
+            <a href="../curriculum/{stage_dir}/{slug}/exports/{did}_interactive.html" target="_blank">交互式HTML动画</a>
+            <a href="../curriculum/{stage_dir}/{slug}/exports/{did}_slides.pptx" target="_blank">PPTX 课件</a>
+            <a href="../curriculum/{stage_dir}/{slug}/exports/{did}_courseware.pdf" target="_blank">A4 PDF 讲义</a>
+            <a href="../curriculum/{stage_dir}/{slug}/03_instructor_walkthrough.md" target="_blank">讲师带练笔记</a>
           </div>
         </div>
         """
-        for did, slug, title in stage1_days
-    )
+            for did, slug, title in items
+        )
+
+    stage1_cards = _render_day_cards("stage01_foundation_fde_vibecoding", stage1_days)
+    stage2_cards = _render_day_cards("stage02_lowcode_coze_dify", stage2_days)
 
     industries = [
         ("01_finsight_fde_platform", "金融风控与投研智能中枢 FinSight-FDE", "Stage 4", "★ 满血代码+5文档+E2E+GIF", "Hybrid RAG + Multi-Agent Harness + 8条合规红线 + HITL签批 + AIOps"),
         ("02_medpilot_fde_platform", "医疗辅助诊疗知识平台 MedPilot-FDE", "Stage 3", "FDE架构与PRD蓝图", "跨页PDF表格解析 + GraphRAG用药冲突 + PHI脱敏 + RAGAS忠实度"),
-        ("03_omniretail_fde_platform", "零售电商全链路平台 OmniRetail-FDE", "Stage 2", "FDE架构与PRD蓝图", "Coze(扣子) + Dify双编排 + FastAPI BFF嵌入 + 静态规则超时兜底"),
+        ("03_omniretail_fde_platform", "零售电商全链路平台 OmniRetail-FDE", "Stage 2", "★ 满血代码+5文档+E2E+GIF", "Coze + Dify双编排 + Headless BFF商品卡 + 防薅状态机 + <100ms兜底"),
         ("04_indusops_fde_platform", "智能制造工业运维平台 IndusOps-FDE", "Stage 6", "FDE架构与PRD蓝图", "QLoRA/DPO/GRPO微调 + vLLM私有推理 + PLC时序诊断 + 数据飞轮"),
         ("05_lexguard_fde_platform", "法律合规审查守护平台 LexGuard-FDE", "Stage 5", "FDE架构与PRD蓝图", "OpenClaw飞书审批加固 + 5层Harness沙箱回滚 + 隐形白字注入防御"),
         ("06_eduforge_fde_platform", "教育自适应辅导平台 EduForge-FDE", "Stage 7", "FDE架构与PRD蓝图", "苏格拉底引导 + 防泄答案护栏 + 语义缓存智能路由降本65% + OTEL"),
@@ -120,10 +134,10 @@ def build_portal() -> Path:
     ]
     ind_cards = "".join(
         f"""
-        <div class="card {'featured' if idx == 0 else ''}">
+        <div class="card {'featured' if idx in (0, 2) else ''}">
           <div class="badge-row">
-            <span class="badge {'amber' if idx == 0 else 'slate'}">{stage}</span>
-            <span class="badge {'green' if idx == 0 else 'blue'}">{status}</span>
+            <span class="badge {'amber' if idx in (0, 2) else 'slate'}">{stage}</span>
+            <span class="badge {'green' if idx in (0, 2) else 'blue'}">{status}</span>
           </div>
           <h4>#{idx+1} · {name}</h4>
           <p class="muted">{stack}</p>
@@ -235,21 +249,26 @@ def build_portal() -> Path:
 
 <main class="wrap">
   <section>
-    <h2 class="sec-title">一、Phase 1 满血标杆交付直达（Day 01 – Day 05 多格式实操包）</h2>
+    <h2 class="sec-title">一、已编译满血交付课节矩阵（Day 01 – Day 12 · Stage 01 &amp; Stage 02 全格式包）</h2>
+    <h3 style="font-size:15.5px;color:#1D4ED8;margin:10px 0 8px 0;">Stage 01 · FDE 工程底座与 VibeCoding（Day 01 – Day 05）</h3>
     <div class="grid-3">
       {stage1_cards}
+    </div>
+    <h3 style="font-size:15.5px;color:#1D4ED8;margin:20px 0 8px 0;">Stage 02 · Coze（扣子）+ Dify 企业级低代码编排（Day 06 – Day 12）</h3>
+    <div class="grid-3">
+      {stage2_cards}
     </div>
   </section>
 
   <section>
-    <h2 class="sec-title">二、标杆行业平台 #1：FinSight-FDE 金融风控与投研智能中枢（真机 E2E 实录）</h2>
+    <h2 class="sec-title">二、已上线企业级前后端分离双标杆平台（#1 FinSight-FDE &amp; #3 OmniRetail-FDE 真机 E2E 实录）</h2>
     <div class="finsight-hero">
       <div>
         <img class="thumb-gif" src="../projects/01_finsight_fde_platform/exports/finsight_platform_demo.gif" alt="FinSight-FDE 企业级平台实操录屏" />
       </div>
       <div>
         <div class="badge-row"><span class="badge green">Playwright E2E 全工作台验收通过</span><span class="badge blue">React 18 + TS + AntD 5 + FastAPI</span></div>
-        <h3 style="margin:10px 0 6px 0;">五大企业级工作台完整联动</h3>
+        <h3 style="margin:10px 0 6px 0;">#1 · FinSight-FDE 金融风控与投研智能中枢</h3>
         <ul style="padding-left:18px;font-size:13.5px;color:#334155;">
           <li><strong>投研多智能体工作台</strong>：SSE 四阶段实时推演 + 点击 <code>[1]</code> 展开机构原文抽屉</li>
           <li><strong>合规风控审查 (HITL)</strong>：8 条金融红线高亮 + JWT/RBAC 风控官人工驳回/放行</li>
@@ -258,6 +277,23 @@ def build_portal() -> Path:
           <li><strong>AIOps 可观测大盘</strong>：P95 延迟、Token 费用、审计日志与 Prometheus <code>/metrics</code></li>
         </ul>
         <a class="btn-link" href="../projects/01_finsight_fde_platform/README.md" target="_blank">打开 FinSight-FDE 工程启动手册 →</a>
+      </div>
+    </div>
+    <div class="finsight-hero">
+      <div>
+        <img class="thumb-gif" src="../projects/03_omniretail_fde_platform/exports/omniretail_platform_demo.gif" alt="OmniRetail-FDE 企业级平台实操录屏" />
+      </div>
+      <div>
+        <div class="badge-row"><span class="badge green">Playwright E2E 全工作台验收通过</span><span class="badge blue">Coze + Dify Headless BFF + FastAPI</span></div>
+        <h3 style="margin:10px 0 6px 0;">#3 · OmniRetail-FDE 全渠道零售导购与售后风控平台</h3>
+        <ul style="padding-left:18px;font-size:13.5px;color:#334155;">
+          <li><strong>智能导购工作台</strong>：Dify/Coze 双引擎无缝切换 + BFF 注入真库 SKU 商品卡并加购</li>
+          <li><strong>售后风控审批台 (HITL)</strong>：四态 FSM 状态机 + ¥20 防薅红线冻结转运营主管驳回</li>
+          <li><strong>Dify DSL 治理台</strong>：GitOps 一键扫出明文 <code>sk-/app-</code> 密钥与图悬空边</li>
+          <li><strong>Intent QA 评测室</strong>：一键运行 10 题电商黄金集（100% 防薅 / &gt;=93% 意图达标）</li>
+          <li><strong>AIOps 运行监控台</strong>：TokenBucket 突发 429 压测、&lt;100ms 静态降级开关与 Prometheus</li>
+        </ul>
+        <a class="btn-link" href="../projects/03_omniretail_fde_platform/README.md" target="_blank">打开 OmniRetail-FDE 工程启动手册 →</a>
       </div>
     </div>
     <div class="grid-3">

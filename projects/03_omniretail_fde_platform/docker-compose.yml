@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    container_name: omniretail-fde-backend
+    environment:
+      - OMNIRETAIL_DATABASE_URL=sqlite:////data/omniretail_fde.db
+      - OMNIRETAIL_JWT_SECRET=omniretail-prod-jwt-secret
+    volumes:
+      - omniretail_data:/data
+    ports:
+      - "8003:8003"
+
+  frontend:
+    build: ./frontend
+    container_name: omniretail-fde-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8083:80"
+
+volumes:
+  omniretail_data:
